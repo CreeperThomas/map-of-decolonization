@@ -1,0 +1,943 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Map of Decolonization — shared prototype core (AI-assisted frontend, round 1).
+// One engine, seven themes. The engine owns state, camera, markers, cards and the
+// timeline; a theme owns colours, textures, typography, camera feel and card look.
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  DEMO_LABEL, SCENE_YEAR, KEYFRAMES, ACT2_START, ACTS, POWERS, SETTLER,
+  REGIONS, EVENTS, statusFor, regionOf,
+} from './demo-data.js';
+
+const d3 = window.d3;
+const topojson = window.topojson;
+
+// Defaults a theme can override (deep-merged one level).
+const DEFAULTS = {
+  projection: () => d3.geoEqualEarth(),
+  // Screen insets the world view should avoid (header, timeline, legend…).
+  worldInsets: { top: 70, right: 20, bottom: 110, left: 20 },
+  regionInsets: { top: 90, right: 40, bottom: 130, left: 40 },
+  // Where the card may live (insets from the stage edge).
+  cardInsets: { top: 70, right: 16, bottom: 110, left: 16 },
+  camera: {
+    duration: 'auto',        // ms or 'auto' (scaled van Wijk path length)
+    speed: 1.0,              // multiplier for 'auto'
+    minDuration: 800,
+    maxDuration: 1700,
+    ease: d3.easeCubicInOut,
+    rho: 1.25,               // van Wijk curvature: higher = more zoom-out mid-flight
+    interpolate: null,       // null → d3.interpolateZoom.rho(rho); or a d3 interpolator factory
+    maxScale: 9,
+    clickBias: 0.35,         // 0 = centre on the click, 1 = centre on the region frame
+    backDuration: null,      // ms for flying home; null = same rule as flying in
+    cardPanDuration: 450,
+  },
+  card: {
+    connector: 'line',       // 'line' | 'elbow' | 'curve' | 'none'
+    gap: 28,                 // px between marker and card
+    sides: ['left', 'right', 'top', 'bottom'],
+    sheetBreakpoint: 640,    // stage width below which the card becomes a bottom sheet
+    sheetMaxRatio: 0.52,
+  },
+  labels: { countries: true, minArea: 6, regions: true },
+  timing: { playStep: 1100, finaleHold: 2200, rewind: 1400 },
+  text: {
+    title: 'Map of Decolonization',
+    worldHint: 'Click a region or an event point to fly in.',
+    regionHint: 'Click a marker to open its event.',
+    emptyRegionHint: 'No demo events in this region.',
+    back: 'Back to world',
+    sceneNote: 'Demo data · every year shows the same 1960 demo layer',
+    finale: 'Is it over?',
+  },
+};
+
+function merge(base, over) {
+  const out = { ...base };
+  for (const k of Object.keys(over || {})) {
+    const v = over[k];
+    out[k] = (v && typeof v === 'object' && !Array.isArray(v) && typeof v !== 'function' && base[k] && typeof base[k] === 'object')
+      ? { ...base[k], ...v } : v;
+  }
+  return out;
+}
+
+const html = (strings, ...vals) => strings.reduce((a, s, i) => a + s + (i < vals.length ? vals[i] : ''), '');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export class MapApp {
+  constructor(root, theme, topo, init = {}) {
+    this.root = root;
+    this.theme = theme;
+    this.cfg = merge(DEFAULTS, theme);
+    this.cfg.camera = { ...DEFAULTS.camera, ...(theme.camera || {}) };
+    this.cfg.card = { ...DEFAULTS.card, ...(theme.card || {}) };
+    this.cfg.text = { ...DEFAULTS.text, ...(theme.text || {}) };
+    this.cfg.labels = { ...DEFAULTS.labels, ...(theme.labels || {}) };
+    this.cfg.timing = { ...DEFAULTS.timing, ...(theme.timing || {}) };
+    this.listeners = [];
+
+    this.topo = topo;
+    const fc = topojson.feature(topo, topo.objects.countries);
+    this.countries = fc.features.map(f => ({
+      id: f.properties.id,
+      name: f.properties.name,
+      continent: f.properties.CONTINENT,
+      subregion: f.properties.SUBREGION,
+      label: [f.properties.LABEL_X, f.properties.LABEL_Y],
+      feature: f,
+    }));
+    this.countries.forEach(c => { c.region = regionOf(c); });
+    this.byId = new Map(this.countries.map(c => [c.id, c]));
+    this.borders = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
+    this.coast = topojson.mesh(topo, topo.objects.countries, (a, b) => a === b);
+    this.regions = REGIONS.map(r => ({ ...r, countries: this.countries.filter(c => c.region === r.id) }));
+    this.regionById = new Map(this.regions.map(r => [r.id, r]));
+    this.events = EVENTS;
+    this.eventById = new Map(EVENTS.map(e => [e.id, e]));
+
+    const year = KEYFRAMES.some(k => k.year === +init.year) ? +init.year : SCENE_YEAR;
+    this.state = { act: init.act === 2 ? 2 : 1, year, view: 'world', regionId: null, cardId: null, flying: false, playing: false };
+    if (this.state.act === 2 && this.state.year < ACT2_START) this.state.year = ACT2_START;
+
+    this.buildDom();
+    this.buildMap();
+    this.buildTimeline();
+    this.renderLegend();
+    this.applyColors();
+    this.updateChrome();
+    this.bindKeys();
+
+    if (theme.mount) theme.mount(this.ctx());
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+
+    if (init.region && this.regionById.has(init.region)) {
+      if (init.fly) setTimeout(() => this.flyToRegion(init.region, null), 450);
+      else this.flyToRegion(init.region, null, { instant: true });
+    }
+    this.root.classList.add('is-ready');
+  }
+
+  // ── Public context handed to theme hooks ───────────────────────────────────
+  ctx() {
+    return {
+      app: this, d3, topojson, topo: this.topo, root: this.root, svg: this.svg, defs: this.defs, layers: this.layers,
+      projection: this.projection, path: this.path, state: this.state,
+      countries: this.countries, regions: this.regions, events: this.events,
+      powers: POWERS, settler: SETTLER, acts: ACTS, keyframes: KEYFRAMES,
+      width: this.width, height: this.height, transform: this.transform || d3.zoomIdentity,
+      flyToRegion: (...a) => this.flyToRegion(...a), openCard: id => this.openCard(id),
+      closeCard: () => this.closeCard(), backToWorld: () => this.backToWorld(),
+      on: fn => this.listeners.push(fn), esc,
+    };
+  }
+
+  emit(type, extra) {
+    const payload = { type, state: { ...this.state }, ...extra };
+    this.listeners.forEach(fn => fn(payload));
+    if (this.theme.onState) this.theme.onState(payload, this.ctx());
+    try {
+      window.parent?.postMessage({ source: 'mod-proto', type, state: {
+        act: this.state.act, year: this.state.year, region: this.state.regionId, view: this.state.view, card: this.state.cardId,
+      } }, '*');
+    } catch (_) { /* not framed */ }
+  }
+
+  // ── DOM skeleton ───────────────────────────────────────────────────────────
+  buildDom() {
+    const t = this.cfg.text;
+    this.root.classList.add('mod-app');
+    this.root.dataset.theme = this.theme.id;
+    this.root.innerHTML = html`
+      <div class="mod-stage">
+        <svg class="mod-map" role="img" aria-label="Interactive world map, demo data">
+          <defs></defs>
+          <g class="mod-viewport">
+            <g class="layer layer-under"></g>
+            <path class="mod-sphere"></path>
+            <path class="mod-graticule"></path>
+            <g class="layer layer-land"></g>
+            <g class="layer layer-settler"></g>
+            <path class="mod-borders"></path>
+            <path class="mod-coast"></path>
+            <g class="layer layer-region"></g>
+            <g class="layer layer-maplabels"></g>
+            <g class="layer layer-custom"></g>
+          </g>
+          <g class="mod-overlay">
+            <g class="layer layer-labels"></g>
+            <g class="layer layer-markers"></g>
+            <g class="layer layer-overlay-custom"></g>
+          </g>
+        </svg>
+        <svg class="mod-connector" aria-hidden="true"><path class="mod-connector-path"></path><circle class="mod-connector-end" r="3"></circle></svg>
+        <div class="mod-card-layer"></div>
+      </div>
+      <header class="mod-header">
+        <div class="mod-title">${esc(t.title)}</div>
+        <div class="mod-subtitle">${esc(this.theme.name || '')}</div>
+        <span class="mod-demo-badge">${DEMO_LABEL}</span>
+      </header>
+      <div class="mod-year" aria-live="polite">
+        <span class="mod-year-kicker"></span>
+        <span class="mod-year-value"></span>
+        <span class="mod-year-act"></span>
+      </div>
+      <div class="mod-acts" role="group" aria-label="Choose act">
+        <button type="button" class="mod-act-btn" data-act="1"><span class="mod-act-short">Act I</span><span class="mod-act-title">${ACTS[1].title}</span></button>
+        <button type="button" class="mod-act-btn" data-act="2"><span class="mod-act-short">Act II</span><span class="mod-act-title">${ACTS[2].title}</span></button>
+      </div>
+      <aside class="mod-legend" aria-label="Legend"></aside>
+      <div class="mod-timeline">
+        <button type="button" class="mod-play" aria-label="Play timeline"><span class="mod-play-icon"></span><span class="mod-play-text">Play</span></button>
+        <div class="mod-track" role="slider" tabindex="0" aria-label="Year">
+          <div class="mod-track-rail"></div>
+          <div class="mod-track-fill"></div>
+          <div class="mod-ticks"></div>
+          <div class="mod-thumb"></div>
+        </div>
+      </div>
+      <div class="mod-scene-note">${esc(t.sceneNote)}</div>
+      <div class="mod-region-banner" aria-live="polite">
+        <div class="mod-region-name"></div>
+        <div class="mod-region-hint"></div>
+      </div>
+      <div class="mod-world-hint">${esc(t.worldHint)}</div>
+      <button type="button" class="mod-back"><span class="mod-back-icon" aria-hidden="true"></span><span class="mod-back-text">${esc(t.back)}</span></button>
+      <div class="mod-finale" aria-live="assertive"><div class="mod-finale-text">${esc(t.finale)}</div></div>
+    `;
+    const $ = s => this.root.querySelector(s);
+    this.el = {
+      stage: $('.mod-stage'), svgNode: $('.mod-map'), cardLayer: $('.mod-card-layer'),
+      connector: $('.mod-connector'), year: $('.mod-year-value'), yearKicker: $('.mod-year-kicker'), yearAct: $('.mod-year-act'),
+      legend: $('.mod-legend'), timeline: $('.mod-timeline'), track: $('.mod-track'), ticks: $('.mod-ticks'),
+      thumb: $('.mod-thumb'), fill: $('.mod-track-fill'), play: $('.mod-play'), back: $('.mod-back'),
+      banner: $('.mod-region-banner'), regionName: $('.mod-region-name'), regionHint: $('.mod-region-hint'),
+      finale: $('.mod-finale'), acts: this.root.querySelectorAll('.mod-act-btn'),
+    };
+    this.el.back.addEventListener('click', () => this.backToWorld());
+    this.el.acts.forEach(b => b.addEventListener('click', () => this.setAct(+b.dataset.act)));
+  }
+
+  // ── Map ────────────────────────────────────────────────────────────────────
+  buildMap() {
+    this.svg = d3.select(this.el.svgNode);
+    this.defs = this.svg.select('defs');
+    this.viewport = this.svg.select('.mod-viewport');
+    this.overlay = this.svg.select('.mod-overlay');
+    this.layers = {
+      under: this.svg.select('.layer-under'), land: this.svg.select('.layer-land'),
+      settler: this.svg.select('.layer-settler'), region: this.svg.select('.layer-region'),
+      maplabels: this.svg.select('.layer-maplabels'), custom: this.svg.select('.layer-custom'),
+      labels: this.svg.select('.layer-labels'), markers: this.svg.select('.layer-markers'),
+      overlayCustom: this.svg.select('.layer-overlay-custom'),
+      sphere: this.svg.select('.mod-sphere'), graticule: this.svg.select('.mod-graticule'),
+      borders: this.svg.select('.mod-borders'), coast: this.svg.select('.mod-coast'),
+    };
+    this.projection = this.cfg.projection();
+    this.path = d3.geoPath(this.projection);
+
+    // Default patterns (themes may redefine the same ids in defs()).
+    this.defs.html(`
+      <pattern id="pat-settler" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" class="pat-settler-line"></line></pattern>
+      <pattern id="pat-nodata" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(-45)">
+        <rect width="5" height="5" class="pat-nodata-bg"></rect><line x1="0" y1="0" x2="0" y2="5" class="pat-nodata-line"></line></pattern>
+    `);
+    if (this.theme.defs) this.theme.defs(this.defs, this.ctx());
+
+    this.landSel = this.layers.land.selectAll('path.country')
+      .data(this.countries, d => d.id).join('path')
+      .attr('class', d => `country${d.region ? ' has-region' : ''}`)
+      .attr('data-id', d => d.id)
+      .attr('data-region', d => d.region || '')
+      .on('click', (e, d) => this.onCountryClick(e, d))
+      .on('pointerenter', (e, d) => this.setHover(d.region))
+      .on('pointerleave', () => this.setHover(null));
+    this.landSel.append('title').text(d => d.name);
+
+    this.settlerSel = this.layers.settler.selectAll('path.settler')
+      .data(this.countries.filter(c => SETTLER.includes(c.id)), d => d.id).join('path')
+      .attr('class', 'settler').attr('fill', 'url(#pat-settler)');
+
+    this.regionSel = this.layers.region.selectAll('path.region-shape')
+      .data(this.regions, d => d.id).join('path')
+      .attr('class', 'region-shape').attr('data-region', d => d.id);
+
+    this.labelSel = this.layers.labels.selectAll('g.label')
+      .data([
+        ...(this.cfg.labels.regions ? this.regions.map(r => ({ kind: 'region', id: r.id, region: r.id, text: r.name, lonlat: r.label })) : []),
+        ...(this.cfg.labels.countries ? this.countries.filter(c => c.region).map(c => ({ kind: 'country', id: c.id, region: c.region, text: c.name, lonlat: c.label, c })) : []),
+      ]).join('g')
+      .attr('class', d => `label label-${d.kind}`)
+      .attr('data-region', d => d.region);
+    this.labelSel.append('text').text(d => d.text);
+
+    this.markerSel = this.layers.markers.selectAll('g.marker')
+      .data(this.events, d => d.id).join('g')
+      .attr('class', 'marker').attr('data-id', d => d.id).attr('data-region', d => d.regionId)
+      .attr('data-kind', d => d.kind)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', d => `${d.title}, ${d.date}`)
+      .on('click', (e, d) => { e.stopPropagation(); this.onMarkerClick(d); })
+      .on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onMarkerClick(d); } });
+    if (this.theme.renderMarker) this.theme.renderMarker(this.markerSel, this.ctx());
+    else this.defaultMarker(this.markerSel);
+
+    // Zoom behaviour: users can also pan / wheel-zoom freely.
+    this.zoom = d3.zoom()
+      .scaleExtent([1, this.cfg.camera.maxScale * 1.6])
+      .on('zoom', e => this.onZoom(e.transform));
+    if (this.cfg.camera.interpolate) this.zoom.interpolate(this.cfg.camera.interpolate);
+    else this.zoom.interpolate(d3.interpolateZoom.rho(this.cfg.camera.rho));
+    this.svg.call(this.zoom).on('dblclick.zoom', null);
+    this.svg.on('click.bg', e => {
+      if (e.defaultPrevented) return;
+      if (e.target.closest && (e.target.closest('.country') || e.target.closest('.marker'))) return;
+      if (this.state.cardId) this.closeCard();
+    });
+  }
+
+  defaultMarker(sel) {
+    sel.append('circle').attr('class', 'marker-hit').attr('r', 20);
+    sel.append('circle').attr('class', 'marker-pulse').attr('r', 9);
+    sel.append('circle').attr('class', 'marker-dot').attr('r', 5);
+    sel.append('text').attr('class', 'marker-label').attr('x', 12).attr('y', 4).text(d => d.short);
+  }
+
+  resize() {
+    const r = this.el.stage.getBoundingClientRect();
+    this.width = Math.max(320, r.width);
+    this.height = Math.max(320, r.height);
+    this.root.classList.toggle('is-narrow', this.width < this.cfg.card.sheetBreakpoint);
+    const ins = this.insets('worldInsets');
+    this.projection.fitExtent([[ins.left, ins.top], [this.width - ins.right, this.height - ins.bottom]], { type: 'Sphere' });
+    this.svg.attr('viewBox', `0 0 ${this.width} ${this.height}`).attr('width', this.width).attr('height', this.height);
+    this.el.connector.setAttribute('viewBox', `0 0 ${this.width} ${this.height}`);
+    this.zoom.extent([[0, 0], [this.width, this.height]])
+      .translateExtent([[-this.width * 0.6, -this.height * 0.6], [this.width * 1.6, this.height * 1.6]]);
+    this.redrawGeometry();
+    if (this.theme.decorate) { this.layers.custom.selectAll('*').remove(); this.layers.under.selectAll('*').remove(); this.theme.decorate(this.ctx()); }
+    // Restore camera for the current view.
+    if (this.state.view === 'region' && this.state.regionId) {
+      this.stopCamera();
+      this.svg.call(this.zoom.transform, this.regionTransform(this.state.regionId, this.lastFocus));
+    } else {
+      this.svg.call(this.zoom.transform, d3.zoomIdentity);
+    }
+    if (this.state.cardId) this.positionCard(true);
+  }
+
+  insets(key) {
+    const v = typeof this.cfg[key] === 'function' ? this.cfg[key](this.width, this.height, this.root.classList.contains('is-narrow')) : this.cfg[key];
+    return { top: 0, right: 0, bottom: 0, left: 0, ...v };
+  }
+
+  redrawGeometry() {
+    const p = this.path;
+    this.layers.sphere.attr('d', p({ type: 'Sphere' }));
+    this.layers.graticule.attr('d', p(d3.geoGraticule10()));
+    this.landSel.attr('d', d => p(d.feature));
+    this.settlerSel.attr('d', d => p(d.feature));
+    this.layers.borders.attr('d', p(this.borders));
+    this.layers.coast.attr('d', p(this.coast));
+    this.regionSel.attr('d', r => p({ type: 'FeatureCollection', features: r.countries.map(c => c.feature) }));
+    // project anchors once per resize
+    this.labelSel.each(d => { d.xy = this.projection(d.lonlat); });
+    this.labelSel.each(d => { if (d.kind === 'country') d.area = p.area(d.c.feature); });
+    this.markerSel.each(d => { d.xy = this.projection([d.lon, d.lat]); });
+  }
+
+  // ── Camera ────────────────────────────────────────────────────────────────
+  onZoom(t) {
+    this.transform = t;
+    this.viewport.attr('transform', t);
+    this.root.style.setProperty('--k', t.k.toFixed(3));
+    this.root.style.setProperty('--inv-k', (1 / t.k).toFixed(4));
+    const minArea = this.cfg.labels.minArea;
+    this.labelSel.attr('transform', d => d.xy ? `translate(${t.applyX(d.xy[0])},${t.applyY(d.xy[1])})` : null)
+      .classed('is-big-enough', d => d.kind !== 'country' || (d.area || 0) * t.k * t.k > minArea * 400);
+    this.markerSel.attr('transform', d => d.xy ? `translate(${t.applyX(d.xy[0])},${t.applyY(d.xy[1])})` : null);
+    if (this.state.cardId) this.positionCard();
+    if (this.theme.onZoom) this.theme.onZoom(t, this.ctx());
+  }
+
+  regionTransform(regionId, focusLonLat) {
+    const r = this.regionById.get(regionId);
+    const [w, s, e, n] = r.bbox;
+    const pts = [];
+    for (let i = 0; i <= 12; i++) {
+      const lon = w + (e - w) * i / 12, lat = s + (n - s) * i / 12;
+      pts.push([lon, s], [lon, n], [w, lat], [e, lat]);
+    }
+    const xy = pts.map(p => this.projection(p)).filter(Boolean);
+    const x0 = d3.min(xy, p => p[0]), x1 = d3.max(xy, p => p[0]);
+    const y0 = d3.min(xy, p => p[1]), y1 = d3.max(xy, p => p[1]);
+    const ins = this.insets('regionInsets');
+    const aw = this.width - ins.left - ins.right, ah = this.height - ins.top - ins.bottom;
+    const k = Math.max(1, Math.min(this.cfg.camera.maxScale, Math.min(aw / (x1 - x0), ah / (y1 - y0))));
+    let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (focusLonLat) {
+      const f = this.projection(focusLonLat);
+      if (f) {
+        const b = this.cfg.camera.clickBias;
+        cx = f[0] * (1 - b) + cx * b; cy = f[1] * (1 - b) + cy * b;
+        // keep the whole frame mostly in view: clamp centre to the frame's inner box
+        const hx = Math.max(0, (x1 - x0) / 2 - aw / k / 2), hy = Math.max(0, (y1 - y0) / 2 - ah / k / 2);
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        const slackX = aw / k * 0.18, slackY = ah / k * 0.18;
+        cx = Math.max(mx - hx - slackX, Math.min(mx + hx + slackX, cx));
+        cy = Math.max(my - hy - slackY, Math.min(my + hy + slackY, cy));
+      }
+    }
+    const tx = ins.left + aw / 2 - k * cx, ty = ins.top + ah / 2 - k * cy;
+    return d3.zoomIdentity.translate(tx, ty).scale(k);
+  }
+
+  flightDuration(from, to, isBack) {
+    const c = this.cfg.camera;
+    const fixed = isBack && c.backDuration != null ? c.backDuration : c.duration;
+    if (typeof fixed === 'number') return fixed;
+    const i = d3.interpolateZoom.rho(c.rho)(
+      [(this.width / 2 - from.x) / from.k, (this.height / 2 - from.y) / from.k, this.width / from.k],
+      [(this.width / 2 - to.x) / to.k, (this.height / 2 - to.y) / to.k, this.width / to.k]);
+    return Math.max(c.minDuration, Math.min(c.maxDuration, i.duration * 0.75 / c.speed));
+  }
+
+  animateTo(T, { duration, isBack } = {}) {
+    const from = this.transform || d3.zoomIdentity;
+    const ms = duration ?? this.flightDuration(from, T, isBack);
+    const token = (this.flightToken = (this.flightToken || 0) + 1);
+    this.stopCamera();
+    this.setFlying(true);
+    this.root.dataset.flight = isBack ? 'out' : 'in';
+    if (this.theme.onFlyStart) this.theme.onFlyStart({ from, to: T, duration: ms, isBack }, this.ctx());
+    return new Promise(resolve => {
+      this.svg.transition('fly').duration(ms).ease(this.cfg.camera.ease)
+        .call(this.zoom.transform, T)
+        .on('end', () => {
+          if (token !== this.flightToken) return resolve(false);
+          this.setFlying(false); if (this.theme.onFlyEnd) this.theme.onFlyEnd({ isBack }, this.ctx()); resolve(true);
+        })
+        .on('interrupt', () => { if (token === this.flightToken) this.setFlying(false); resolve(false); });
+    });
+  }
+
+  stopCamera() { this.svg.interrupt('fly').interrupt('nudge').interrupt(); }
+
+  setFlying(on) {
+    this.state.flying = on;
+    this.root.classList.toggle('is-flying', on);
+    if (!on) this.root.classList.toggle('is-landed', this.state.view === 'region');
+    else this.root.classList.remove('is-landed');
+  }
+
+  async flyToRegion(regionId, focusLonLat, opts = {}) {
+    if (!this.regionById.has(regionId)) return;
+    const sameRegion = this.state.regionId === regionId && this.state.view === 'region';
+    if (this.state.cardId) this.closeCard({ silent: true });
+    this.lastFocus = focusLonLat || null;
+    this.state.view = 'region';
+    this.state.regionId = regionId;
+    this.updateChrome();
+    this.emit('region', { regionId });
+    const T = this.regionTransform(regionId, focusLonLat);
+    if (opts.instant) {
+      this.stopCamera();
+      this.svg.call(this.zoom.transform, T);
+      this.setFlying(false);
+      return;
+    }
+    if (sameRegion && !focusLonLat) return;
+    await this.animateTo(T);
+  }
+
+  async backToWorld() {
+    if (this.state.cardId) this.closeCard({ silent: true });
+    this.state.view = 'world';
+    this.state.regionId = null;
+    this.lastFocus = null;
+    this.updateChrome();
+    this.emit('world');
+    await this.animateTo(d3.zoomIdentity, { isBack: true });
+  }
+
+  // ── Interaction ───────────────────────────────────────────────────────────
+  onCountryClick(e, d) {
+    if (e.defaultPrevented) return;
+    e.stopPropagation();
+    if (!d.region) return;
+    if (this.state.cardId) { this.closeCard(); if (this.state.regionId === d.region) return; }
+    if (this.state.view === 'region' && this.state.regionId === d.region) return; // already here
+    const [mx, my] = d3.pointer(e, this.el.svgNode);
+    const t = this.transform || d3.zoomIdentity;
+    const lonlat = this.projection.invert([t.invertX(mx), t.invertY(my)]);
+    this.flyToRegion(d.region, lonlat);
+  }
+
+  onMarkerClick(ev) {
+    const local = this.state.view === 'region' && this.state.regionId === ev.regionId && !this.state.flying;
+    if (!local) { this.flyToRegion(ev.regionId, [ev.lon, ev.lat]); return; }
+    if (this.state.cardId === ev.id) return;
+    this.openCard(ev.id);
+  }
+
+  setHover(regionId) {
+    if (this.hoverRegion === regionId) return;
+    this.hoverRegion = regionId;
+    this.landSel.classed('is-hover', d => !!regionId && d.region === regionId);
+    this.regionSel.classed('is-hover', d => d.id === regionId);
+    this.root.dataset.hover = regionId || '';
+  }
+
+  bindKeys() {
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (this.state.cardId) this.closeCard();
+        else if (this.state.view === 'region') this.backToWorld();
+      }
+    });
+  }
+
+  // ── Card ───────────────────────────────────────────────────────────────────
+  openCard(id) {
+    const ev = this.eventById.get(id);
+    if (!ev) return;
+    if (this.state.cardId) this.closeCard({ silent: true });
+    this.state.cardId = id;
+    const region = this.regionById.get(ev.regionId);
+    const card = document.createElement('article');
+    card.className = 'mod-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', ev.title);
+    card.dataset.id = id;
+    const inner = this.theme.renderCard ? this.theme.renderCard(ev, region, this.ctx()) : this.defaultCard(ev, region);
+    if (typeof inner === 'string') card.innerHTML = inner; else card.appendChild(inner);
+    if (!card.querySelector('[data-close]')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mod-card-close'; b.setAttribute('data-close', ''); b.setAttribute('aria-label', 'Close card'); b.innerHTML = '<span>×</span>';
+      card.prepend(b);
+    }
+    card.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); this.closeCard(); }));
+    card.addEventListener('click', e => e.stopPropagation());
+    card.addEventListener('pointerdown', e => e.stopPropagation());
+    card.addEventListener('wheel', e => e.stopPropagation());
+    const pos = document.createElement('div');
+    pos.className = 'mod-card-pos';
+    pos.appendChild(card);
+    this.el.cardLayer.appendChild(pos);
+    this.cardEl = card;
+    this.cardPos = pos;
+    this.markerSel.classed('is-active', d => d.id === id);
+    this.root.classList.add('has-card');
+    this.positionCard(true);
+    this.ensureCardRoom();
+    requestAnimationFrame(() => { card.classList.add('is-open'); this.el.connector.classList.add('is-open'); });
+    const focusable = card.querySelector('[data-close]');
+    if (focusable) focusable.focus({ preventScroll: true });
+    this.updateChrome();
+    this.emit('card-open', { id });
+  }
+
+  defaultCard(ev, region) {
+    return html`
+      <div class="mod-card-kicker"><span class="mod-card-date">${esc(ev.date)}</span> · <span class="mod-card-place">${esc(ev.place)}</span></div>
+      <h2 class="mod-card-title">${esc(ev.title)}</h2>
+      <div class="mod-card-body">${ev.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+      <div class="mod-card-foot"><span class="mod-card-source">${esc(ev.source)}</span><span class="mod-card-demo">${DEMO_LABEL}</span></div>`;
+  }
+
+  closeCard({ silent } = {}) {
+    if (!this.state.cardId) return;
+    const card = this.cardEl;
+    const pos = this.cardPos;
+    const id = this.state.cardId;
+    this.state.cardId = null;
+    this.cardEl = null;
+    this.cardPos = null;
+    this.root.classList.remove('has-card');
+    this.markerSel.classed('is-active', false);
+    this.el.connector.classList.remove('is-open');
+    if (card) {
+      card.classList.remove('is-open');
+      card.classList.add('is-closing');
+      setTimeout(() => pos && pos.remove(), 340);
+    }
+    this.updateChrome();
+    if (!silent) {
+      this.emit('card-close', { id });
+      const m = this.layers.markers.select(`.marker[data-id="${id}"]`).node();
+      if (m && m.focus) m.focus({ preventScroll: true });
+    }
+  }
+
+  markerScreen(id) {
+    const ev = this.eventById.get(id);
+    const t = this.transform || d3.zoomIdentity;
+    const p = this.projection([ev.lon, ev.lat]);
+    return [t.applyX(p[0]), t.applyY(p[1])];
+  }
+
+  isSheet() { return this.width < this.cfg.card.sheetBreakpoint; }
+
+  // Decide where the card sits relative to its marker; draw the connector.
+  positionCard(measure) {
+    const card = this.cardEl;
+    if (!card) return;
+    const pos = this.cardPos;
+    const [mx, my] = this.markerScreen(this.state.cardId);
+    const W = this.width, H = this.height;
+    const ins = this.insets('cardInsets');
+    const gap = this.cfg.card.gap;
+    card.classList.toggle('is-sheet', this.isSheet());
+    pos.classList.toggle('is-sheet', this.isSheet());
+    if (measure || !this.cardSize) this.cardSize = [pos.offsetWidth, pos.offsetHeight];
+    const [cw, ch] = this.cardSize;
+    let x, y, side, anchor;
+    if (this.isSheet()) {
+      side = 'sheet';
+      x = 0; y = H - ch;
+      anchor = [Math.max(24, Math.min(W - 24, mx)), y];
+    } else {
+      const fits = (s) => {
+        let cx, cy;
+        if (s === 'right') { cx = mx + gap; cy = my - ch * 0.3; }
+        if (s === 'left') { cx = mx - gap - cw; cy = my - ch * 0.3; }
+        if (s === 'bottom') { cx = mx - cw / 2; cy = my + gap; }
+        if (s === 'top') { cx = mx - cw / 2; cy = my - gap - ch; }
+        // clamp along the free axis
+        if (s === 'right' || s === 'left') cy = Math.max(ins.top, Math.min(H - ins.bottom - ch, cy));
+        else cx = Math.max(ins.left, Math.min(W - ins.right - cw, cx));
+        const ok = cx >= ins.left && cx + cw <= W - ins.right && cy >= ins.top && cy + ch <= H - ins.bottom;
+        return { ok, cx, cy };
+      };
+      const order = this.cardSide && this.cfg.card.sides.includes(this.cardSide) && !measure
+        ? [this.cardSide, ...this.cfg.card.sides.filter(s => s !== this.cardSide)] : this.cfg.card.sides;
+      let pick = null;
+      for (const s of order) { const r = fits(s); if (r.ok) { pick = { s, ...r }; break; } }
+      if (!pick) { const r = fits(order[0]); pick = { s: order[0], ...r }; }
+      side = pick.s; x = pick.cx; y = pick.cy;
+      if (side === 'right') anchor = [x, Math.max(y + 18, Math.min(y + ch - 18, my))];
+      if (side === 'left') anchor = [x + cw, Math.max(y + 18, Math.min(y + ch - 18, my))];
+      if (side === 'bottom') anchor = [Math.max(x + 18, Math.min(x + cw - 18, mx)), y];
+      if (side === 'top') anchor = [Math.max(x + 18, Math.min(x + cw - 18, mx)), y + ch];
+    }
+    this.cardSide = side;
+    card.dataset.side = side;
+    pos.dataset.side = side;
+    pos.style.transform = side === 'sheet' ? '' : `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    [card, pos].forEach(n => {
+    n.style.setProperty('--anchor-x', `${Math.round(anchor[0] - x)}px`);
+    n.style.setProperty('--anchor-y', `${Math.round(anchor[1] - y)}px`);
+    n.style.setProperty('--marker-x', `${Math.round(mx - x)}px`);
+    n.style.setProperty('--marker-y', `${Math.round(my - y)}px`);
+    });
+    this.drawConnector([mx, my], anchor, side);
+    if (this.theme.onCardPosition) this.theme.onCardPosition({ card, marker: [mx, my], anchor, side, rect: [x, y, cw, ch] }, this.ctx());
+  }
+
+  drawConnector(m, a, side) {
+    const type = this.cfg.card.connector;
+    const path = this.el.connector.querySelector('.mod-connector-path');
+    const end = this.el.connector.querySelector('.mod-connector-end');
+    const visible = m[0] > -20 && m[0] < this.width + 20 && m[1] > -20 && m[1] < this.height + 20;
+    this.el.connector.dataset.side = side;
+    this.el.connector.classList.toggle('is-offscreen', !visible);
+    if (type === 'none') { path.setAttribute('d', ''); return; }
+    let d;
+    if (type === 'elbow') {
+      if (side === 'right' || side === 'left') { const mxm = (m[0] + a[0]) / 2; d = `M${m[0]},${m[1]} H${mxm} V${a[1]} H${a[0]}`; }
+      else d = `M${m[0]},${m[1]} V${(m[1] + a[1]) / 2} H${a[0]} V${a[1]}`;
+    } else if (type === 'curve') {
+      const dx = a[0] - m[0], dy = a[1] - m[1];
+      const horizontal = side === 'right' || side === 'left';
+      d = horizontal ? `M${m[0]},${m[1]} C${m[0] + dx * 0.6},${m[1]} ${a[0] - dx * 0.4},${a[1]} ${a[0]},${a[1]}`
+        : `M${m[0]},${m[1]} C${m[0]},${m[1] + dy * 0.6} ${a[0]},${a[1] - dy * 0.4} ${a[0]},${a[1]}`;
+    } else d = `M${m[0]},${m[1]} L${a[0]},${a[1]}`;
+    path.setAttribute('d', d);
+    end.setAttribute('cx', a[0]); end.setAttribute('cy', a[1]);
+  }
+
+  // If the card cannot sit beside the marker without covering it, nudge the camera.
+  ensureCardRoom() {
+    const card = this.cardEl; if (!card) return;
+    const [mx, my] = this.markerScreen(this.state.cardId);
+    const W = this.width, H = this.height;
+    const ins = this.insets('cardInsets');
+    const [cw, ch] = this.cardSize;
+    let target = null;
+    if (this.isSheet()) {
+      const free = H - ch;
+      const ty = Math.max(70, free * 0.5);
+      if (my > free - 30 || my < 60 || mx < 20 || mx > W - 20) target = [W / 2, ty];
+    } else {
+      const gap = this.cfg.card.gap;
+      const roomRight = W - ins.right - mx - gap >= cw;
+      const roomLeft = mx - gap - ins.left >= cw;
+      const vertOk = my > ins.top + 10 && my < H - ins.bottom - 10;
+      if ((!roomRight && !roomLeft) || !vertOk) {
+        const tx = Math.max(ins.left + 40, Math.min(W - ins.right - cw - gap - 30, mx));
+        const ty = Math.max(ins.top + ch * 0.3 + 10, Math.min(H - ins.bottom - ch * 0.7, my));
+        target = [roomRight || roomLeft ? mx : tx, ty];
+      }
+    }
+    if (!target) return;
+    const t = this.transform;
+    const T = d3.zoomIdentity.translate(t.x + (target[0] - mx), t.y + (target[1] - my)).scale(t.k);
+    this.stopCamera();
+    this.svg.transition('nudge').duration(this.cfg.camera.cardPanDuration).ease(d3.easeCubicOut)
+      .call(this.zoom.transform, T);
+  }
+
+  // ── Colours & legend ───────────────────────────────────────────────────────
+  colorFor(c, act) {
+    const st = statusFor(c, act);
+    const P = this.theme.palette || {};
+    if (this.theme.fill) { const f = this.theme.fill(c, st, act, this.ctx()); if (f) return { st, fill: f }; }
+    let fill;
+    if (act === 1) {
+      if (st.kind === 'home') fill = (P.home && P.home[st.power]) || P.admin[st.power];
+      else if (st.kind === 'colony') fill = P.admin[st.power];
+      else if (st.kind === 'other') fill = P.other;
+      else fill = P.independent;
+    } else {
+      if (st.kind === 'share') fill = P.trade(st.value);
+      else if (st.kind === 'zero') fill = P.zero;
+      else if (st.kind === 'nodata') fill = P.nodata || 'url(#pat-nodata)';
+      else fill = P.na;
+    }
+    return { st, fill };
+  }
+
+  applyColors() {
+    const act = this.state.act;
+    this.landSel.each((d, i, nodes) => {
+      const { st, fill } = this.colorFor(d, act);
+      d.status = st;
+      const n = nodes[i];
+      n.style.fill = fill;
+      n.dataset.status = st.kind;
+      n.dataset.power = st.power || '';
+    });
+    this.root.dataset.act = act;
+  }
+
+  renderLegend() {
+    if (this.theme.renderLegend) { this.el.legend.innerHTML = this.theme.renderLegend(this.state.act, this.ctx()); return; }
+    const P = this.theme.palette;
+    const act = this.state.act;
+    const sw = (fill, cls = '') => `<span class="lg-swatch ${cls}"><svg viewBox="0 0 20 14"><rect width="20" height="14" style="fill:${fill}"/></svg></span>`;
+    const settler = `<li class="lg-row lg-settler">${sw('url(#pat-settler-legend)', 'is-pattern')}<span>Settler-colonial state</span></li>`;
+    if (act === 1) {
+      this.el.legend.innerHTML = html`
+        <div class="lg-head"><span class="lg-act">Act I</span><span class="lg-title">Who administers the territory</span></div>
+        <ul class="lg-list lg-powers">
+          ${POWERS.map(p => `<li class="lg-row" data-power="${p.id}">${sw(P.admin[p.id])}<span>${p.name}</span></li>`).join('')}
+          <li class="lg-row">${sw(P.other)}<span>Other administrator</span></li>
+          <li class="lg-row lg-independent">${sw(P.independent)}<span>Independent</span></li>
+          ${settler}
+        </ul>
+        <div class="lg-foot">${DEMO_LABEL} · invented powers</div>`;
+    } else {
+      const stops = d3.range(0, 1.0001, 0.1).map(t => `${P.trade(t)} ${Math.round(t * 100)}%`).join(',');
+      this.el.legend.innerHTML = html`
+        <div class="lg-head"><span class="lg-act">Act II</span><span class="lg-title">Share of exports going to the former colonial power</span></div>
+        <div class="lg-ramp"><div class="lg-ramp-bar" style="background:linear-gradient(90deg,${stops})"></div>
+          <div class="lg-ramp-ticks"><span>0%</span><span>50%</span><span>100%</span></div></div>
+        <ul class="lg-list">
+          <li class="lg-row lg-zero">${sw(P.zero)}<span>Exactly 0%</span></li>
+          <li class="lg-row lg-nodata">${sw(P.nodata || 'url(#pat-nodata-legend)', 'is-pattern')}<span>No data</span></li>
+          <li class="lg-row">${sw(P.na)}<span>Not in scope</span></li>
+          ${settler}
+        </ul>
+        <div class="lg-foot">${DEMO_LABEL} · invented shares</div>`;
+    }
+    // Legend swatches need their own pattern copies (legend SVGs are separate documents).
+    this.el.legend.querySelectorAll('svg').forEach(s => {
+      const r = s.querySelector('rect');
+      if (r.style.fill.includes('pat-settler-legend') || r.style.fill.includes('pat-nodata-legend')) {
+        const which = r.style.fill.includes('settler') ? 'pat-settler' : 'pat-nodata';
+        const src = this.defs.select(`#${which}`).node();
+        if (src) {
+          const clone = src.cloneNode(true);
+          clone.id = `${which}-legend-${Math.random().toString(36).slice(2, 7)}`;
+          const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+          defs.appendChild(clone); s.prepend(defs);
+          r.style.fill = `url(#${clone.id})`;
+          if (which === 'pat-settler') {
+            const base = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            base.setAttribute('width', 20); base.setAttribute('height', 14); base.setAttribute('class', 'lg-settler-base');
+            s.insertBefore(base, r);
+          }
+        }
+      }
+    });
+  }
+
+  setAct(act, { keepYear } = {}) {
+    if (act === this.state.act) return;
+    this.state.act = act;
+    if (act === 2 && this.state.year < ACT2_START && !keepYear) this.state.year = ACT2_START;
+    this.applyColors();
+    this.renderLegend();
+    this.buildTicks();
+    this.updateChrome();
+    this.emit('act', { act });
+  }
+
+  // ── Timeline ───────────────────────────────────────────────────────────────
+  frames() { return this.state.act === 2 ? KEYFRAMES.filter(k => k.year >= ACT2_START) : KEYFRAMES; }
+
+  buildTimeline() {
+    this.buildTicks();
+    const track = this.el.track;
+    const pick = (clientX) => {
+      const r = track.getBoundingClientRect();
+      const f = this.frames();
+      const t = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      return f[Math.round(t * (f.length - 1))].year;
+    };
+    let dragging = false;
+    track.addEventListener('pointerdown', e => {
+      dragging = true; track.setPointerCapture(e.pointerId); this.stop(); this.setYear(pick(e.clientX));
+      this.root.classList.add('is-scrubbing');
+    });
+    track.addEventListener('pointermove', e => { if (dragging) this.setYear(pick(e.clientX)); });
+    const end = () => { dragging = false; this.root.classList.remove('is-scrubbing'); };
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', end);
+    track.addEventListener('keydown', e => {
+      const f = this.frames(); const i = f.findIndex(k => k.year === this.state.year);
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.setYear(f[Math.min(f.length - 1, i + 1)].year); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.setYear(f[Math.max(0, i - 1)].year); }
+    });
+    this.el.play.addEventListener('click', () => this.state.playing ? this.stop() : this.play());
+  }
+
+  buildTicks() {
+    const f = this.frames();
+    this.el.ticks.innerHTML = f.map((k, i) => `<button type="button" class="mod-tick${k.year === SCENE_YEAR ? ' is-scene' : ''}" data-year="${k.year}" style="left:${(i / (f.length - 1)) * 100}%"><span class="mod-tick-mark"></span><span class="mod-tick-label">${k.label}</span></button>`).join('');
+    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); this.stop(); this.setYear(+b.dataset.year); }));
+    this.el.timeline.dataset.count = f.length;
+    this.updateTimeline();
+  }
+
+  setYear(year) {
+    if (year === this.state.year) return;
+    this.state.year = year;
+    this.updateChrome();
+    this.emit('year', { year });
+  }
+
+  updateTimeline() {
+    const f = this.frames();
+    let i = f.findIndex(k => k.year === this.state.year);
+    if (i < 0) i = 0;
+    const pct = (i / (f.length - 1)) * 100;
+    this.el.thumb.style.left = `${pct}%`;
+    this.el.fill.style.width = `${pct}%`;
+    this.el.track.setAttribute('aria-valuetext', f[i].label);
+    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => {
+      b.classList.toggle('is-current', +b.dataset.year === this.state.year);
+      b.classList.toggle('is-past', +b.dataset.year < this.state.year);
+    });
+  }
+
+  play() {
+    this.state.playing = true;
+    this.root.classList.add('is-playing');
+    this.el.play.querySelector('.mod-play-text').textContent = 'Pause';
+    const step = () => {
+      if (!this.state.playing) return;
+      const f = this.frames();
+      const i = f.findIndex(k => k.year === this.state.year);
+      if (i < f.length - 1) { this.setYear(f[i + 1].year); this.playTimer = setTimeout(step, this.cfg.timing.playStep); return; }
+      if (this.state.act === 1) { this.finale(); return; }
+      this.stop();
+    };
+    const f = this.frames();
+    if (this.state.year === f[f.length - 1].year && this.state.act === 2) this.setYear(ACT2_START);
+    this.playTimer = setTimeout(step, 350);
+  }
+
+  stop() {
+    this.state.playing = false;
+    clearTimeout(this.playTimer);
+    this.root.classList.remove('is-playing');
+    this.el.play.querySelector('.mod-play-text').textContent = 'Play';
+  }
+
+  finale() {
+    // End of Act I: ask the question, rewind to 1960, switch to Act II, keep playing.
+    this.root.classList.add('is-finale');
+    this.emit('finale');
+    this.playTimer = setTimeout(() => {
+      this.root.classList.remove('is-finale');
+      this.root.classList.add('is-rewinding');
+      const f = KEYFRAMES; let i = f.length - 1;
+      const target = f.findIndex(k => k.year === ACT2_START);
+      const per = this.cfg.timing.rewind / Math.max(1, i - target);
+      const back = () => {
+        if (!this.state.playing) { this.root.classList.remove('is-rewinding'); return; }
+        i--; this.setYear(f[i].year);
+        if (i > target) { this.playTimer = setTimeout(back, per); return; }
+        this.root.classList.remove('is-rewinding');
+        this.setAct(2);
+        this.playTimer = setTimeout(() => this.play(), 600);
+      };
+      this.playTimer = setTimeout(back, per);
+    }, this.cfg.timing.finaleHold);
+  }
+
+  // ── Chrome sync ────────────────────────────────────────────────────────────
+  updateChrome() {
+    const s = this.state;
+    const f = KEYFRAMES.find(k => k.year === s.year);
+    this.el.year.textContent = f ? f.label : s.year;
+    this.el.yearKicker.textContent = ACTS[s.act].short;
+    this.el.yearAct.textContent = ACTS[s.act].title;
+    this.el.acts.forEach(b => { const on = +b.dataset.act === s.act; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on); });
+    this.root.dataset.view = s.view;
+    this.root.dataset.region = s.regionId || '';
+    this.root.dataset.year = s.year;
+    this.root.classList.toggle('is-scene-year', s.year === SCENE_YEAR);
+    const r = s.regionId && this.regionById.get(s.regionId);
+    const evs = r ? this.events.filter(e => e.regionId === r.id) : [];
+    this.el.regionName.textContent = r ? r.name : '';
+    this.el.regionHint.textContent = r ? (evs.length ? (s.cardId ? '' : this.cfg.text.regionHint) : this.cfg.text.emptyRegionHint) : '';
+    this.el.banner.dataset.count = evs.length;
+    this.landSel?.classed('in-region', d => !!r && d.region === r.id);
+    this.regionSel?.classed('is-active', d => !!r && d.id === r.id);
+    this.labelSel?.classed('in-region', d => !!r && d.region === r.id);
+    this.markerSel?.classed('is-local', d => !!r && d.regionId === r.id);
+    this.updateTimeline();
+  }
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+export async function boot(root) {
+  const params = new URLSearchParams(location.search);
+  const { THEMES } = await import('./themes.js');
+  const id = THEMES.some(t => t.id === params.get('theme')) ? params.get('theme') : THEMES[0].id;
+  const base = new URL(`../themes/${id}/`, import.meta.url);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = new URL('theme.css', base).href;
+  const cssLoaded = new Promise(r => { link.onload = r; link.onerror = r; });
+  document.head.appendChild(link);
+  const [mod, topo] = await Promise.all([
+    import(new URL('theme.js', base).href),
+    fetch(new URL('../data/world.topo.json', import.meta.url)).then(r => r.json()),
+    cssLoaded,
+  ]);
+  if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+  document.title = `${mod.default.name} · Map of Decolonization prototype`;
+  const app = new MapApp(root, mod.default, topo, {
+    act: params.get('act') === '2' ? 2 : 1,
+    year: params.get('year'),
+    region: params.get('region'),
+    fly: params.get('fly') === '1',
+  });
+  window.__mod = app;
+  return app;
+}

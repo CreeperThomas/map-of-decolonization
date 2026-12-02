@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map of Decolonization · design prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/fonts/inter/400.css">
+  <link rel="stylesheet" href="vendor/fonts/inter/600.css">
+  <style>
+    :root { --bg: #15171a; --panel: #1d2024; --line: #2e3238; --fg: #e9e6df; --mute: #9a9da3; --accent: #e8b34b; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.35 Inter, system-ui, sans-serif; }
+    body { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); height: 100vh; }
+    body.single { grid-template-rows: auto auto minmax(0, 1fr); }
+    body.single nav.themes, body.single .multi { display: none; }
+    header.top { display: flex; align-items: baseline; gap: 14px; padding: 10px 16px 6px; }
+    header.top h1 { font-size: 15px; margin: 0; font-weight: 600; }
+    header.top .sub { color: var(--mute); }
+    nav.themes { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 6px; padding: 4px 16px 10px; }
+    nav.themes button { text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 8px 10px; border-radius: 8px; cursor: pointer; min-height: 76px; display: flex; flex-direction: column; gap: 3px; transition: border-color .15s, background .15s; }
+    nav.themes button:hover { border-color: #4a5058; }
+    nav.themes button.on { border-color: var(--accent); background: #26221a; }
+    nav.themes .n { font-size: 11px; color: var(--accent); font-weight: 600; }
+    nav.themes .name { font-weight: 600; font-size: 13px; }
+    nav.themes .tag { color: var(--mute); font-size: 11.5px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 16px 8px; color: var(--mute); }
+    .bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .bar select, .bar button, .bar a { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; text-decoration: none; }
+    .bar .state { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .bar kbd { font: 11px Inter, sans-serif; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--fg); }
+    main { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 16px 16px; }
+    .frame { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; transition: width .3s, height .3s; }
+    .frame.phone { width: 390px; height: min(844px, 100%); border-radius: 28px; border: 8px solid #2a2d31; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+    @media (max-width: 900px) {
+      nav.themes { grid-template-columns: repeat(7, 160px); overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>Map of Decolonization — <span id="title">design prototype</span></h1>
+    <span class="sub" id="sub"></span>
+  </header>
+  <nav class="themes" aria-label="Choose a style"></nav>
+  <div class="bar">
+    <label class="multi"><input type="checkbox" id="keep" checked> Keep my place when switching (region · year · act)</label>
+    <label>Fly to <select id="region"><option value="">— world —</option></select></label>
+    <button id="replay" title="Reload this style and fly from the world into the current region">Replay fly-in</button>
+    <label><input type="checkbox" id="phone"> Phone frame (390 px)</label>
+    <a id="open" target="_blank" rel="noopener">Open full page ↗</a>
+    <span class="state" id="state"></span>
+    <span><span class="multi"><kbd>1</kbd>–<kbd id="kmax">7</kbd> switch · </span><kbd>Esc</kbd> close / back</span>
+  </div>
+  <main><div class="frame" id="frame"><iframe id="view" title="Prototype"></iframe></div></main>
+
+  <script type="module">
+    import { THEMES } from './shared/themes.js';
+    import { REGIONS, KEYFRAMES } from './shared/demo-data.js';
+    const nav = document.querySelector('nav.themes');
+    const view = document.getElementById('view');
+    const keep = document.getElementById('keep');
+    const regionSel = document.getElementById('region');
+    const stateEl = document.getElementById('state');
+    const q = new URLSearchParams(location.search);
+    let current = THEMES.some(t => t.id === q.get('theme')) ? q.get('theme') : THEMES[0].id;
+    let place = { act: 1, year: 1960, region: null };
+
+    const single = THEMES.length === 1;
+    document.body.classList.toggle('single', single);
+    document.getElementById('kmax').textContent = THEMES.length;
+    document.getElementById('title').textContent = single ? THEMES[0].name : 'style prototypes';
+    document.getElementById('sub').textContent = single ? `${THEMES[0].tagline} All data is demo data.` : `Same 1960 demo scene, same places, ${THEMES.length} visual directions. All data is demo data.`;
+    nav.innerHTML = THEMES.map(t => `<button data-id="${t.id}"><span class="n">${t.n}</span><span class="name">${t.name}</span><span class="tag">${t.tagline}</span></button>`).join('');
+    regionSel.innerHTML += REGIONS.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+    function url(id, { fly } = {}) {
+      const p = new URLSearchParams({ theme: id });
+      if (keep.checked) {
+        if (place.act === 2) p.set('act', '2');
+        if (place.year) p.set('year', place.year);
+        if (place.region) p.set('region', place.region);
+      }
+      if (fly) p.set('fly', '1');
+      return `proto.html?${p}`;
+    }
+    function show(id, opts) {
+      current = id;
+      nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+      const u = url(id, opts);
+      view.src = u;
+      document.getElementById('open').href = u;
+      history.replaceState(null, '', `?theme=${id}`);
+    }
+    function label() {
+      const y = KEYFRAMES.find(k => k.year === +place.year);
+      const r = REGIONS.find(r => r.id === place.region);
+      stateEl.textContent = `Act ${place.act === 2 ? 'II' : 'I'} · ${y ? y.label : place.year} · ${r ? r.name : 'World'}`;
+      regionSel.value = place.region || '';
+    }
+    nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.id); });
+    regionSel.addEventListener('change', () => {
+      const w = view.contentWindow;
+      if (w && w.__mod) { regionSel.value ? w.__mod.flyToRegion(regionSel.value, null) : w.__mod.backToWorld(); }
+    });
+    document.getElementById('replay').addEventListener('click', () => show(current, { fly: true }));
+    document.getElementById('phone').addEventListener('change', e => document.getElementById('frame').classList.toggle('phone', e.target.checked));
+    window.addEventListener('message', e => {
+      if (!e.data || e.data.source !== 'mod-proto') return;
+      const s = e.data.state;
+      place = { act: s.act, year: s.year, region: s.view === 'region' ? s.region : null };
+      label();
+    });
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'SELECT') return;
+      const n = +e.key;
+      if (n >= 1 && n <= THEMES.length) show(THEMES[n - 1].id);
+    });
+    // Let number keys work while focus is inside the iframe as well.
+    view.addEventListener('load', () => {
+      try { view.contentWindow.addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= THEMES.length) show(THEMES[n - 1].id); }); } catch (_) {}
+    });
+    label();
+    show(current);
+  </script>
+</body>
+</html>
