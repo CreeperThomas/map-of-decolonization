@@ -7,6 +7,7 @@ import {
   DEMO_LABEL, SCENE_YEAR, KEYFRAMES, ACT2_START, ACTS, POWERS, SETTLER,
   REGIONS, EVENTS, statusFor, regionOf,
 } from './demo-data.js';
+import { HistoricalMap } from './historical-map.js';
 
 const d3 = window.d3;
 const topojson = window.topojson;
@@ -40,7 +41,18 @@ const DEFAULTS = {
     sheetMaxRatio: 0.52,
   },
   labels: { countries: true, minArea: 6, regions: true },
-  timing: { playStep: 1100, finaleHold: 2200, rewind: 1400 },
+  // Playback: every frame (the first one too) is held in full. The hold clock starts only
+  // once the frame is actually on screen (Act I: the history layer reports the frame for the
+  // current year as shown and its transition finished; Act II / no history: at once), so a
+  // slow network never eats reading time. readyCap stops a failed or stalled load from stalling
+  // play: while the frame is still downloading (bytes arrived within the last readyCap ms) the
+  // wait goes on, with the play state 'wait' and the layer's "Loading …" note on screen.
+  // keyYears get keyHold in Act I; keyYearsAct2 in Act II (none: the demo trade frames have
+  // no marked key year). transition is read by the history layer for its frame switch.
+  timing: {
+    hold: 4000, keyHold: 6000, keyYears: [1763, 1914, 1960, 1991], keyYearsAct2: [],
+    transition: 1000, readyCap: 15000, finaleHold: 2200, rewind: 1400, resumeAfterAct: 600,
+  },
   text: {
     title: 'Map of Decolonization',
     worldHint: 'Click a region or an event point to fly in.',
@@ -96,8 +108,12 @@ export class MapApp {
     this.events = EVENTS;
     this.eventById = new Map(EVENTS.map(e => [e.id, e]));
 
-    const year = KEYFRAMES.some(k => k.year === +init.year) ? +init.year : SCENE_YEAR;
-    this.state = { act: init.act === 2 ? 2 : 1, year, view: 'world', regionId: null, cardId: null, flying: false, playing: false };
+    // A plain link opens at the start of the story (Act I, 1763); an explicit ?year= wins,
+    // and Act II without a year opens at its first frame (1960).
+    const act = init.act === 2 ? 2 : 1;
+    const year = KEYFRAMES.some(k => k.year === +init.year) ? +init.year : (act === 2 ? ACT2_START : KEYFRAMES[0].year);
+    this.state = { act, year, view: 'world', regionId: null, cardId: null, flying: false, playing: false };
+    this.playToken = 0;
     if (this.state.act === 2 && this.state.year < ACT2_START) this.state.year = ACT2_START;
 
     this.buildDom();
@@ -107,8 +123,21 @@ export class MapApp {
     this.applyColors();
     this.updateChrome();
     this.bindKeys();
+    // Opening a territory card (history layer) or an event card pauses playback; Play then
+    // continues from the year on screen. Closing a card never resumes by itself.
+    this.on('territory', () => this.pause('card'));
+    this.on('card-open', () => this.pause('card'));
+    // The hold timer waits for the history layer's frame; remember which year it last reported.
+    this.on('history-frame', e => { this.historyFrameYear = e.year; this.checkFrameReady?.(); });
 
     if (theme.mount) theme.mount(this.ctx());
+    // Landing frames (including the theme's own framing) never leave bare paper above or
+    // below the map, and on phone they make room for the Act I details sheet.
+    const themedRT = this.regionTransform.bind(this);
+    this.regionTransform = (id, focus) => this.clampToSphere(themedRT(id, focus));
+    if (init.history?.frames && Object.keys(init.history.frames).length) {
+      this.history = new HistoricalMap(this, init.history);
+    }
     this.resize();
     window.addEventListener('resize', () => this.resize());
 
@@ -133,9 +162,17 @@ export class MapApp {
     };
   }
 
+  // Subscribe to one event type (or '*' for all); returns an unsubscribe function.
+  // Note: an extra field named `state` (e.g. history-frame's 'ready') replaces the state copy.
+  on(type, fn) {
+    const wrapped = payload => { if (type === '*' || payload.type === type) fn(payload); };
+    this.listeners.push(wrapped);
+    return () => { const i = this.listeners.indexOf(wrapped); if (i >= 0) this.listeners.splice(i, 1); };
+  }
+
   emit(type, extra) {
     const payload = { type, state: { ...this.state }, ...extra };
-    this.listeners.forEach(fn => fn(payload));
+    [...this.listeners].forEach(fn => fn(payload));
     if (this.theme.onState) this.theme.onState(payload, this.ctx());
     try {
       window.parent?.postMessage({ source: 'mod-proto', type, state: {
@@ -185,10 +222,11 @@ export class MapApp {
         <span class="mod-year-act"></span>
       </div>
       <div class="mod-acts" role="group" aria-label="Choose act">
-        <button type="button" class="mod-act-btn" data-act="1"><span class="mod-act-short">Act I</span><span class="mod-act-title">${ACTS[1].title}</span></button>
-        <button type="button" class="mod-act-btn" data-act="2"><span class="mod-act-short">Act II</span><span class="mod-act-title">${ACTS[2].title}</span></button>
+        <button type="button" class="mod-act-btn" data-act="1" aria-label="Act I, ${ACTS[1].title}"><span class="mod-act-short">Act I</span><span class="mod-act-title">${ACTS[1].title}</span></button>
+        <button type="button" class="mod-act-btn" data-act="2" aria-label="Act II, ${ACTS[2].title}"><span class="mod-act-short">Act II</span><span class="mod-act-title">${ACTS[2].title}</span></button>
       </div>
-      <aside class="mod-legend" aria-label="Legend"></aside>
+      <aside class="mod-legend" id="mod-legend" aria-label="Legend"></aside>
+      <button type="button" class="mod-legend-toggle" aria-controls="mod-legend" aria-expanded="false"><span class="mod-legend-toggle-icon" aria-hidden="true"></span><span class="mod-legend-toggle-text">Legend</span></button>
       <div class="mod-timeline">
         <button type="button" class="mod-play" aria-label="Play timeline"><span class="mod-play-icon"></span><span class="mod-play-text">Play</span></button>
         <div class="mod-track" role="slider" tabindex="0" aria-label="Year">
@@ -215,8 +253,12 @@ export class MapApp {
       thumb: $('.mod-thumb'), fill: $('.mod-track-fill'), play: $('.mod-play'), back: $('.mod-back'),
       banner: $('.mod-region-banner'), regionName: $('.mod-region-name'), regionHint: $('.mod-region-hint'),
       finale: $('.mod-finale'), acts: this.root.querySelectorAll('.mod-act-btn'),
+      legendToggle: $('.mod-legend-toggle'),
     };
     this.el.back.addEventListener('click', () => this.backToWorld());
+    // Phone: the legend is folded away behind one button (outside .mod-legend, whose content
+    // the theme and the history layer rewrite). Desktop always shows the legend.
+    this.el.legendToggle.addEventListener('click', e => { e.stopPropagation(); this.setLegendOpen(!this.root.classList.contains('is-legend-open')); });
     this.el.acts.forEach(b => b.addEventListener('click', () => this.setAct(+b.dataset.act)));
   }
 
@@ -327,6 +369,7 @@ export class MapApp {
       this.svg.call(this.zoom.transform, d3.zoomIdentity);
     }
     if (this.state.cardId) this.positionCard(true);
+    this.history?.redraw();
   }
 
   insets(key) {
@@ -361,11 +404,14 @@ export class MapApp {
     this.markerSel.attr('transform', d => d.xy ? `translate(${t.applyX(d.xy[0])},${t.applyY(d.xy[1])})` : null);
     if (this.state.cardId) this.positionCard();
     if (this.theme.onZoom) this.theme.onZoom(t, this.ctx());
+    this.history?.positionLabels();
   }
 
   regionTransform(regionId, focusLonLat) {
     const r = this.regionById.get(regionId);
-    const [w, s, e, n] = r.bbox;
+    // A theme may give a tighter camera frame for narrow screens (narrowRegionBBox[regionId]).
+    const narrowBox = this.root.classList.contains('is-narrow') && this.cfg.narrowRegionBBox?.[regionId];
+    const [w, s, e, n] = narrowBox || r.bbox;
     const pts = [];
     for (let i = 0; i <= 12; i++) {
       const lon = w + (e - w) * i / 12, lat = s + (n - s) * i / 12;
@@ -392,6 +438,36 @@ export class MapApp {
       }
     }
     const tx = ins.left + aw / 2 - k * cx, ty = ins.top + ah / 2 - k * cy;
+    return d3.zoomIdentity.translate(tx, ty).scale(k);
+  }
+
+  clampToSphere(T) {
+    if (!T || !this.path) return T;
+    const ins = this.insets('regionInsets');
+    let top = ins.top, bottom = this.height - ins.bottom;
+    let { x: tx, y: ty } = T;
+    const k = T.k;
+    // Phone + open Act I details sheet: centre the target in the strip above the sheet.
+    const sheet = this.root.classList.contains('is-narrow') && this.root.classList.contains('has-history-details')
+      ? parseFloat(getComputedStyle(this.root).getPropertyValue('--history-details-h')) || 0 : 0;
+    if (sheet > 0) {
+      const newBottom = Math.max(top + 120, Math.min(bottom, this.height - sheet - 84));
+      ty -= ((top + bottom) - (top + newBottom)) / 2;
+      bottom = newBottom;
+    }
+    const [[x0, y0], [x1, y1]] = this.path.bounds({ type: 'Sphere' });
+    const sTop = ty + k * y0, sBottom = ty + k * y1;
+    if (sBottom - sTop <= bottom - top) {
+      if (sTop < top) ty += top - sTop;
+      else if (sBottom > bottom) ty -= sBottom - bottom;
+    } else if (sTop > top) ty -= sTop - top;
+    else if (sBottom < bottom) ty += bottom - sBottom;
+    const sLeft = tx + k * x0, sRight = tx + k * x1;
+    if (sRight - sLeft > this.width) {
+      if (sLeft > 0) tx -= sLeft;
+      else if (sRight < this.width) tx += this.width - sRight;
+    }
+    if (tx === T.x && ty === T.y) return T;
     return d3.zoomIdentity.translate(tx, ty).scale(k);
   }
 
@@ -494,10 +570,27 @@ export class MapApp {
   bindKeys() {
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (this.history?.closeDetails(true)) return;
         if (this.state.cardId) this.closeCard();
         else if (this.state.view === 'region') this.backToWorld();
       }
+      // ← / → step through the frames from anywhere on the page (and stop playback). The
+      // timeline and the territory buttons handle their own arrows (they preventDefault);
+      // form controls and text keep theirs.
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.defaultPrevented
+        && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
+        && !e.target.closest?.('input, select, textarea, [contenteditable], .mod-track, .history-territory')) {
+        e.preventDefault();
+        this.step(e.key === 'ArrowRight' ? 1 : -1);
+      }
     });
+  }
+
+  step(dir) {
+    const f = this.frames();
+    const i = Math.max(0, f.findIndex(k => k.year === this.state.year));
+    this.stop();
+    this.setYear(f[Math.max(0, Math.min(f.length - 1, i + dir))].year);
   }
 
   // ── Card ───────────────────────────────────────────────────────────────────
@@ -597,7 +690,8 @@ export class MapApp {
     let x, y, side, anchor;
     if (this.isSheet()) {
       side = 'sheet';
-      x = 0; y = H - ch;
+      // The sheet stands on the timeline (CSS bottom), which stays visible and usable.
+      x = 0; y = H - ch - (parseFloat(getComputedStyle(pos).bottom) || 0);
       anchor = [Math.max(24, Math.min(W - 24, mx)), y];
     } else {
       const fits = (s) => {
@@ -668,7 +762,8 @@ export class MapApp {
     const [cw, ch] = this.cardSize;
     let target = null;
     if (this.isSheet()) {
-      const free = H - ch;
+      const pos = this.cardPos || card;
+      const free = H - ch - (parseFloat(getComputedStyle(pos).bottom) || 0);
       const ty = Math.max(70, free * 0.5);
       if (my > free - 30 || my < 60 || mx < 20 || mx > W - 20) target = [W / 2, ty];
     } else {
@@ -723,6 +818,13 @@ export class MapApp {
     this.root.dataset.act = act;
   }
 
+  setLegendOpen(open) {
+    this.root.classList.toggle('is-legend-open', !!open);
+    this.el.legendToggle.setAttribute('aria-expanded', String(!!open));
+    this.el.legendToggle.querySelector('.mod-legend-toggle-text').textContent = open ? 'Hide legend' : 'Legend';
+    this.emit('legend', { open: !!open });
+  }
+
   renderLegend() {
     if (this.theme.renderLegend) { this.el.legend.innerHTML = this.theme.renderLegend(this.state.act, this.ctx()); return; }
     const P = this.theme.palette;
@@ -775,15 +877,29 @@ export class MapApp {
     });
   }
 
-  setAct(act, { keepYear } = {}) {
+  setAct(act, { keepYear, fromFinale } = {}) {
     if (act === this.state.act) return;
+    // Switching acts by hand while playing: the old act's hold (or finale) is dropped and the
+    // new act's frame gets a fresh, full hold (below, once the act is drawn).
+    const restart = this.state.playing && !fromFinale;
+    if (restart) {
+      this.playToken++;
+      clearTimeout(this.playTimer);
+      if (this.checkFrameReady) this.checkFrameReady();
+      this.root.classList.remove('is-finale', 'is-rewinding');
+    }
     this.state.act = act;
+    // Remember an Act I year before 1960, and resume there if Act II is left untouched.
+    if (act === 2) this.act1Return = this.state.year < ACT2_START && !keepYear ? this.state.year : null;
     if (act === 2 && this.state.year < ACT2_START && !keepYear) this.state.year = ACT2_START;
+    if (act === 1 && this.act1Return != null && this.state.year === ACT2_START) this.state.year = this.act1Return;
+    if (act === 1) this.act1Return = null;
     this.applyColors();
     this.renderLegend();
     this.buildTicks();
     this.updateChrome();
     this.emit('act', { act });
+    if (restart && this.state.playing) this.holdCurrent(++this.playToken);
   }
 
   // ── Timeline ───────────────────────────────────────────────────────────────
@@ -798,19 +914,32 @@ export class MapApp {
       const t = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
       return f[Math.round(t * (f.length - 1))].year;
     };
+    // A drag may start anywhere on the track, including on a tick or the thumb
+    // (ticks used to swallow pointerdown, so grabbing the current year never dragged
+    // and the thumb snapped back). scrub.moved tells layers a drag is in progress.
     let dragging = false;
+    this.scrub = { active: false, moved: false };
     track.addEventListener('pointerdown', e => {
-      dragging = true; track.setPointerCapture(e.pointerId); this.stop(); this.setYear(pick(e.clientX));
+      dragging = true; track.setPointerCapture(e.pointerId); this.stop();
+      this.scrub = { active: true, moved: false };
       this.root.classList.add('is-scrubbing');
+      this.setYear(pick(e.clientX));
     });
-    track.addEventListener('pointermove', e => { if (dragging) this.setYear(pick(e.clientX)); });
-    const end = () => { dragging = false; this.root.classList.remove('is-scrubbing'); };
+    track.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const year = pick(e.clientX);
+      if (year !== this.state.year) { this.scrub.moved = true; this.setYear(year); }
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; this.scrub = { active: false, moved: false }; this.root.classList.remove('is-scrubbing');
+      this.emit('scrub-end');
+    };
     track.addEventListener('pointerup', end);
     track.addEventListener('pointercancel', end);
     track.addEventListener('keydown', e => {
-      const f = this.frames(); const i = f.findIndex(k => k.year === this.state.year);
-      if (e.key === 'ArrowRight') { e.preventDefault(); this.setYear(f[Math.min(f.length - 1, i + 1)].year); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); this.setYear(f[Math.max(0, i - 1)].year); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(-1); }
     });
     this.el.play.addEventListener('click', () => this.state.playing ? this.stop() : this.play());
   }
@@ -818,7 +947,9 @@ export class MapApp {
   buildTicks() {
     const f = this.frames();
     this.el.ticks.innerHTML = f.map((k, i) => `<button type="button" class="mod-tick${k.year === SCENE_YEAR ? ' is-scene' : ''}" data-year="${k.year}" style="left:${(i / (f.length - 1)) * 100}%"><span class="mod-tick-mark"></span><span class="mod-tick-label">${k.label}</span></button>`).join('');
-    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); this.stop(); this.setYear(+b.dataset.year); }));
+    // Pointer input on ticks is handled by the track (so drags can start on a tick);
+    // keyboard activation of a tick button still selects its year.
+    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) { this.stop(); this.setYear(+b.dataset.year); } }));
     this.el.timeline.dataset.count = f.length;
     this.updateTimeline();
   }
@@ -844,47 +975,135 @@ export class MapApp {
     });
   }
 
+  // ── Playback ──────────────────────────────────────────────────────────────
+  // play → [wait until the frame is on screen] → hold (4 s, key years 6 s) → next year → …
+  // Present (Act I) → "Is it over?" → rewind to 1960 → Act II → keep playing → stop at Present.
+  // Every async step carries a token; stop() bumps it, so a stale timer or wait does nothing.
+  holdFor(year, act = this.state.act) {
+    const t = this.cfg.timing;
+    const keys = (act === 2 ? t.keyYearsAct2 : t.keyYears) || [];
+    return keys.includes(year) ? t.keyHold : t.hold;
+  }
+
+  // Is the frame for the current year fully on screen (loaded, drawn, transition finished)?
+  // Act II and demo mode (?history=0) draw synchronously, so they are always ready.
+  frameReady() {
+    if (this.state.act !== 1 || !this.history) return true;
+    if (typeof this.history.isSettled === 'function') return this.history.isSettled();
+    const h = this.root.dataset.history;
+    if (!h) return true;
+    if (h === 'loading') return false;
+    if (this.history.transition || this.root.dataset.transition) return false;
+    if (h === 'ready' && this.historyFrameYear != null && this.historyFrameYear !== this.state.year) return false;
+    return true;   // ready, or an explicit pending / unavailable state (nothing more will load)
+  }
+
+  // Resolves true once frameReady() (checked on every 'history-frame' event and every 100 ms),
+  // or after timing.readyCap as a safety net; false if playback was stopped meanwhile.
+  waitForFrame(token) {
+    return new Promise(resolve => {
+      let done = false, poll = 0, cap = 0;
+      const finish = ok => {
+        if (done) return;
+        done = true;
+        clearInterval(poll); clearTimeout(cap);
+        if (this.checkFrameReady === check) this.checkFrameReady = null;
+        resolve(ok);
+      };
+      const check = () => {
+        if (token !== this.playToken) finish(false);
+        else if (this.frameReady()) finish(true);
+      };
+      this.checkFrameReady = check;
+      poll = setInterval(check, 100);
+      const capMs = this.cfg.timing.readyCap;
+      const onCap = () => {
+        if (token !== this.playToken) { finish(false); return; }
+        // A download that is still receiving data is not a failure: keep waiting.
+        const idle = this.state.act === 1 ? this.history?.loadIdleMs?.() : null;
+        if (idle != null && idle < capMs) { cap = setTimeout(onCap, Math.max(250, capMs - idle)); return; }
+        console.warn(`Playback: frame ${this.state.year} not ready after ${capMs} ms without progress, continuing`);
+        finish(true);
+      };
+      cap = setTimeout(onCap, capMs);
+      check();
+    });
+  }
+
+  setPlayPhase(phase) {
+    if (phase) this.root.dataset.playPhase = phase; else delete this.root.dataset.playPhase;
+  }
+
+  async holdCurrent(token) {
+    this.setPlayPhase('wait');
+    if (!(await this.waitForFrame(token)) || token !== this.playToken) return;
+    const ms = this.holdFor(this.state.year);
+    this.setPlayPhase('hold');
+    this.holdStartedAt = performance.now();
+    this.emit('play-hold', { year: this.state.year, ms });
+    this.playTimer = setTimeout(() => this.advance(token), ms);
+  }
+
+  advance(token) {
+    if (token !== this.playToken || !this.state.playing) return;
+    const f = this.frames();
+    const i = f.findIndex(k => k.year === this.state.year);
+    if (i < f.length - 1) { this.setYear(f[i + 1].year); this.holdCurrent(token); return; }
+    if (this.state.act === 1) { this.finale(token); return; }
+    this.stop();
+  }
+
+  // Play continues from the year on screen and holds it in full before moving on
+  // (also after a pause or a card). Act II at Present starts again from 1960.
   play() {
+    clearTimeout(this.playTimer);
+    const token = ++this.playToken;
     this.state.playing = true;
     this.root.classList.add('is-playing');
     this.el.play.querySelector('.mod-play-text').textContent = 'Pause';
-    const step = () => {
-      if (!this.state.playing) return;
-      const f = this.frames();
-      const i = f.findIndex(k => k.year === this.state.year);
-      if (i < f.length - 1) { this.setYear(f[i + 1].year); this.playTimer = setTimeout(step, this.cfg.timing.playStep); return; }
-      if (this.state.act === 1) { this.finale(); return; }
-      this.stop();
-    };
+    this.el.play.setAttribute('aria-label', 'Pause timeline');
     const f = this.frames();
     if (this.state.year === f[f.length - 1].year && this.state.act === 2) this.setYear(ACT2_START);
-    this.playTimer = setTimeout(step, 350);
+    this.emit('play');
+    this.holdCurrent(token);
   }
 
-  stop() {
+  stop(reason = 'user') {
+    const was = this.state.playing;
     this.state.playing = false;
+    this.playToken++;
     clearTimeout(this.playTimer);
-    this.root.classList.remove('is-playing');
+    if (this.checkFrameReady) this.checkFrameReady();   // settles a pending wait as stopped
+    // Pausing during the "Is it over?" hold or the rewind must not leave the plate on screen.
+    this.root.classList.remove('is-playing', 'is-finale', 'is-rewinding');
+    this.setPlayPhase(null);
     this.el.play.querySelector('.mod-play-text').textContent = 'Play';
+    this.el.play.setAttribute('aria-label', 'Play timeline');
+    if (was) this.emit('pause', { reason });
   }
 
-  finale() {
+  pause(reason) { if (this.state.playing) this.stop(reason); }
+
+  finale(token = this.playToken) {
     // End of Act I: ask the question, rewind to 1960, switch to Act II, keep playing.
     this.root.classList.add('is-finale');
+    this.setPlayPhase('finale');
     this.emit('finale');
     this.playTimer = setTimeout(() => {
+      if (token !== this.playToken) return;
       this.root.classList.remove('is-finale');
       this.root.classList.add('is-rewinding');
+      this.setPlayPhase('rewind');
       const f = KEYFRAMES; let i = f.length - 1;
       const target = f.findIndex(k => k.year === ACT2_START);
       const per = this.cfg.timing.rewind / Math.max(1, i - target);
       const back = () => {
-        if (!this.state.playing) { this.root.classList.remove('is-rewinding'); return; }
+        if (token !== this.playToken) { this.root.classList.remove('is-rewinding'); return; }
         i--; this.setYear(f[i].year);
         if (i > target) { this.playTimer = setTimeout(back, per); return; }
         this.root.classList.remove('is-rewinding');
-        this.setAct(2);
-        this.playTimer = setTimeout(() => this.play(), 600);
+        this.setAct(2, { fromFinale: true });
+        this.playTimer = setTimeout(() => { if (token === this.playToken) this.play(); }, this.cfg.timing.resumeAfterAct);
       };
       this.playTimer = setTimeout(back, per);
     }, this.cfg.timing.finaleHold);
@@ -925,18 +1144,24 @@ export async function boot(root) {
   link.rel = 'stylesheet'; link.href = new URL('theme.css', base).href;
   const cssLoaded = new Promise(r => { link.onload = r; link.onerror = r; });
   document.head.appendChild(link);
-  const [mod, topo] = await Promise.all([
+  const [mod, topo, history] = await Promise.all([
     import(new URL('theme.js', base).href),
     fetch(new URL('../data/world.topo.json', import.meta.url)).then(r => r.json()),
+    // ?history=0 keeps the demo layer in every year (engine flow tests, comparison).
+    params.get('history') === '0' ? null : fetch(new URL('../data/act1-frames.json', import.meta.url))
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null),
     cssLoaded,
   ]);
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
-  document.title = `${mod.default.name} · Map of Decolonization prototype`;
+  // Act I shows source-review historical frames, Act II demo trade data (see the page description).
+  document.title = `Map of Decolonization · ${mod.default.name} preview`;
   const app = new MapApp(root, mod.default, topo, {
     act: params.get('act') === '2' ? 2 : 1,
     year: params.get('year'),
     region: params.get('region'),
     fly: params.get('fly') === '1',
+    history,
   });
   window.__mod = app;
   return app;

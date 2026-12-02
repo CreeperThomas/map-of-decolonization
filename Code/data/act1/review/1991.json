@@ -1,0 +1,890 @@
+{
+ "year": "1991",
+ "snapshotDate": "1991-12-31",
+ "frameFile": "Code/data/act1/1991-cshapes-review.geojson",
+ "source": {
+  "label": "CShapes 2.1 (GW)",
+  "file": "MapRefer/map-sources/cshapes/CShapes-2.1.zip",
+  "version": "2.1",
+  "url": "https://icr.ethz.ch/data/cshapes/beta.html",
+  "license": "CC BY-NC-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "crossCheck": "Natural Earth 5.1.1 50m admin-0 map units and tiny countries (MapRefer/map-sources/natural-earth-50m/ne_50m_admin_0_map_units.zip, MapRefer/map-sources/natural-earth-50m/ne_50m_admin_0_tiny_countries.zip)"
+ },
+ "generatedBy": "Code/tools/act1/build-cshapes.mjs",
+ "counts": {
+  "features": 172,
+  "byStatus": {
+   "independent": 165,
+   "colony": 7
+  },
+  "small": 16,
+  "powers": 2
+ },
+ "itemCounts": {
+  "other": 7,
+  "change-within-year": 17,
+  "cross-period-name": 17,
+  "small-territory": 16,
+  "coverage-gap": 70,
+  "disputed-boundary": 9,
+  "status-inference": 1
+ },
+ "transitions": {
+  "from": "1975",
+  "sameGeomKey": 140,
+  "sameGeometryNewRecord": [
+   "gw-80",
+   "gw-437",
+   "gw-522",
+   "gw-565",
+   "gw-698",
+   "gw-835",
+   "gw-840",
+   "gw-940"
+  ],
+  "geometryChanged": [
+   "gw-260",
+   "gw-345",
+   "gw-365",
+   "gw-435",
+   "gw-600",
+   "gw-651",
+   "gw-666",
+   "gw-678",
+   "gw-850"
+  ],
+  "added": [
+   "gw-343",
+   "gw-359",
+   "gw-366",
+   "gw-367",
+   "gw-368",
+   "gw-369",
+   "gw-370",
+   "gw-371",
+   "gw-372",
+   "gw-373",
+   "gw-701",
+   "gw-702",
+   "gw-703",
+   "gw-704",
+   "gw-705"
+  ],
+  "removed": [
+   "gw-265",
+   "gw-680",
+   "gw-860"
+  ]
+ },
+ "items": [
+  {
+   "type": "other",
+   "note": "Snapshot rule: a CShapes record is shown when gwsdate ≤ 1991-12-31 ≤ gwedate (both inclusive). No record starts or ends exactly on the snapshot day, so inclusive and exclusive rules give the same frame."
+  },
+  {
+   "type": "other",
+   "note": "CShapes codebook 2.0 §3: only de jure changes are coded (treaty/declaration dates); changes below 10,000 km² are not coded; wartime changes reversed after the war are not coded; where borders were undefined or maps disagreed, CShapes backdated borders closest to the present ones. Borders in this frame may therefore look more modern than period maps."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-343",
+   "name": "Macedonia (FYROM/North Macedonia)",
+   "note": "Records in 1991: 1991-11-20→2023-12-31 independent ruledby 343, area 25,461 km², capital Skopje. First CShapes record for this gwcode starts 1991-11-20. Snapshot 1991-12-31 shows the 1991-11-20→2023-12-31 record (independent, ruledby 343)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-345",
+   "name": "Yugoslavia",
+   "note": "Records in 1991: 1920-06-04→1991-11-19 independent ruledby 345, area 255,186 km², capital Belgrade | 1991-11-20→1992-04-26 independent ruledby 345, area 229,725 km², capital Belgrade. Changes: 1991-11-20: area 255,186→229,725 km². Snapshot 1991-12-31 shows the 1991-11-20→1992-04-26 record (independent, ruledby 345)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-359",
+   "name": "Moldova",
+   "note": "Records in 1991: 1991-08-25→2023-12-31 independent ruledby 359, area 33,682 km², capital Chisinau. First CShapes record for this gwcode starts 1991-08-25. Snapshot 1991-12-31 shows the 1991-08-25→2023-12-31 record (independent, ruledby 359)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-365",
+   "name": "Russia (Soviet Union)",
+   "note": "Records in 1991: 1945-08-15→1991-08-24 independent ruledby 365, area 22,065,955 km², capital Moscow | 1991-08-25→1991-08-31 independent ruledby 365, area 21,824,561 km², capital Moscow | 1991-09-01→1991-09-05 independent ruledby 365, area 21,178,321 km², capital Moscow | 1991-09-06→1991-10-26 independent ruledby 365, area 20,790,129 km², capital Moscow | 1991-10-27→1991-11-30 independent ruledby 365, area 20,317,882 km², capital Moscow | 1991-12-01→1991-12-20 independent ruledby 365, area 19,721,124 km², capital Moscow | 1991-12-21→2014-03-17 independent ruledby 365, area 16,882,561 km², capital Moscow. Changes: 1991-08-25: area 22,065,955→21,824,561 km²; 1991-09-01: area 21,824,561→21,178,321 km²; 1991-09-06: area 21,178,321→20,790,129 km²; 1991-10-27: area 20,790,129→20,317,882 km²; 1991-12-01: area 20,317,882→19,721,124 km²; 1991-12-21: area 19,721,124→16,882,561 km². Snapshot 1991-12-31 shows the 1991-12-21→2014-03-17 record (independent, ruledby 365)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-366",
+   "name": "Estonia",
+   "note": "Records in 1991: 1991-09-06→2023-12-31 independent ruledby 366, area 45,911 km², capital Tallinn. Snapshot 1991-12-31 shows the 1991-09-06→2023-12-31 record (independent, ruledby 366)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-367",
+   "name": "Latvia",
+   "note": "Records in 1991: 1991-09-06→2023-12-31 independent ruledby 367, area 64,644 km², capital Riga. Snapshot 1991-12-31 shows the 1991-09-06→2023-12-31 record (independent, ruledby 367)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-368",
+   "name": "Lithuania",
+   "note": "Records in 1991: 1991-09-06→2023-12-31 independent ruledby 368, area 65,024 km², capital Vilnius. Snapshot 1991-12-31 shows the 1991-09-06→2023-12-31 record (independent, ruledby 368)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-369",
+   "name": "Ukraine",
+   "note": "Records in 1991: 1991-12-26→2014-03-17 independent ruledby 369, area 597,503 km², capital Kiev. First CShapes record for this gwcode starts 1991-12-26. Snapshot 1991-12-31 shows the 1991-12-26→2014-03-17 record (independent, ruledby 369)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-370",
+   "name": "Belarus (Byelorussia)",
+   "note": "Records in 1991: 1991-08-25→2023-12-31 independent ruledby 370, area 207,712 km², capital Minsk. First CShapes record for this gwcode starts 1991-08-25. Snapshot 1991-12-31 shows the 1991-08-25→2023-12-31 record (independent, ruledby 370)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-371",
+   "name": "Armenia",
+   "note": "Records in 1991: 1991-12-26→2023-12-31 independent ruledby 371, area 29,664 km², capital Yerevan. First CShapes record for this gwcode starts 1991-12-26. Snapshot 1991-12-31 shows the 1991-12-26→2023-12-31 record (independent, ruledby 371)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-372",
+   "name": "Georgia",
+   "note": "Records in 1991: 1991-09-06→2023-12-31 independent ruledby 372, area 69,957 km², capital T'bilisi. First CShapes record for this gwcode starts 1991-09-06. Snapshot 1991-12-31 shows the 1991-09-06→2023-12-31 record (independent, ruledby 372)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-373",
+   "name": "Azerbaijan",
+   "note": "Records in 1991: 1991-12-26→2023-12-31 independent ruledby 373, area 85,951 km², capital Baku. First CShapes record for this gwcode starts 1991-12-26. Snapshot 1991-12-31 shows the 1991-12-26→2023-12-31 record (independent, ruledby 373)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-701",
+   "name": "Turkmenistan",
+   "note": "Records in 1991: 1991-10-27→2023-12-31 independent ruledby 701, area 471,677 km², capital Ashgabat. First CShapes record for this gwcode starts 1991-10-27. Snapshot 1991-12-31 shows the 1991-10-27→2023-12-31 record (independent, ruledby 701)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-702",
+   "name": "Tajikistan",
+   "note": "Records in 1991: 1991-09-06→2023-12-31 independent ruledby 702, area 142,405 km², capital Dushanbe. First CShapes record for this gwcode starts 1991-09-06. Snapshot 1991-12-31 shows the 1991-09-06→2023-12-31 record (independent, ruledby 702)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-703",
+   "name": "Kyrgyz Republic",
+   "note": "Records in 1991: 1991-09-01→2023-12-31 independent ruledby 703, area 199,565 km², capital Bishkek. First CShapes record for this gwcode starts 1991-09-01. Snapshot 1991-12-31 shows the 1991-09-01→2023-12-31 record (independent, ruledby 703)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-704",
+   "name": "Uzbekistan",
+   "note": "Records in 1991: 1991-09-01→2023-12-31 independent ruledby 704, area 446,675 km², capital Tashkent. First CShapes record for this gwcode starts 1991-09-01. Snapshot 1991-12-31 shows the 1991-09-01→2023-12-31 record (independent, ruledby 704)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-705",
+   "name": "Kazakhstan",
+   "note": "Records in 1991: 1991-12-26→1997-12-09 independent ruledby 705, area 2,723,025 km², capital Almaty. First CShapes record for this gwcode starts 1991-12-26. Snapshot 1991-12-31 shows the 1991-12-26→1997-12-09 record (independent, ruledby 705)."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-325",
+   "name": "Italy/Sardinia",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 325 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-343",
+   "name": "Macedonia (FYROM/North Macedonia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 343 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-365",
+   "name": "Russia (Soviet Union)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 365 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-370",
+   "name": "Belarus (Byelorussia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 370 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-439",
+   "name": "Burkina Faso (Upper Volta)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 439 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-490",
+   "name": "Congo, Democratic Republic of (Zaire)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 490 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-510",
+   "name": "Tanzania (Tanganyika)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 510 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-552",
+   "name": "Zimbabwe (Rhodesia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 552 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-572",
+   "name": "Swaziland (Eswatini)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 572 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-580",
+   "name": "Madagascar (Malagasy)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 580 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-630",
+   "name": "Iran (Persia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 630 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-640",
+   "name": "Turkey (Ottoman Empire)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 640 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-678",
+   "name": "Yemen (Arab Republic of Yemen)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 678 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-775",
+   "name": "Myanmar (Burma)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 775 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-780",
+   "name": "Sri Lanka (Ceylon)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 780 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-811",
+   "name": "Cambodia (Kampuchea)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 811 in every period. The string mixes names from different periods; the author decides which part applies on 1991-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "note": "CShapes 2.1 gives each gwcode a single cntry_name across all periods (0 of 252 gwcodes have more than one name). Names of independent states without a bracketed alias (149 units in this frame) were not checked against period usage."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-6",
+   "name": "Puerto Rico",
+   "note": "CShapes area 9,147 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-52",
+   "name": "Trinidad and Tobago",
+   "note": "CShapes area 4,996 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-53",
+   "name": "Barbados",
+   "note": "CShapes area 442 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-65",
+   "name": "Guadeloupe",
+   "note": "CShapes area 1,652 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-66",
+   "name": "Martinique",
+   "note": "CShapes area 1,148 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-212",
+   "name": "Luxembourg",
+   "note": "CShapes area 2,582 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-338",
+   "name": "Malta",
+   "note": "CShapes area 292 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-352",
+   "name": "Cyprus",
+   "note": "CShapes area 9,128 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-402",
+   "name": "Cape Verde",
+   "note": "CShapes area 3,997 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-581",
+   "name": "Comoros",
+   "note": "CShapes area 1,701 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-585",
+   "name": "Reunion",
+   "note": "CShapes area 2,642 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-590",
+   "name": "Mauritius",
+   "note": "CShapes area 2,133 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-692",
+   "name": "Bahrain",
+   "note": "CShapes area 629 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-781",
+   "name": "Maldives",
+   "note": "CShapes area 34 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-830",
+   "name": "Singapore",
+   "note": "CShapes area 545 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-835",
+   "name": "Brunei",
+   "note": "CShapes area 5,729 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "other",
+   "note": "Small-unit rule for this frame: small:true when the CShapes area field is < 10,000 km² (CShapes' own coding threshold). Other sources use other thresholds (Cliopatria frames < 3,000 km²; Natural Earth Present < 2,500 km² or a tiny-countries point), so the same territory can switch between dot and polygon at a source change (e.g. Cyprus, Lebanon). Display choice for the author."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Vatican",
+   "ref": "NE GU_A3 VAT",
+   "note": "Natural Earth Vatican (Sovereign country, sovereign Vatican, GU_A3 VAT), 1 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Vanuatu",
+   "ref": "NE GU_A3 VUT",
+   "note": "Natural Earth Vanuatu (Sovereign country, sovereign Vanuatu, GU_A3 VUT), 9,215 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Micronesia",
+   "ref": "NE GU_A3 FSM",
+   "note": "Natural Earth Micronesia (Sovereign country, sovereign Federated States of Micronesia, GU_A3 FSM), 255 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Marshall Is.",
+   "ref": "NE GU_A3 MHL",
+   "note": "Natural Earth Marshall Is. (Sovereign country, sovereign Marshall Islands, GU_A3 MHL), 38 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "N. Mariana Is.",
+   "ref": "NE GU_A3 MNP",
+   "note": "Natural Earth N. Mariana Is. (Dependency, sovereign United States of America, GU_A3 MNP), 60 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "U.S. Virgin Is.",
+   "ref": "NE GU_A3 VIR",
+   "note": "Natural Earth U.S. Virgin Is. (Dependency, sovereign United States of America, GU_A3 VIR), 156 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Guam",
+   "ref": "NE GU_A3 GUM",
+   "note": "Natural Earth Guam (Dependency, sovereign United States of America, GU_A3 GUM), 198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "American Samoa",
+   "ref": "NE GU_A3 ASM",
+   "note": "Natural Earth American Samoa (Dependency, sovereign United States of America, GU_A3 ASM), 62 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "United States of America",
+   "ref": "NE GU_A3 USA",
+   "note": "Natural Earth United States of America (Country, sovereign United States of America, GU_A3 USA): about 21,301 km² (0.2%) not inside any CShapes unit of this frame (covered by gw-2, gw-20, gw-70). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "S. Geo. and the Is.",
+   "ref": "NE GU_A3 SGS",
+   "note": "Natural Earth S. Geo. and the Is. (Dependency, sovereign United Kingdom, GU_A3 SGS), 3,444 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Br. Indian Ocean Ter.",
+   "ref": "NE GU_A3 IOT",
+   "note": "Natural Earth Br. Indian Ocean Ter. (Disputed, sovereign United Kingdom, GU_A3 IOT), 42 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Saint Helena",
+   "ref": "NE GU_A3 SHN",
+   "note": "Natural Earth Saint Helena (Dependency, sovereign United Kingdom, GU_A3 SHN), 41 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Pitcairn Is.",
+   "ref": "NE GU_A3 PCN",
+   "note": "Natural Earth Pitcairn Is. (Dependency, sovereign United Kingdom, GU_A3 PCN), 28 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Anguilla",
+   "ref": "NE GU_A3 AIA",
+   "note": "Natural Earth Anguilla (Dependency, sovereign United Kingdom, GU_A3 AIA), 46 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Falkland Is.",
+   "ref": "NE GU_A3 FLK",
+   "note": "Natural Earth Falkland Is. (Disputed, sovereign United Kingdom, GU_A3 FLK), 10,729 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cayman Is.",
+   "ref": "NE GU_A3 CYM",
+   "note": "Natural Earth Cayman Is. (Dependency, sovereign United Kingdom, GU_A3 CYM), 127 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Bermuda",
+   "ref": "NE GU_A3 BMU",
+   "note": "Natural Earth Bermuda (Dependency, sovereign United Kingdom, GU_A3 BMU), 38 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "British Virgin Is.",
+   "ref": "NE GU_A3 VGB",
+   "note": "Natural Earth British Virgin Is. (Dependency, sovereign United Kingdom, GU_A3 VGB), 30 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Turks and Caicos Is.",
+   "ref": "NE GU_A3 TCA",
+   "note": "Natural Earth Turks and Caicos Is. (Dependency, sovereign United Kingdom, GU_A3 TCA), 116 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Montserrat",
+   "ref": "NE GU_A3 MSR",
+   "note": "Natural Earth Montserrat (Dependency, sovereign United Kingdom, GU_A3 MSR), 47 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Jersey",
+   "ref": "NE GU_A3 JEY",
+   "note": "Natural Earth Jersey (Country, sovereign United Kingdom, GU_A3 JEY), 75 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Guernsey",
+   "ref": "NE GU_A3 GGY",
+   "note": "Natural Earth Guernsey (Country, sovereign United Kingdom, GU_A3 GGY), 32 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Isle of Man",
+   "ref": "NE GU_A3 IMN",
+   "note": "Natural Earth Isle of Man (Country, sovereign United Kingdom, GU_A3 IMN), 439 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tonga",
+   "ref": "NE GU_A3 TON",
+   "note": "Natural Earth Tonga (Sovereign country, sovereign Tonga, GU_A3 TON), 140 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Taiwan",
+   "ref": "NE GU_A3 TWN",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Taiwan): Taiwan is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-713 Taiwan 99%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Somaliland",
+   "ref": "NE GU_A3 SOL",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Somaliland): Somaliland is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-520 Somalia 99%; gw-522 Djibouti 0%; gw-530 Ethiopia 1%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Seychelles",
+   "ref": "NE GU_A3 SYC",
+   "note": "Natural Earth Seychelles (Sovereign country, sovereign Seychelles, GU_A3 SYC), 86 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "São Tomé and Principe",
+   "ref": "NE GU_A3 STP",
+   "note": "Natural Earth São Tomé and Principe (Sovereign country, sovereign São Tomé and Principe, GU_A3 STP), 740 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Samoa",
+   "ref": "NE GU_A3 WSM",
+   "note": "Natural Earth Samoa (Sovereign country, sovereign Samoa, GU_A3 WSM), 2,593 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Vin. and Gren.",
+   "ref": "NE GU_A3 VCT",
+   "note": "Natural Earth St. Vin. and Gren. (Sovereign country, sovereign Saint Vincent and the Grenadines, GU_A3 VCT), 186 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Saint Lucia",
+   "ref": "NE GU_A3 LCA",
+   "note": "Natural Earth Saint Lucia (Sovereign country, sovereign Saint Lucia, GU_A3 LCA), 328 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Kitts and Nevis",
+   "ref": "NE GU_A3 KNA",
+   "note": "Natural Earth St. Kitts and Nevis (Sovereign country, sovereign Saint Kitts and Nevis, GU_A3 KNA), 134 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Russia",
+   "ref": "NE GU_A3 RUS",
+   "note": "Natural Earth Russia (Sovereign country, sovereign Russia, GU_A3 RUS): about 95,393 km² (0.6%) not inside any CShapes unit of this frame (covered by gw-290, gw-365, gw-366, gw-367, gw-368, gw-369, gw-370, gw-372, gw-373, gw-375, gw-385, gw-705, gw-710, gw-712, gw-731). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Palau",
+   "ref": "NE GU_A3 PLW",
+   "note": "Natural Earth Palau (Sovereign country, sovereign Palau, GU_A3 PLW), 254 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Jan Mayen I.",
+   "ref": "NE GU_A3 NJM",
+   "note": "Natural Earth Jan Mayen I. (Dependency, sovereign Norway, GU_A3 NJM), 308 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Svalbard Is.",
+   "ref": "NE GU_A3 NSV",
+   "note": "Natural Earth Svalbard Is. (Dependency, sovereign Norway, GU_A3 NSV), 60,073 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Niue",
+   "ref": "NE GU_A3 NIU",
+   "note": "Natural Earth Niue (Dependency, sovereign New Zealand, GU_A3 NIU), 150 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tokelau",
+   "ref": "NE GU_A3 TKL",
+   "note": "Natural Earth Tokelau (Geo unit, sovereign New Zealand, GU_A3 TKL), 2 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cook Is.",
+   "ref": "NE GU_A3 COK",
+   "note": "Natural Earth Cook Is. (Dependency, sovereign New Zealand, GU_A3 COK), 46 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Aruba",
+   "ref": "NE GU_A3 ABW",
+   "note": "Natural Earth Aruba (Country, sovereign Netherlands, GU_A3 ABW), 112 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Caribbean Netherlands",
+   "ref": "NE GU_A3 NLY",
+   "note": "Natural Earth Caribbean Netherlands (Geo unit, sovereign Netherlands, GU_A3 NLY), 147 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Curaçao",
+   "ref": "NE GU_A3 CUW",
+   "note": "Natural Earth Curaçao (Country, sovereign Netherlands, GU_A3 CUW), 384 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Nauru",
+   "ref": "NE GU_A3 NRU",
+   "note": "Natural Earth Nauru (Sovereign country, sovereign Nauru, GU_A3 NRU), 13 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "W. Sahara",
+   "ref": "NE GU_A3 SAH",
+   "note": "Natural Earth classes W. Sahara as \"Indeterminate\" today (sovereign Western Sahara). In this frame it falls inside: gw-435 Mauritania 1%; gw-600 Morocco 99%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Maldives",
+   "ref": "NE GU_A3 MDV",
+   "note": "Natural Earth Maldives (Sovereign country, sovereign Maldives, GU_A3 MDV), 28 km²: only 0% inside CShapes units of this frame. Probably a geometry mismatch, not a missing record: CShapes unit(s) gw-781 Maldives with the same name lie within ~0.5° of it but the two datasets' polygons do not intersect at this scale."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Kosovo",
+   "ref": "NE GU_A3 KOS",
+   "note": "Natural Earth classes Kosovo as \"Disputed\" today (sovereign Kosovo). In this frame it falls inside: gw-339 Albania 2%; gw-343 Macedonia (FYROM/North Macedonia) 1%; gw-345 Yugoslavia 97%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Kiribati",
+   "ref": "NE GU_A3 KIR",
+   "note": "Natural Earth Kiribati (Sovereign country, sovereign Kiribati, GU_A3 KIR), 100 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Israel",
+   "ref": "NE GU_A3 ISR",
+   "note": "Natural Earth classes Israel as \"Disputed\" today (sovereign Israel). In this frame it falls inside: gw-651 Egypt 2%; gw-652 Syria 0%; gw-660 Lebanon 1%; gw-663 Jordan 0%; gw-666 Israel 96%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Gaza",
+   "ref": "NE GU_A3 GAZ",
+   "note": "Build-script watch list (NE type \"Geo unit\", sovereign Israel): Gaza is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-651 Egypt 6%; gw-666 Israel 84%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "West Bank",
+   "ref": "NE GU_A3 WEB",
+   "note": "Build-script watch list (NE type \"Geo unit\", sovereign Israel): West Bank is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-663 Jordan 1%; gw-666 Israel 99%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Indonesia",
+   "ref": "NE GU_A3 IDN",
+   "note": "Natural Earth Indonesia (Sovereign country, sovereign Indonesia, GU_A3 IDN): about 29,320 km² (1.6%) not inside any CShapes unit of this frame (covered by gw-820, gw-850, gw-910). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Grenada",
+   "ref": "NE GU_A3 GRD",
+   "note": "Natural Earth Grenada (Sovereign country, sovereign Grenada, GU_A3 GRD), 198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Mayotte",
+   "ref": "NE GU_A3 MYT",
+   "note": "Natural Earth Mayotte (Disputed, sovereign France, GU_A3 MYT), 287 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Pierre and Miquelon",
+   "ref": "NE GU_A3 SPM",
+   "note": "Natural Earth St. Pierre and Miquelon (Dependency, sovereign France, GU_A3 SPM), 61 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Wallis and Futuna Is.",
+   "ref": "NE GU_A3 WLF",
+   "note": "Natural Earth Wallis and Futuna Is. (Dependency, sovereign France, GU_A3 WLF), 47 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St-Martin",
+   "ref": "NE GU_A3 MAF",
+   "note": "Natural Earth St-Martin (Dependency, sovereign France, GU_A3 MAF), 30 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St-Barthélemy",
+   "ref": "NE GU_A3 BLM",
+   "note": "Natural Earth St-Barthélemy (Dependency, sovereign France, GU_A3 BLM), 14 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Fr. S. Antarctic Lands",
+   "ref": "NE GU_A3 ATF",
+   "note": "Natural Earth Fr. S. Antarctic Lands (Dependency, sovereign France, GU_A3 ATF), 6,198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Åland",
+   "ref": "NE GU_A3 ALD",
+   "note": "Natural Earth Åland (Country, sovereign Finland, GU_A3 ALD), 447 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Dominica",
+   "ref": "NE GU_A3 DMA",
+   "note": "Natural Earth Dominica (Sovereign country, sovereign Dominica, GU_A3 DMA), 606 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Greenland",
+   "ref": "NE GU_A3 GRL",
+   "note": "Natural Earth Greenland (Country, sovereign Denmark, GU_A3 GRL), 2,160,264 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Faeroe Is.",
+   "ref": "NE GU_A3 FRO",
+   "note": "Natural Earth Faeroe Is. (Dependency, sovereign Denmark, GU_A3 FRO), 494 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "N. Cyprus",
+   "ref": "NE GU_A3 CYN",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Northern Cyprus): N. Cyprus is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-352 Cyprus 91%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Chile",
+   "ref": "NE GU_A3 CHL",
+   "note": "Natural Earth Chile (Sovereign country, sovereign Chile, GU_A3 CHL): about 27,354 km² (3.7%) not inside any CShapes unit of this frame (covered by gw-135, gw-145, gw-155, gw-160). Large share: possibly land with no CShapes record on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Canada",
+   "ref": "NE GU_A3 CAN",
+   "note": "Natural Earth Canada (Sovereign country, sovereign Canada, GU_A3 CAN): about 65,121 km² (0.7%) not inside any CShapes unit of this frame (covered by gw-2, gw-20). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Australia",
+   "ref": "NE GU_A3 AUS",
+   "note": "Natural Earth Australia (Country, sovereign Australia, GU_A3 AUS): about 23,138 km² (0.3%) not inside any CShapes unit of this frame (covered by gw-900). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Christmas I.",
+   "ref": "NE GU_A3 CXR",
+   "note": "Natural Earth Christmas I. (Geo unit, sovereign Australia, GU_A3 CXR), 114 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cocos Is.",
+   "ref": "NE GU_A3 CCK",
+   "note": "Natural Earth Cocos Is. (Geo unit, sovereign Australia, GU_A3 CCK), 5 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Heard I. and McDonald Is.",
+   "ref": "NE GU_A3 HMD",
+   "note": "Natural Earth Heard I. and McDonald Is. (Dependency, sovereign Australia, GU_A3 HMD), 264 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Norfolk Island",
+   "ref": "NE GU_A3 NFK",
+   "note": "Natural Earth Norfolk Island (Dependency, sovereign Australia, GU_A3 NFK), 20 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Ashmore and Cartier Is.",
+   "ref": "NE GU_A3 ATC",
+   "note": "Natural Earth Ashmore and Cartier Is. (Dependency, sovereign Australia, GU_A3 ATC), 3 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Antigua",
+   "ref": "NE GU_A3 ACA",
+   "note": "Natural Earth Antigua (Geo unit, sovereign Antigua and Barbuda, GU_A3 ACA), 126 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Barbuda",
+   "ref": "NE GU_A3 ACB",
+   "note": "Natural Earth Barbuda (Geo unit, sovereign Antigua and Barbuda, GU_A3 ACB), 118 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Andorra",
+   "ref": "NE GU_A3 AND",
+   "note": "Natural Earth Andorra (Sovereign country, sovereign Andorra, GU_A3 AND), 309 km²: only 11% inside CShapes units of this frame (gw-230). No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Siachen Glacier",
+   "ref": "NE GU_A3 KAS",
+   "note": "Natural Earth classes Siachen Glacier as \"Indeterminate\" today (sovereign Kashmir). In this frame it falls inside: gw-710 China 3%; gw-770 Pakistan 97%. The present-day classification is only a pointer; the author decides how to show it on 1991-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Antarctica",
+   "ref": "NE GU_A3 ATA",
+   "note": "Natural Earth Antarctica (Indeterminate, sovereign Antarctica, GU_A3 ATA), 12,243,136 km²: only 0% inside CShapes units of this frame. Antarctica is outside CShapes and is also dropped from the base map."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Sint Maarten",
+   "ref": "NE GU_A3 SXM",
+   "note": "Natural Earth Sint Maarten (Country, sovereign Netherlands, GU_A3 SXM), 33 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tuvalu",
+   "ref": "NE GU_A3 TUV",
+   "note": "Natural Earth Tuvalu (Sovereign country, sovereign Tuvalu, GU_A3 TUV), 5 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "note": "CShapes omits many small dependencies. 49 of 76 Natural Earth tiny-country points are not inside or within ~0.15° of any unit in this frame: British Virgin Is. (United Kingdom); Turks and Caicos Is. (United Kingdom); Curaçao (Netherlands); Aruba (Netherlands); Cayman Is. (United Kingdom); Cook Is. (New Zealand); Samoa (Samoa); American Samoa (United States of America); Niue (New Zealand); Tokelau (New Zealand); Wallis and Futuna Is. (France); Tonga (Tonga); Pitcairn Is. (United Kingdom); Antigua and Barb. (Antigua and Barbuda); St. Kitts and Nevis (Saint Kitts and Nevis); St-Martin (France); Anguilla (United Kingdom); Dominica (Dominica); Saint Lucia (Saint Lucia); St. Vin. and Gren. (Saint Vincent and the Grenadines); Grenada (Grenada); São Tomé and Principe (São Tomé and Principe); Ascension (United Kingdom); Saint Helena (United Kingdom); Br. Indian Ocean Ter. (United Kingdom); Palau (Palau); N. Mariana Is. (United States of America); Guam (United States of America); Micronesia (Federated States of Micronesia); Marshall Is. (Marshall Islands); Kiribati (Kiribati); Nauru (Nauru); Tuvalu (Tuvalu); Vanuatu (Vanuatu); Fr. S. Antarctic Lands (France); Seychelles (Seychelles); Faeroe Is. (Denmark); Jan Mayen I. (Norway); St. Pierre and Miquelon (France); Bermuda (United Kingdom); Guernsey (United Kingdom); Jersey (United Kingdom); Isle of Man (United Kingdom); San Marino (San Marino); U.S. Virgin Is. (United States of America); St-Barthélemy (France); Sint Maarten (Netherlands); S. Geo. and the Is. (United Kingdom); Caribbean Netherlands (Netherlands). Today's names and sovereigns from Natural Earth are listed only to identify the place, not as 1991 status."
+  },
+  {
+   "type": "status-inference",
+   "note": "homeOf is derived by rule: a unit gets homeOf when its gwcode is the ruledby of another unit in this frame. gw-2 United States of America; gw-220 France. Metropolitan extent (e.g. whether overseas départements count as home) is not decided here."
+  },
+  {
+   "type": "other",
+   "note": "Powers in this frame (GW codes straight from ruledby, names = that frame's cntry_name): gw-220 France; gw-2 United States of America. The same id keeps the same colour across frames; successor states with new GW codes (e.g. gw-255 vs gw-260) get different colours unless the author maps them."
+  },
+  {
+   "type": "other",
+   "id": "gw-265",
+   "name": "German Democratic Republic",
+   "note": "In the 1975 frame (independent) but has no CShapes record on 1991-12-31. Its 1975 area now lies in: gw-260 German Federal Republic 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-680",
+   "name": "Yemen, People's Republic of",
+   "note": "In the 1975 frame (independent) but has no CShapes record on 1991-12-31. Its 1975 area now lies in: gw-678 Yemen (Arab Republic of Yemen) 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-860",
+   "name": "East Timor",
+   "note": "In the 1975 frame (colony, gw-235) but has no CShapes record on 1991-12-31. Its 1975 area now lies in: gw-850 Indonesia 100%. Check the transition and whether the merge/split matches the author's reading."
+  }
+ ]
+}

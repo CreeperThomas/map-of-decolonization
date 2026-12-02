@@ -1,27 +1,127 @@
 # 交接说明 · Map of Decolonization 前端
 
-更新：2026-12-01。本文写给接手前端的人（作者本人或 Codex）。
+更新：2026-12-02。本文写给接手前端的人（作者本人或 Codex）。
 项目计划见 [documentation/PROJECT_PLAN.md](documentation/PROJECT_PLAN.md)，分工和排期见 [documentation/ACTION_PLAN.md](documentation/ACTION_PLAN.md)。
 
 ## 1. 现在做到哪了
 
 - 第一轮设计探索做完了。八套风格里，作者选了一个方向，合并成 **Atlas Plate**（`Code/themes/plate/`）。说明见 [Code/COMPARISON.md](Code/COMPARISON.md)。
+- 第一次观看的节奏、名称和局部动画见 1.2 节（2026-12-02 下午）。
 - 两幕的交互已经能跑通，用的是虚构的 Demo data，包括：世界视图点击飞入区域、点标记开卡、关卡后留在局部视角、返回世界、时间轴播放和拖动、切换幕次、“Is it over?” 倒带到 1960、两幕图例、定居殖民纹理，以及手机上的底部卡片。
-- 还没有接入任何真实资料：第一幕的 10 帧地图、14 张事件卡、第二幕贸易数据都还是演示数据。
+- 第一幕十个关键帧都已接入**来源核对版**（页面标为 `Source preview`）：1763、1826 用 Cliopatria v0.2.2，1914–1991 用 CShapes 2.1，Present 用 Natural Earth 5.1.1。每帧只显示来源本身给出的边界、名称、状态和归属，逐项待核清单在 `Code/data/act1/review/<year>.json`。见下面 1.1 节。
+- 事件卡和第二幕贸易仍显示演示内容。
 
-## 2. ⚠️ 需要先对齐的一件事：第二幕
+## 1.1 早上看这里：第一幕十帧来源核对版（2026-12-02 夜间，AI 协助）
 
-`ACTION_PLAN.md` 里的“第二幕展示方案（已确认）”和现在的前端不一致：
+**启动**（在项目根目录）：
+
+```bash
+python3 Code/tools/serve.py
+```
+
+- 逐帧查看：http://127.0.0.1:5173/proto.html?theme=plate&year=1763 ，拖动或点击时间轴、方向键或 Play。年份下方是“Map date 快照日期 · 来源”。单独打开某年：把 `year=` 换成 1826、1914、1923、1945、1950、1960、1975、1991，或 2025（Present）。
+- 两组切帧动画：http://127.0.0.1:5173/proto.html?theme=plate&year=1950&lab=1 （或任何页面按 L 键）打开 Lab 面板，点 “Preview 1763 ⇄ 1826”、“Preview 1950 ⇄ 1960”、“Preview 1975 ⇄ 1991”，或欧洲视图的 “Preview Europe 1945 ⇄ 1950” / “Preview Europe 1975 ⇄ 1991”，A→B→A 循环，再点一次停止。勾 “Slow ×3” 看慢放。切换时日期行显示两端快照日期（如 `1950-12-31 → 1960-12-31`）。镜头不动；同一 id、同一几何的单位在原轮廓内渐变填色；分裂、合并、改形的单位局部淡出再淡入；不同来源之间（1826→1914、1991→Present）整幅快照淡化。不补中间帧。地名和图例随新图层一起出现。拖动时间轴和系统“减少动态效果”时直接切换，最新选中的年份优先。
+- 宗主国旗帜实验已在 2026-12-02 按作者要求整体移除（`shared/flag-experiment.js` / `.css`、`core.js` 里的加载、Lab 面板的开关位和对应测试都删了）。`act1-frames.json` 里也没有任何旗帜数据。
+- 重新生成数据（只读 `MapRefer/`，不改原始文件）：在 `Code/` 下运行 `node tools/act1/build-cshapes.mjs`（约 14 s，自动核对 1960 基准未变）、`node --max-old-space-size=8192 tools/act1/build-cliopatria.mjs`、`node tools/act1/build-present.mjs`。
+
+**十帧核对表**（条目数取自 `Code/data/act1/review/<year>.json`）：
+
+| 显示年份 | 实际快照 | 来源 | 现在能看 | 需要作者核定 |
+|---|---|---|---|---|
+| 1763 | 1763（只到年） | Cliopatria v0.2.2，129 单位 | 是 | 来源没有状态和统治者字段：所有殖民地状态、管理方颜色都是构建脚本按规则推定的（25 条 continuity-mapping、21 条 status-inference）。约 48% 陆地没有记录。48 条 change-within-year（含 7 个 1763 年起止的帝国聚合记录），无法判断在《巴黎条约》前后。荷兰本土记录最大块在苏里南；地图标签点已另定在 [5.3, 52.2]（`labelPoints`，待核）。 |
+| 1826 | 1826（只到年） | Cliopatria v0.2.2，150 单位 | 是 | 推定的殖民地状态；Oman 作为第七个管理方；葡萄牙本土记录含莫桑比克、安哥拉等，全部画成本土深色（标签已移到最大块即葡萄牙本土）；丹麦本土记录含冰岛、法国本土记录含法属圭亚那等；Prussia 只有 594 km²；约 42% 陆地无记录；现代式名称。 |
+| 1914 | 1914-12-31 | CShapes 2.1，151 单位 | 是 | CShapes 每个代码只有一个跨时期名称（84 条 cross-period-name，如 Ghana、“Russia (Soviet Union)”）；1914 年内的一战变化（14 条）；阿拉伯半岛大部无记录；格陵兰在所有 CShapes 帧都没有记录。 |
+| 1923 | 1923-12-31 | CShapes 2.1，169 单位 | 是 | Danzig 的 ruledby 是 0（不是 GW 代码），暂记为占位管理方 gw-0，名称和颜色待定；委任统治是否单独表现；海地记为美国占领；沙特区域无记录。 |
+| 1945 | 1945-12-31 | CShapes 2.1，169 单位 | 是 | 每个占领区只能记一个统治者（德、朝分区）；德国 gw-255 已被战后继承国取代；印尼记为独立；1945 年内变化 14 条，台湾 1945-08-14 记录结束、快照日没有该单位。 |
+| 1950 | 1950-12-31 | CShapes 2.1，171 单位 | 是 | 埃及（加沙）、约旦（西岸）因占领成为“管理方”；西藏并入；混合名称。 |
+| 1960 | 1960-12-31 | CShapes 2.1，164 单位（基准，数值未改） | 是 | 1960 年内 21 个单位变化，12-31 快照全部显示为独立后；加沙、西岸；索马里。 |
+| 1975 | 1975-12-31 | CShapes 2.1，160 单位 | 是 | 西撒哈拉按来源分给摩洛哥和毛里塔尼亚；东帝汶 12-31 仍是葡属；罗得西亚记为独立；1975 年内变化 11 条。 |
+| 1991 | 1991-12-31 | CShapes 2.1，172 单位 | 是 | 苏联解体在年底；只剩法国、美国两个管理方，香港等不是 CShapes 单位；1991 年内变化 17 条。 |
+| Present | 无具体日期（Natural Earth 5.1.1，2022 年发布），界面写 “release 2022 · no as-of date” | Natural Earth 5.1.1，241 单位 | 是 | 这**不是**联合国非自治领土名单，确认名单还没有进仓库；11 个单位状态未核（斜线纹）；海外省并入法国；直布罗陀只有点、不在图中；id 与 CShapes 帧不完全连续。 |
+
+**全帧共同需要作者决定的事**
+
+1. **配色规则（作者 2026-12-02 已定）。** 只有 12 个帝国有自己的颜色：英国、法国、西班牙、葡萄牙、荷兰、比利时、德国、意大利、丹麦、美国、日本、俄国/苏联。它们的本土在每一帧都画深色（只要该帧有对应的本土单位），殖民地画同色系的浅色。其他管理方（澳大利亚、南非、新西兰、埃及、约旦、阿曼、奥斯曼/土耳其、中国、芬兰、Danzig 的 gw-0 占位等）的殖民地共用一个中性色 “Other administrator”（Atlas Plate 的 buff #ddd0b1），本土不上色；领土卡里仍写来源里的管理方名字，并注明 “shown as Other administrator”。
+2. **配色。** 西班牙用 gamboge 黄、葡萄牙用 viridian 青绿（应作者要求两者互换）；德国用炭黑（殖民地中灰 #8b8a86，本土 #3d3c3a）；俄国按时期变色：1922-12-30 至 1991-12-26 为苏联红（殖民地 #de8681，本土 #c04c4c），之前（Russian Empire）和之后（Russia）为 raw umber 灰褐。英、法、比、荷沿用 Atlas Plate 原色，其余由脚本挑选，任意两个殖民地色、任意两个本土色的 CIEDE2000 色差都 ≥ 10。色值和规则都在 `Code/data/act1-frames.json` 的 `powers` 里（`core`、`homes`、`periods`）。图例里的名称按时期显示（Russian Empire / Soviet Union / Russia；Germany、Italy 等用简称），属于文案，需要核定。
+   - **本土对应待核：** Cliopatria 帧里 Kingdom of Prussia 算德国本土，Kingdom of Sardinia 算意大利，Tokugawa Shogunate 算日本，Russian Empire 算俄国。1945–1975 的 CShapes 帧没有统一的德国单位（只有 gw-260 联邦德国、gw-265 民主德国），所以这几帧德国本土不上色；gw-260 只从 1990-10-03（统一）起算作德国本土。如果要让西德/东德也显示德国色，在 `homes` 里改。
+3. **小单位阈值。** CShapes < 10,000 km²、Cliopatria < 3,000 km²、Natural Earth < 2,500 km² 或 tiny-countries 点。同一地方在换来源时可能由点变成面（如塞浦路斯、黎巴嫩）。
+4. **文件大小。** 七个 CShapes 帧各 4.0–4.4 MB，超过 3 MB 目标。原因是 1960 基准本身未简化，新帧和基准保持同一精度，切帧时边界才不会跳。要缩小只能连 1960 一起统一简化，需要作者同意。1960 基准里独立单位没有 `administeringPower` 键，新帧写 `null`，前端两种都按独立处理。
+5. 显示规则：状态为 disputed / indeterminate 的单位画灰色加虚线边，不按来源写的管理方上色；状态未核（unknown）画灰色斜线纹；来源没有记录的陆地画中性底色。
+
+**今晚的测试**（在 `Code/` 下运行，截图写到 `--out` 目录）：`node tests/flow.mjs --out <dir>` desktop 27/27、phone 28/28、desktop-entry 27/27、phone-entry 31/31；`node tests/historical-map.mjs --out <dir>` 桌面、手机 PASS；`node tests/act1-frames.mjs --out <dir>` 桌面、手机各 165/165。（2026-12-02 移除旗帜后重跑，全部通过。）
+
+**主会话复核**（2026-12-02 晨）：三套测试重新跑过，全部通过。逐张看了十帧的桌面和手机截图、两组切帧的中间帧（两个方向）、领土卡、小岛点选、Source pending 模拟帧、第二幕往返；页面没有脚本报错。1960 基准与夜间开工前的备份逐项比对：164 个单位的几何、名称、状态、管理方、标签全部一致，只新增了 `geomKey`、`homeOf`、`sourceRecord` 三个注记字段。`build-cshapes.mjs --check` 也确认 1960 可以从原始 zip 一模一样地重建。截图里另外看到两点：一是美国、澳大利亚、俄国（1914、1945）的本土深色块在世界视图里很抢眼，见上面第 1 条；二是 1960 帧的海名带一层较重的衬底，和其他年份样式不同，原因是 1960 是 Demo 场景年，主题给海名加了衬底（`is-scene-year`）。
+
+**还没解决、可以复现的问题**
+
+- 手机世界视图：地图只占约 255 px 高（现在居中，上下都有空纸）。地名之间不再互相叠印（之前隐藏状态的文字被量成 0 宽，造成 “Norwayedenssia” 这类叠字）；放不下的名字按第 6 节的规则显示为点，放大后展开，所以手机世界视图上能直接读到的地名每帧约 9–23 个。如果作者希望保留叠印、不转成点，需要另定规则。
+- Present 世界视图里汤加、库克群岛、皮特凯恩的点在图例下面，只能用 “Find a territory” 选。
+- 靠得很近的小单位（西岸/以色列/加沙，圣马丁/荷属圣马丁/安圭拉）点击时会弹出 “Several territories here” 选择框，不会直接猜。
+- 换来源的第一帧（1826→1914）首次渲染约 100 ms；CShapes 文件无 gzip（python http.server），冷加载约 90 ms/帧，之后十帧都留在缓存里。
+
+## 1.2 第一次看的人能读懂（2026-12-02 下午，AI 协助）
+
+只改了前端展示和动画。原始历史文件（十帧 geojson 和 review 清单）的 sha256 与开工前一致，`build-cshapes.mjs --check` 通过。
+
+- **入口和节奏：**
+  - 分享链接 `/?theme=plate` 直接跳到 `proto.html`，没有调试控件。调试用的 hub 改为 `/?dev=1&theme=plate`。
+  - 不带年份时，第一幕从 1763 世界视图开始，第二幕从 1960 开始。带年份的深链接照旧可用。
+  - 每帧都完整停留，包括第一帧：关键年（1763、1914、1960、1991）停 6 s，其他年份停 4 s，切换约 1 s。第一幕的停留从图层真正画好之后才开始计时；如果下载一直不动，最多等 15 s。
+  - 打开领土卡会暂停播放；关卡后不会自动继续，再按 Play 从当前年份接着放。方向键在页面任何地方都能逐帧走。
+  - 参数在 `core.js` 的 `cfg.timing`（`hold`、`keyHold`、`keyYears`、`transition`、`readyCap`），原来的 `playStep` 已删除。
+- **配色和图例：**
+  - 图例写明 Homeland（深色）和 Territory（浅色）。Occupied 用占领方浅色加稀疏斜线；Disputed、Status unverified、No record 各有自己的样式。
+  - 海色变化减弱了。每次切帧，变化过的单位描一圈洋红边，约 1.8 s 后淡去。
+  - 第二幕在本土上描出原宗主国颜色的细边，并在国名旁加小色块；图例另起一栏，注明 “not a trade value”。
+  - 外层页面原来笼统写 “All data is demo data”，现在分开说明：第一幕是来源核对版，第二幕是虚构的演示贸易数据。
+- **名称：**
+  - gw-365 的地图标签、图例、Find a territory、领土卡标题和无障碍名称统一按时期显示：1914 Russian Empire，1923–1975 Soviet Union，1991 和 Present Russia。来源原名 “Russia (Soviet Union)” 只出现在卡片的来源一行。
+  - 地名换名时交叉淡入。
+- **局部动画：**
+  - 状态或边界变了的单位描边。分裂、合并或改形、且前后几何都可靠的单位，切帧时会留一下旧轮廓的虚线（1975→1991 能看到苏联旧外框）。日期行写两端快照日期，例如 “1950-12-31 → 1960-12-31”，不会把十年里的变化都说成发生在 1960 年。
+  - 德国：
+    - 1945 年按来源只有两个占领单位，标为 “Germany (occ.)”，没有画来源里没有的分区。
+    - 1950–1975 年西德、东德画纸色加炭黑细边，图例写 “Germany (outlined)”。
+    - 1991 年统一的德国画炭黑本土色；卡片写 “Map date 1991-12-31 · unified from 1990-10-03”，快照日期和统一日期分开。
+  - 手机上欧洲视图的镜头收得更近。
+- **手机：** 图例默认收起，右下角一个按钮展开；时间轴和年份一直可见。
+- **定居殖民纹理：** 两幕都显示，只标 PROJECT_PLAN 点名的美国、加拿大、澳大利亚、新西兰，并且只标来源状态为独立的帧。
+
+**需要作者核定**（都在 `Code/data/act1-frames.json` 里，标 `review:true`）：
+
+1. 俄国的时期名和日期：Russian Empire 到 1917-11-06，Soviet Union 从 1922-12-30 到 1991-12-26，之后为 Russia。CShapes 的 gw-365 记录是 1914-04-17 至 1917-12-05，Russia 记录从 1991-12-21 开始，和这些日期不完全对齐。
+2. 德国：
+   - 1945 年的两个占领单位叫 “Germany (occupied, western/eastern part)”，简称 “Germany (occ.)”。
+   - 来源把整个西部记为美国统治（ruledby 2），所以西部画美国浅色，东部画苏联浅色。要不要改成中性的占领色，由作者定。
+   - 西德、东德只描炭黑边、不填色的规则（1949-09-21 / 1949-10-05 至 1990-10-02）。
+   - gw-260 从 1990-10-03 起显示为 “Germany”，来源名 German Federal Republic 留在卡片里。
+   - 简称 FRG、GDR。
+3. 其他来源原名还没有时期显示名，例如 1914、1923 的 “Germany (Prussia)”，以及 “Italy/Sardinia”、“Turkey (Ottoman Empire)”。要不要像俄国一样处理，由作者定。
+4. 本土对应：Kingdom of Prussia 算德国，Kingdom of Sardinia 算意大利，Tokugawa Shogunate 算日本。荷兰共和国的标签点定在 [5.3, 52.2]。
+5. 第二幕 Power A–E 对应的颜色：A 英国、B 法国、C 葡萄牙、D 比利时、E 荷兰和西班牙。演示数据里殖民地没有写原宗主国，所以西非等地区视图里的前殖民地没有色块；要等作者给出对应关系或真实数据，才能补上。
+6. 定居殖民：四国从哪一年开始标，由作者定。1914、1923 的自治领时期，CShapes 已记为独立，所以现在也画了斜线。Present 的新西兰单位包含托克劳。南非、罗得西亚、以色列、法属阿尔及利亚等都没有标，等作者决定。1763 年完全没有标记。
+7. 手机欧洲镜头 `narrowRegionBBox.europe = [-10.5, 36, 24.5, 58.5]`：会裁掉北欧北部和东欧，需要拖动才能看到。
+8. 描边约 1.8 s 后淡去，这个时长够不够读，由作者定。
+
+**仍可复现的小问题：**
+
+- 手机欧洲视图里，东德（以及 1945 年的东部占领区）有时只显示成一个点，名字被 Poland 挤掉。
+- 桌面 1950 年，西德的标签写全名，东德的标签写简称 GDR，因为是按空间自动选的。
+- 从 Present 倒带进入第二幕后，地址栏里还是原来的 `year=2025`。地址栏本来就不随播放更新。
+
+## 2. 第二幕数据源与时间轴
+
+作者已指定 [Trading Data.xlsx](outputs/act2-trade-20261201/Trading%20Data.xlsx) 作为第二幕的展示数据源。工作簿的 `Citation` 页将 IMF IMTS 列为出口额和世界出口总额的来源，并列出 1960 年加纳的档案核对来源。前端使用作者表中已经算好的出口占比，按实际年份读取。
 
 | | 已确认方案 | 当前前端 |
 |---|---|---|
-| 数据 | IMF IMTS 货物出口占比，来自 `outputs/act2-trade-20261201/第二幕贸易数据.xlsx` | 演示值，`statusFor()` 用哈希生成 |
-| 年份 | 1960–2025 逐年 | 关键帧 1960 / 1975 / 1991 / Present |
-| 叙事 | 倒带到 1960 后聚焦加纳（31.24%）→ 2025 年加纳约 0.95% → 拉远到全球，标出伯利兹 38.89% → 停在 2025 年，开放时间轴 | 倒带到 1960 后继续自动播放 |
+| 数据 | `Trading Data.xlsx` 中作者已提供并核定的货物出口占比 | 演示值，`statusFor()` 用哈希生成 |
+| 年份 | 主节点 1960 / 2008 / 2025，次级刻度 1975 / 1991，见工作簿 `Map Timeline` | 关键帧 1960 / 1975 / 1991 / Present |
+| 叙事 | 倒带到 1960 后聚焦加纳，经过 2008 比较节点，2025 拉远到全球 | 倒带到 1960 后继续自动播放 |
 | 图例 | 固定色阶（文档写的是“固定色阶”；之前一版实现用的是分档），明确区分无数据和 0% | 连续墨水色阶，加 0% 和 No data |
 | 交互 | 点击国家，查看该年的占比 | 没有 |
 
-12 月 1 日晚，曾有另一个进程把 IMF 数据接进了共用引擎：加了 `data/trade-data.js`、`ACT2_KEYFRAMES` 和 `TRADE_BANDS`，还有加纳聚焦和国家信息框。20:36 这些改动又被撤回，引擎回到演示版。原因不明。接手时请先确认：第二幕是按已确认方案重做，还是先保留演示版。如果重做，配色应沿用 Atlas Plate 的单色墨水语言（见第 5 节）。
+工作簿现有中间数据页是 `2004`，2008 的数值待作者提供。`1975` 和 `1991` 页的已保存数值目前与 `2025` 页一致，暂作视觉刻度。缺少已核定数值的年份使用无数据状态。接入时沿用 Atlas Plate 的单色墨水语言（见第 5 节）。
 
 ## 3. 目录
 
@@ -31,9 +131,10 @@ Map of Decolonization/
 ├── documentation/            提案、计划、分工、事件卡写作表（EVENT_CARD_WRITING_PLAN.md）
 ├── outputs/act2-trade-…/     第二幕贸易数据工作簿（作者负责）
 ├── Code/                     前端（静态网站，无需构建）
-│   ├── index.html            预览入口（只剩一套风格时自动简化）
+│   ├── index.html            分享入口：直接跳到 proto.html（保留查询参数）；加 ?dev=1 打开调试 hub
 │   ├── proto.html            地图页本体：proto.html?theme=plate&act=1|2&year=1960&region=<id>&fly=1
-│   ├── shared/core.js        引擎：状态、镜头、标记、卡片、时间轴、图例、倒带
+│   ├── shared/core.js        引擎：状态、镜头、标记、卡片、时间轴、播放节奏、图例、倒带
+│   ├── shared/historical-map.js  第一幕历史图层：逐帧加载、配色、时期名称、切帧动画、领土卡、Lab 面板
 │   ├── shared/core.css       结构样式和手机布局的默认值
 │   ├── shared/demo-data.js   ⚠️ 全部演示数据：关键帧、Power A–E、1960 归属、区域、事件、第二幕占比
 │   ├── shared/themes.js      风格注册表（现在只有 plate）
@@ -41,8 +142,13 @@ Map of Decolonization/
 │   ├── themes/plate/         选定风格：theme.js、theme.css、textures.js（纸纹）
 │   ├── themes/_archive/      未选中但保留的风格：atlas、gazetteer、theatre、lantern（不加载，可取材）
 │   ├── data/world.topo.json  底图：Natural Earth 50m，按 ADM0_A3 合并，241 个单元，去掉南极洲
+│   ├── data/act1-frames.json 第一幕登记：十帧文件、12 个帝国配色、时期名称、显示名、定居殖民、标签点（review:true 的待核）
+│   ├── data/act1/            十帧来源核对图层（生成文件，不要手改）和 review/<year>.json 待核清单
+│   ├── tools/serve.py        本地预览服务器（不缓存）
+│   ├── tools/act1/           从 MapRefer/ 生成十帧的脚本
 │   ├── vendor/               d3、topojson-client、自托管字体（不依赖外网）
-│   ├── tests/flow.mjs        端到端测试
+│   ├── tests/flow.mjs        端到端测试（演示层流程 + 分享入口和播放节奏）
+│   ├── tests/historical-map.mjs、tests/act1-frames.mjs  第一幕历史图层测试
 │   └── COMPARISON.md         风格来源、已知问题、AI 协助记录
 ├── MapRefer/                 原始地图包和参考史料（不进 git，见第 8 节）
 └── Reading/                  课程阅读 PDF（不进 git，版权材料）
@@ -51,10 +157,10 @@ Map of Decolonization/
 ## 4. 运行与测试
 
 ```bash
-python3 -m http.server 5173 --bind 127.0.0.1 --directory Code
+python3 Code/tools/serve.py
 ```
 
-然后打开 http://127.0.0.1:5173/ 。
+然后打开 http://127.0.0.1:5173/ 。`serve.py` 和 `python3 -m http.server` 一样，只是每个响应都带 `Cache-Control: no-cache`。不用它的话，浏览器会继续用缓存里的旧 `core.js` / `core.css`，新旧代码混在一起：地图上满是大黑点、地名叠在一起，或者退回旧的 Demo 图。如果某台浏览器之前用旧服务器打开过，先强制刷新一次（Mac：Cmd+Shift+R）。
 
 测试第一次运行前先装依赖。Playwright 用本机的 Google Chrome，不用另外下载浏览器：
 
@@ -66,10 +172,11 @@ cd Code && npm install
 cd Code && node tests/flow.mjs --out /tmp/flow-out
 ```
 
-- 测试覆盖桌面 1440×900 和手机 390×844，每种 26 项检查：点地面飞入、点标记开卡、卡片不挡标记、关卡后留在局部视角、返回世界、全程年份不变、在世界视图点事件点能飞入、第二幕图例，并估计飞行帧率。
+- 测试覆盖桌面 1440×900 和手机 390×844。演示层流程每种 27–28 项：点地面飞入、点标记开卡、卡片不挡标记、关卡后留在局部视角、返回世界、全程年份不变、在世界视图点事件点能飞入、第二幕图例，并估计飞行帧率。
 - 截图写进 `--out` 指定的目录。
 - 不加参数时测试注册表里的全部风格。要通过公网地址测试，加 `--base <url>`。如果本机 DNS 还没更新，加 `CHROME_ARGS="--host-resolver-rules=MAP <host> <ip>"`。
-- 当前结果：plate 在桌面和手机上各 26/26，飞行约 50 fps。
+- `flow.mjs` 的前两组用 `&history=0` 打开，测演示层引擎流程；后两组（desktop-entry、phone-entry）从分享入口打开，测 1763 开场、每帧停留时长、领土卡暂停、方向键、拖动、手机图例和倒带进第二幕。
+- 第一幕历史图层另有两份测试：`node tests/historical-map.mjs --out <dir>`（合成图层、键盘焦点、加载失败）和 `node tests/act1-frames.mjs --out <dir>`（十帧、切帧、拖动、小岛点击、手机遮挡、第二幕往返、减少动态效果）。
 
 ## 5. 架构要点
 
@@ -84,12 +191,24 @@ cd Code && node tests/flow.mjs --out /tmp/flow-out
 
 | 资料 | 现在 | 要改成 |
 |---|---|---|
-| 第一幕各帧归属 | 只有一张 `ADMIN_1960`，所有年份都显示这一层 | 每个关键帧一张“国家 id → 管理方”的表，或者每帧一套 GeoJSON。1763、1826 的边界和现代国界对不上，需要每帧一套几何，`core.js` 的 `buildMap` 和 `applyColors` 要支持按帧切换图层，并在帧之间淡化 |
-| 管理方 | 虚构的 Power A–E | 真实宗主国名单和配色。配色在 `themes/plate/theme.js` 的 palette 里 |
+| 第一幕各帧归属 | 十帧都有来源核对版（见 1.1 节），逐项待核清单在 `Code/data/act1/review/` | 作者核定几何、当时名称、政治状态和管理方；改数据请改 `Code/tools/act1/*.mjs` 的规则表后重新生成，不要手改生成文件 |
+| 管理方 | 演示图沿用 Power A–E。历史图层按目录的管理方 ID 上色 | 在 `Code/data/act1-frames.json` 的 `powers` 登记管理方，前端保持跨帧颜色一致 |
 | 事件 | 29 个虚构事件（`EVENTS`） | 14 张主卡，字段沿用 `id, regionId, title, short, date, place, lon, lat, kind, body[], source`。写作表见 `documentation/EVENT_CARD_WRITING_PLAN.md` |
 | 第二幕 | 演示值 | 见第 2 节 |
 | 定居殖民 | `SETTLER` 里的 4 国 | 作者确认范围 |
 | 文案 | 界面上的提示语 | 引言、操作说明、署名和出处入口，现在都还没做 |
+
+### 第一幕历史图层格式
+
+把核定的图层存到 `Code/data/`，并在 `Code/data/act1-frames.json` 的 `frames` 中用显示年份指向相对文件名，例如 `"1960": "act1/1960.geojson"`。`powers` 接收 `{id, name, color?}`，每帧沿用相同 ID。
+
+`1960` 当前指向 `act1/1960-cshapes-review.geojson`。这张核对图按 CShapes 原始记录的起止日期截取 1960-12-31，保留 164 个来源单位的几何、名称和状态，按原始管理方代码着色。预览中的地名、边界和状态遵循该来源，待作者核定和补充。GeoJSON 增加了展示字段和来源信息，数据沿用原许可。 [ETH CShapes 2.1](https://icr.ethz.ch/data/cshapes/beta.html) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+- GeoJSON 根节点是 `FeatureCollection`，包含 `snapshotDate` 和 `source: {label, url?}`。每帧显示实际快照日期及来源。
+- 每个 `Polygon` 或 `MultiPolygon` 的 `properties` 包含唯一的 `id`、当时的英文 `name`、`status` 和 `administeringPower`。独立地区填 `status: "independent"`，待核定地区填 `status: "unknown"`。有管理方时使用 `powers` 里的 ID。
+- 可选 `statusLabel` 提供状态的完整显示名，`label: [lon, lat]` 指定标签锚点，`regionId` 对应前端已有的区域镜头，`source: {label, url?}` 标明领土自己的来源，`settler: true` 显示纹理。
+- 所有领土都可从图例下的 `Find a territory` 选到。地图上重叠的文字会用点位表示，放大后可显示更多地名。
+- 2026-12-02 起的扩展字段：根节点 `snapshotPrecision`（`day` / `year`）、可选 `snapshotLabel`（界面用它代替裸年份，如 Present）、`source.file` / `source.version`、`coverage.note`；单位上 `homeOf`（宗主国本土）、`geomKey`（来源几何记录的身份）、`sourceRecord`（来源记录的简短描述）、`small`、`review`。`act1-frames.json` 的 `frames` 可写文件名、`{file}` 或 `{pending: "原因"}`；登记为 pending 或没有登记的第一幕年份显示 “Source pending”，不显示演示颜色。
 
 ## 7. 已知问题和引擎改进清单
 
@@ -112,14 +231,21 @@ cd Code && node tests/flow.mjs --out /tmp/flow-out
 
 ## 8. Git
 
-- 仓库在项目根目录，于 2026-12-01 初始化。还没有远端，也没有推送。
+- 仓库在项目根目录，于 2026-12-01 初始化。还没有远端，也没有推送。目前只有一次提交（`0c445d1` Round-1 frontend prototype）。
+- 之后的工作都还没有提交：第一幕十帧和历史图层（`Code/shared/historical-map.js`、`Code/data/act1-frames.json`、`Code/data/act1/`、`Code/tools/`、两份新测试），以及 1.2 节这一轮对引擎、主题、入口、测试和文档的修改。`documentation/ACTION_PLAN.md` 和 `outputs/act2-trade-20261201/Trading Data.xlsx` 也有未提交的改动，那是作者自己改的。提交前先用 `git status` 看一遍。
+- 提交署名用 `Thomas Liu <93780481+CreeperThomas@users.noreply.github.com>`。
 - 不纳入版本库的内容：`Code/node_modules/`（`npm install` 可以恢复）、`Reading/`（课程 PDF 有版权，其中一份来自 Anna's Archive，不要放进可能公开的仓库）、`MapRefer/`（66 MB 第三方原始数据，含一个 47 MB 的 zip；需要时可以单独决定是否纳入）、Excel 锁文件 `~$*.xlsx`、`.DS_Store`。
 - 前端里的 `data/world.topo.json` 是从 `MapRefer/map-sources/natural-earth-50m` 生成的，命令是 mapshaper：dissolve2 ADM0_A3，simplify 14%，去掉南极洲。
 
 ## 9. 公网预览
 
-- 现在有一个临时的 Cloudflare 快速隧道：https://directly-mike-img-limousines.trycloudflare.com/ 。这台 Mac、本地服务和隧道都开着时才能访问，重启后地址会变。
-- 注意：`~/.cloudflared/config.yml` 是另一个隧道的配置，会让快速隧道返回 404。所以这次是用一份空配置单独启动的，命令是 `cloudflared tunnel --config <空文件> --url http://127.0.0.1:5173`。
+- 之前的临时 Cloudflare 快速隧道（`directly-mike-img-limousines.trycloudflare.com`）已经停了，链接现在打不开（530）。快速隧道每次启动地址都会变。
+- 要重新开：先运行 `python3 Code/tools/serve.py`，再另开一个终端运行下面的命令，终端里会打出新的 `https://….trycloudflare.com` 地址。`~/.cloudflared/config.yml` 是另一个隧道的配置，会让快速隧道返回 404，所以要用一份空配置启动：
+
+```bash
+: > /tmp/empty-cloudflared.yml && cloudflared tunnel --config /tmp/empty-cloudflared.yml --no-autoupdate --url http://127.0.0.1:5173
+```
+
 - 要固定链接，可以改用 GitHub Pages，只发布 `Code/` 里的静态文件。
 
 ## 10. AI 协助记录

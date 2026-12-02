@@ -1,0 +1,2330 @@
+{
+  "year": "Present",
+  "snapshotDate": "2022",
+  "source": {
+    "label": "Natural Earth 5.1.1 admin-0 map units",
+    "url": "https://www.naturalearthdata.com/",
+    "license": "Public domain",
+    "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "file": "MapRefer/map-sources/natural-earth-50m/ne_50m_admin_0_map_units.zip",
+    "version": "5.1.1"
+  },
+  "frameFile": "Code/data/act1/present-naturalearth-review.geojson",
+  "counts": {
+    "features": 241,
+    "byStatus": {
+      "unknown": 11,
+      "independent": 196,
+      "dependency": 28,
+      "disputed": 4,
+      "indeterminate": 2
+    },
+    "reviewItems": {
+      "coverage-gap": 2,
+      "disputed-boundary": 8,
+      "status-inference": 22,
+      "small-territory": 81,
+      "continuity-mapping": 246,
+      "other": 25
+    }
+  },
+  "items": [
+    {
+      "type": "coverage-gap",
+      "id": "ne-GIB",
+      "name": "Gibraltar",
+      "note": "Only a point in ne_50m_admin_0_tiny_countries (TYPE Disputed, SOVEREIGNT United Kingdom, NOTE_ADM0 \"U.K.\"); no polygon in map_units, so it is NOT in this frame (frame files hold polygons only). Author to decide how to show it."
+    },
+    {
+      "type": "coverage-gap",
+      "name": "Antarctica",
+      "note": "ADM0_A3 ATA (TYPE Indeterminate) dropped, as in Code/data/world.topo.json."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "ne-FLK",
+      "name": "Falkland Islands",
+      "note": "Natural Earth TYPE Disputed; SOVEREIGNT United Kingdom; NOTE_ADM0 \"U.K.\"; NOTE_BRK \"Admin. by U.K.; Claimed by Argentina\". Status kept as \"disputed\", administeringPower gw-200 from SOVEREIGNT. NE draws de facto boundaries."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "gw-220",
+      "name": "Mayotte (in France)",
+      "note": "Map unit GU_A3 MYT \"Mayotte\" (TYPE Disputed, NOTE_ADM0 \"Fr.\", NOTE_BRK \"Admin. by France; Claimed by Comoros\", 412 km²) is merged into France by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "ne-IOT",
+      "name": "British Indian Ocean Territory",
+      "note": "Natural Earth TYPE Disputed; SOVEREIGNT United Kingdom; NOTE_ADM0 \"U.K.\"; NOTE_BRK \"Admin. by U.K.; Claimed by Mauritius and Seychelles\". Status kept as \"disputed\", administeringPower gw-200 from SOVEREIGNT. NE draws de facto boundaries."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "gw-666",
+      "name": "Israel",
+      "note": "Natural Earth TYPE Disputed; SOVEREIGNT Israel; NOTE_ADM0 \"\". Status kept as \"disputed\", administeringPower null. NE draws de facto boundaries."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "ne-KAS",
+      "name": "Siachen Glacier",
+      "note": "Natural Earth TYPE Indeterminate; SOVEREIGNT Kashmir; NOTE_ADM0 \"\"; NOTE_BRK \"Claimed by Pakistan and India\". Status kept as \"indeterminate\", administeringPower null. NE draws de facto boundaries."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "gw-347",
+      "name": "Kosovo",
+      "note": "Natural Earth TYPE Disputed; SOVEREIGNT Kosovo; NOTE_ADM0 \"\". Status kept as \"disputed\", administeringPower null. NE draws de facto boundaries."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "ne-PSX",
+      "name": "Palestine",
+      "note": "No status rule applies: TYPE \"Geo unit\", ADMIN \"Palestine\", SOVEREIGNT \"Israel\", NOTE_ADM0 \"Pal.\". Left as unknown with administeringPower null; author to decide."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "ne-SAH",
+      "name": "Western Sahara",
+      "note": "Natural Earth TYPE Indeterminate; SOVEREIGNT Western Sahara; NOTE_ADM0 \"\"; NOTE_BRK \"Self admin.; Claimed by Morocco\". Status kept as \"indeterminate\", administeringPower null. NE draws de facto boundaries."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-ABW",
+      "name": "Aruba",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is Netherlands (NOTE_ADM0 \"Neth.\"). Shown as \"Status unverified\" with administeringPower gw-210. Author to decide: independent, dependency, or part of Netherlands."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-ALD",
+      "name": "Aland",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is Finland (NOTE_ADM0 \"Fin.\"). Shown as \"Status unverified\" with administeringPower gw-375. Author to decide: independent, dependency, or part of Finland."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-ATG",
+      "name": "Antigua and Barbuda",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Antigua and Barbuda)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-211",
+      "name": "Belgium",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Belgium)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-346",
+      "name": "Bosnia and Herzegovina",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Bosnia and Herzegovina)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-40",
+      "name": "Cuba",
+      "note": "All/representative map units are TYPE \"Sovereignty\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Cuba)."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-CUW",
+      "name": "Curaçao",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is Netherlands (NOTE_ADM0 \"Neth.\"). Shown as \"Status unverified\" with administeringPower gw-210. Author to decide: independent, dependency, or part of Netherlands."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-220",
+      "name": "France",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (France)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-200",
+      "name": "United Kingdom",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (United Kingdom)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-372",
+      "name": "Georgia",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Georgia)."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-GGY",
+      "name": "Guernsey",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is United Kingdom (NOTE_ADM0 \"U.K.\", NOTE_BRK \"U.K. crown dependency\"). Shown as \"Status unverified\" with administeringPower gw-200. Author to decide: independent, dependency, or part of United Kingdom."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-GRL",
+      "name": "Greenland",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is Denmark (NOTE_ADM0 \"Den.\"). Shown as \"Status unverified\" with administeringPower gw-390. Author to decide: independent, dependency, or part of Denmark."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-HKG",
+      "name": "Hong Kong S.A.R.",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is China (NOTE_ADM0 \"Cn.\", NOTE_BRK \"China\"). Shown as \"Status unverified\" with administeringPower gw-710. Author to decide: independent, dependency, or part of China."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-IMN",
+      "name": "Isle of Man",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is United Kingdom (NOTE_ADM0 \"U.K.\", NOTE_BRK \"U.K. crown dependency\"). Shown as \"Status unverified\" with administeringPower gw-200. Author to decide: independent, dependency, or part of United Kingdom."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-IOA",
+      "name": "Indian Ocean Territories",
+      "note": "Map units are TYPE \"Geo unit\" with SOVEREIGNT Australia and NOTE_ADM0 \"Auz.\". Status \"dependency\" inferred; author to confirm."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-JEY",
+      "name": "Jersey",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is United Kingdom (NOTE_ADM0 \"U.K.\", NOTE_BRK \"U.K. crown dependency\"). Shown as \"Status unverified\" with administeringPower gw-200. Author to decide: independent, dependency, or part of United Kingdom."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-705",
+      "name": "Kazakhstan",
+      "note": "All/representative map units are TYPE \"Sovereignty\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Kazakhstan)."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-MAC",
+      "name": "Macao S.A.R",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is China (NOTE_ADM0 \"Cn.\", NOTE_BRK \"China\"). Shown as \"Status unverified\" with administeringPower gw-710. Author to decide: independent, dependency, or part of China."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-910",
+      "name": "Papua New Guinea",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Papua New Guinea)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-235",
+      "name": "Portugal",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Portugal)."
+    },
+    {
+      "type": "status-inference",
+      "id": "gw-340",
+      "name": "Republic of Serbia",
+      "note": "All/representative map units are TYPE \"Geo unit\" (no admin-level TYPE in map_units). Status \"independent\" inferred because ADMIN equals SOVEREIGNT (Republic of Serbia)."
+    },
+    {
+      "type": "status-inference",
+      "id": "ne-SXM",
+      "name": "Sint Maarten",
+      "note": "Natural Earth TYPE \"Country\" but SOVEREIGNT is Netherlands (NOTE_ADM0 \"Neth.\"). Shown as \"Status unverified\" with administeringPower gw-210. Author to decide: independent, dependency, or part of Netherlands."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ABW",
+      "name": "Aruba",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-AIA",
+      "name": "Anguilla",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ALD",
+      "name": "Aland",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-AND",
+      "name": "Andorra",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ASM",
+      "name": "American Samoa",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ATC",
+      "name": "Ashmore and Cartier Islands",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ATF",
+      "name": "French Southern and Antarctic Lands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-ATG",
+      "name": "Antigua and Barbuda",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-692",
+      "name": "Bahrain",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-BLM",
+      "name": "Saint Barthelemy",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-BMU",
+      "name": "Bermuda",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-53",
+      "name": "Barbados",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-835",
+      "name": "Brunei",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-COK",
+      "name": "Cook Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-581",
+      "name": "Comoros",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-CUW",
+      "name": "Curaçao",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-CYM",
+      "name": "Cayman Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-DMA",
+      "name": "Dominica",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-FRO",
+      "name": "Faroe Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-FSM",
+      "name": "Federated States of Micronesia",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-GGY",
+      "name": "Guernsey",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-GRD",
+      "name": "Grenada",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-GUM",
+      "name": "Guam",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-HKG",
+      "name": "Hong Kong S.A.R.",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-HMD",
+      "name": "Heard Island and McDonald Islands",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-IMN",
+      "name": "Isle of Man",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-IOA",
+      "name": "Indian Ocean Territories",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-IOT",
+      "name": "British Indian Ocean Territory",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-JEY",
+      "name": "Jersey",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-KAS",
+      "name": "Siachen Glacier",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-KIR",
+      "name": "Kiribati",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-KNA",
+      "name": "Saint Kitts and Nevis",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-660",
+      "name": "Lebanon",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-LCA",
+      "name": "Saint Lucia",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-LIE",
+      "name": "Liechtenstein",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-212",
+      "name": "Luxembourg",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MAC",
+      "name": "Macao S.A.R",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MAF",
+      "name": "Saint Martin",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MCO",
+      "name": "Monaco",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-781",
+      "name": "Maldives",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MHL",
+      "name": "Marshall Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-338",
+      "name": "Malta",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MNP",
+      "name": "Northern Mariana Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-MSR",
+      "name": "Montserrat",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-590",
+      "name": "Mauritius",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-NFK",
+      "name": "Norfolk Island",
+      "note": "Small unit (< 2500 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-NIU",
+      "name": "Niue",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-NRU",
+      "name": "Nauru",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-PCN",
+      "name": "Pitcairn Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-PLW",
+      "name": "Palau",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-PYF",
+      "name": "French Polynesia",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-830",
+      "name": "Singapore",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SGS",
+      "name": "South Georgia and the Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SHN",
+      "name": "Saint Helena",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SMR",
+      "name": "San Marino",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SPM",
+      "name": "Saint Pierre and Miquelon",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-STP",
+      "name": "São Tomé and Principe",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SXM",
+      "name": "Sint Maarten",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SYC",
+      "name": "Seychelles",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-TCA",
+      "name": "Turks and Caicos Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-TON",
+      "name": "Tonga",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-52",
+      "name": "Trinidad and Tobago",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-TUV",
+      "name": "Tuvalu",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-VAT",
+      "name": "Vatican",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-VCT",
+      "name": "Saint Vincent and the Grenadines",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-VGB",
+      "name": "British Virgin Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-VIR",
+      "name": "United States Virgin Islands",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-VUT",
+      "name": "Vanuatu",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-WLF",
+      "name": "Wallis and Futuna",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-WSM",
+      "name": "Samoa",
+      "note": "Small unit (also in ne_50m_admin_0_tiny_countries); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-920",
+      "name": "Tokelau (in New Zealand)",
+      "note": "Tiny-countries point GU_A3 TKL \"Tokelau\" (TYPE Geo unit) lies inside the New Zealand unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-220",
+      "name": "Guadeloupe (in France)",
+      "note": "Tiny-countries point GU_A3 GLP \"Guadeloupe\" (TYPE Geo unit) lies inside the France unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-220",
+      "name": "Martinique (in France)",
+      "note": "Tiny-countries point GU_A3 MTQ \"Martinique\" (TYPE Geo unit) lies inside the France unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-SHN",
+      "name": "Ascension (in Saint Helena)",
+      "note": "Tiny-countries point SU_A3 BAC \"Ascension\" (TYPE Geo subunit) lies inside the Saint Helena unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-PSX",
+      "name": "West Bank (in Palestine)",
+      "note": "Tiny-countries point GU_A3 WEB \"West Bank\" (TYPE Geo unit) lies inside the Palestine unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-385",
+      "name": "Jan Mayen (in Norway)",
+      "note": "Tiny-countries point GU_A3 NJM \"Jan Mayen\" (TYPE Dependency) lies inside the Norway unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-235",
+      "name": "Azores (in Portugal)",
+      "note": "Tiny-countries point GU_A3 PAZ \"Azores\" (TYPE Geo unit) lies inside the Portugal unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-230",
+      "name": "Canary Islands (in Spain)",
+      "note": "Tiny-countries point SU_A3 ESC \"Canary Islands\" (TYPE Geo subunit) lies inside the Spain unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-235",
+      "name": "Madeira (in Portugal)",
+      "note": "Tiny-countries point GU_A3 PMD \"Madeira\" (TYPE Geo unit) lies inside the Portugal unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "ne-PSX",
+      "name": "Gaza (in Palestine)",
+      "note": "Tiny-countries point GU_A3 GAZ \"Gaza\" (TYPE Geo unit) lies inside the Palestine unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "small-territory",
+      "id": "gw-210",
+      "name": "Caribbean Netherlands (in Netherlands)",
+      "note": "Tiny-countries point GU_A3 NLY \"Caribbean Netherlands\" (TYPE Geo unit) lies inside the Netherlands unit, so it gets no dot or picker entry of its own."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ABW",
+      "name": "Aruba",
+      "note": "administeringPower gw-210 read from SOV_A3 NL1 / SOVEREIGNT \"Netherlands\" via its home unit NLD."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-700",
+      "name": "Afghanistan",
+      "note": "ADM0_A3 AFG \"Afghanistan\" -> gw-700; CShapes 2.1 record alive at 2019-12-31: \"Afghanistan\" (1919-05-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-540",
+      "name": "Angola",
+      "note": "ADM0_A3 AGO \"Angola\" -> gw-540; CShapes 2.1 record alive at 2019-12-31: \"Angola\" (1975-11-11→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-AIA",
+      "name": "Anguilla",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-339",
+      "name": "Albania",
+      "note": "ADM0_A3 ALB \"Albania\" -> gw-339; CShapes 2.1 record alive at 2019-12-31: \"Albania\" (1920-02-11→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ALD",
+      "name": "Aland",
+      "note": "administeringPower gw-375 read from SOV_A3 FI1 / SOVEREIGNT \"Finland\" via its home unit FIN."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-AND",
+      "name": "Andorra",
+      "note": "ADM0_A3 AND \"Andorra\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-AND. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-696",
+      "name": "United Arab Emirates",
+      "note": "ADM0_A3 ARE \"United Arab Emirates\" -> gw-696; CShapes 2.1 record alive at 2019-12-31: \"United Arab Emirates\" (1971-12-02→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-160",
+      "name": "Argentina",
+      "note": "ADM0_A3 ARG \"Argentina\" -> gw-160; CShapes 2.1 record alive at 2019-12-31: \"Argentina\" (1902-11-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-371",
+      "name": "Armenia",
+      "note": "ADM0_A3 ARM \"Armenia\" -> gw-371; CShapes 2.1 record alive at 2019-12-31: \"Armenia\" (1991-12-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ASM",
+      "name": "American Samoa",
+      "note": "administeringPower gw-2 read from SOV_A3 US1 / SOVEREIGNT \"United States of America\" via its home unit USA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ATC",
+      "name": "Ashmore and Cartier Islands",
+      "note": "administeringPower gw-900 read from SOV_A3 AU1 / SOVEREIGNT \"Australia\" via its home unit AUS."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ATF",
+      "name": "French Southern and Antarctic Lands",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-ATG",
+      "name": "Antigua and Barbuda",
+      "note": "ADM0_A3 ATG \"Antigua and Barbuda\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-ATG. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-900",
+      "name": "Australia",
+      "note": "ADM0_A3 AUS \"Australia\" -> gw-900; CShapes 2.1 record alive at 2019-12-31: \"Australia\" (1927-05-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-305",
+      "name": "Austria",
+      "note": "ADM0_A3 AUT \"Austria\" -> gw-305; CShapes 2.1 record alive at 2019-12-31: \"Austria\" (1919-09-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-373",
+      "name": "Azerbaijan",
+      "note": "ADM0_A3 AZE \"Azerbaijan\" -> gw-373; CShapes 2.1 record alive at 2019-12-31: \"Azerbaijan\" (1991-12-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-516",
+      "name": "Burundi",
+      "note": "ADM0_A3 BDI \"Burundi\" -> gw-516; CShapes 2.1 record alive at 2019-12-31: \"Burundi\" (1962-07-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-211",
+      "name": "Belgium",
+      "note": "ADM0_A3 BEL \"Belgium\" -> gw-211; CShapes 2.1 record alive at 2019-12-31: \"Belgium\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-434",
+      "name": "Benin",
+      "note": "ADM0_A3 BEN \"Benin\" -> gw-434; CShapes 2.1 record alive at 2019-12-31: \"Benin\" (1960-08-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-439",
+      "name": "Burkina Faso",
+      "note": "ADM0_A3 BFA \"Burkina Faso\" -> gw-439; CShapes 2.1 record alive at 2019-12-31: \"Burkina Faso (Upper Volta)\" (1960-08-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-771",
+      "name": "Bangladesh",
+      "note": "ADM0_A3 BGD \"Bangladesh\" -> gw-771; CShapes 2.1 record alive at 2019-12-31: \"Bangladesh\" (1971-12-16→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-355",
+      "name": "Bulgaria",
+      "note": "ADM0_A3 BGR \"Bulgaria\" -> gw-355; CShapes 2.1 record alive at 2019-12-31: \"Bulgaria\" (1940-09-07→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-692",
+      "name": "Bahrain",
+      "note": "ADM0_A3 BHR \"Bahrain\" -> gw-692; CShapes 2.1 record alive at 2019-12-31: \"Bahrain\" (1971-08-15→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-31",
+      "name": "The Bahamas",
+      "note": "ADM0_A3 BHS \"The Bahamas\" -> gw-31; CShapes 2.1 record alive at 2019-12-31: \"Bahamas\" (1973-07-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-346",
+      "name": "Bosnia and Herzegovina",
+      "note": "ADM0_A3 BIH \"Bosnia and Herzegovina\" -> gw-346; CShapes 2.1 record alive at 2019-12-31: \"Bosnia-Herzegovina\" (1992-04-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-BLM",
+      "name": "Saint Barthelemy",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-370",
+      "name": "Belarus",
+      "note": "ADM0_A3 BLR \"Belarus\" -> gw-370; CShapes 2.1 record alive at 2019-12-31: \"Belarus (Byelorussia)\" (1991-08-25→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-80",
+      "name": "Belize",
+      "note": "ADM0_A3 BLZ \"Belize\" -> gw-80; CShapes 2.1 record alive at 2019-12-31: \"Belize\" (1981-09-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-BMU",
+      "name": "Bermuda",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-145",
+      "name": "Bolivia",
+      "note": "ADM0_A3 BOL \"Bolivia\" -> gw-145; CShapes 2.1 record alive at 2019-12-31: \"Bolivia\" (1938-07-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-140",
+      "name": "Brazil",
+      "note": "ADM0_A3 BRA \"Brazil\" -> gw-140; CShapes 2.1 record alive at 2019-12-31: \"Brazil\" (1960-04-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-53",
+      "name": "Barbados",
+      "note": "ADM0_A3 BRB \"Barbados\" -> gw-53; CShapes 2.1 record alive at 2019-12-31: \"Barbados\" (1966-11-30→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-835",
+      "name": "Brunei",
+      "note": "ADM0_A3 BRN \"Brunei\" -> gw-835; CShapes 2.1 record alive at 2019-12-31: \"Brunei\" (1984-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-760",
+      "name": "Bhutan",
+      "note": "ADM0_A3 BTN \"Bhutan\" -> gw-760; CShapes 2.1 record alive at 2019-12-31: \"Bhutan\" (1949-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-571",
+      "name": "Botswana",
+      "note": "ADM0_A3 BWA \"Botswana\" -> gw-571; CShapes 2.1 record alive at 2019-12-31: \"Botswana\" (1966-09-30→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-482",
+      "name": "Central African Republic",
+      "note": "ADM0_A3 CAF \"Central African Republic\" -> gw-482; CShapes 2.1 record alive at 2019-12-31: \"Central African Republic\" (1960-08-13→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-20",
+      "name": "Canada",
+      "note": "ADM0_A3 CAN \"Canada\" -> gw-20; CShapes 2.1 record alive at 2019-12-31: \"Canada\" (1948-07-22→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-225",
+      "name": "Switzerland",
+      "note": "ADM0_A3 CHE \"Switzerland\" -> gw-225; CShapes 2.1 record alive at 2019-12-31: \"Switzerland\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-155",
+      "name": "Chile",
+      "note": "ADM0_A3 CHL \"Chile\" -> gw-155; CShapes 2.1 record alive at 2019-12-31: \"Chile\" (1902-11-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-710",
+      "name": "China",
+      "note": "ADM0_A3 CHN \"China\" -> gw-710; CShapes 2.1 record alive at 2019-12-31: \"China\" (1950-10-02→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-437",
+      "name": "Ivory Coast",
+      "note": "ADM0_A3 CIV \"Ivory Coast\" -> gw-437; CShapes 2.1 record alive at 2019-12-31: \"Cote D'Ivoire\" (1983-03-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-471",
+      "name": "Cameroon",
+      "note": "ADM0_A3 CMR \"Cameroon\" -> gw-471; CShapes 2.1 record alive at 2019-12-31: \"Cameroon\" (1961-10-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-490",
+      "name": "Democratic Republic of the Congo",
+      "note": "ADM0_A3 COD \"Democratic Republic of the Congo\" -> gw-490; CShapes 2.1 record alive at 2019-12-31: \"Congo, Democratic Republic of (Zaire)\" (1960-06-30→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-484",
+      "name": "Republic of the Congo",
+      "note": "ADM0_A3 COG \"Republic of the Congo\" -> gw-484; CShapes 2.1 record alive at 2019-12-31: \"Congo\" (1960-08-15→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-COK",
+      "name": "Cook Islands",
+      "note": "administeringPower gw-920 read from SOV_A3 NZ1 / SOVEREIGNT \"New Zealand\" via its home unit NZL."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-100",
+      "name": "Colombia",
+      "note": "ADM0_A3 COL \"Colombia\" -> gw-100; CShapes 2.1 record alive at 2019-12-31: \"Colombia\" (1922-03-24→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-581",
+      "name": "Comoros",
+      "note": "ADM0_A3 COM \"Comoros\" -> gw-581; CShapes 2.1 record alive at 2019-12-31: \"Comoros\" (1975-07-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-402",
+      "name": "Cabo Verde",
+      "note": "ADM0_A3 CPV \"Cabo Verde\" -> gw-402; CShapes 2.1 record alive at 2019-12-31: \"Cape Verde\" (1975-07-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-94",
+      "name": "Costa Rica",
+      "note": "ADM0_A3 CRI \"Costa Rica\" -> gw-94; CShapes 2.1 record alive at 2019-12-31: \"Costa Rica\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-40",
+      "name": "Cuba",
+      "note": "ADM0_A3 CUB \"Cuba\" -> gw-40; CShapes 2.1 record alive at 2019-12-31: \"Cuba\" (1902-05-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-CUW",
+      "name": "Curaçao",
+      "note": "administeringPower gw-210 read from SOV_A3 NL1 / SOVEREIGNT \"Netherlands\" via its home unit NLD."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-CYM",
+      "name": "Cayman Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-CYN",
+      "name": "Northern Cyprus",
+      "note": "ADM0_A3 CYN \"Northern Cyprus\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-CYN. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-352",
+      "name": "Cyprus",
+      "note": "ADM0_A3 CYP \"Cyprus\" -> gw-352; CShapes 2.1 record alive at 2019-12-31: \"Cyprus\" (1960-08-16→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-316",
+      "name": "Czechia",
+      "note": "ADM0_A3 CZE \"Czechia\" -> gw-316; CShapes 2.1 record alive at 2019-12-31: \"Czech Republic\" (1993-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-260",
+      "name": "Germany",
+      "note": "ADM0_A3 DEU \"Germany\" -> gw-260; CShapes 2.1 record alive at 2019-12-31: \"German Federal Republic\" (1990-10-03→2023-12-31, status independent). Shared convention uses gw-255 for Germany; the CShapes 2.1 record alive at 2019-12-31 is gwcode 260 \"German Federal Republic\". Id kept as gw-260 from the source; author to decide whether Germany should be gw-255 across frames."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-522",
+      "name": "Djibouti",
+      "note": "ADM0_A3 DJI \"Djibouti\" -> gw-522; CShapes 2.1 record alive at 2019-12-31: \"Djibouti\" (1977-06-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-DMA",
+      "name": "Dominica",
+      "note": "ADM0_A3 DMA \"Dominica\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-DMA. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-390",
+      "name": "Denmark",
+      "note": "ADM0_A3 DNK \"Denmark\" -> gw-390; CShapes 2.1 record alive at 2019-12-31: \"Denmark\" (1920-02-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-42",
+      "name": "Dominican Republic",
+      "note": "ADM0_A3 DOM \"Dominican Republic\" -> gw-42; CShapes 2.1 record alive at 2019-12-31: \"Dominican Republic\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-615",
+      "name": "Algeria",
+      "note": "ADM0_A3 DZA \"Algeria\" -> gw-615; CShapes 2.1 record alive at 2019-12-31: \"Algeria\" (1962-07-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-130",
+      "name": "Ecuador",
+      "note": "ADM0_A3 ECU \"Ecuador\" -> gw-130; CShapes 2.1 record alive at 2019-12-31: \"Ecuador\" (1942-01-29→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-651",
+      "name": "Egypt",
+      "note": "ADM0_A3 EGY \"Egypt\" -> gw-651; CShapes 2.1 record alive at 2019-12-31: \"Egypt\" (1979-05-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-531",
+      "name": "Eritrea",
+      "note": "ADM0_A3 ERI \"Eritrea\" -> gw-531; CShapes 2.1 record alive at 2019-12-31: \"Eritrea\" (1993-05-24→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-230",
+      "name": "Spain",
+      "note": "ADM0_A3 ESP \"Spain\" -> gw-230; CShapes 2.1 record alive at 2019-12-31: \"Spain\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-366",
+      "name": "Estonia",
+      "note": "ADM0_A3 EST \"Estonia\" -> gw-366; CShapes 2.1 record alive at 2019-12-31: \"Estonia\" (1991-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-530",
+      "name": "Ethiopia",
+      "note": "ADM0_A3 ETH \"Ethiopia\" -> gw-530; CShapes 2.1 record alive at 2019-12-31: \"Ethiopia\" (1993-05-24→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-375",
+      "name": "Finland",
+      "note": "ADM0_A3 FIN \"Finland\" -> gw-375; CShapes 2.1 record alive at 2019-12-31: \"Finland\" (1940-03-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-950",
+      "name": "Fiji",
+      "note": "ADM0_A3 FJI \"Fiji\" -> gw-950; CShapes 2.1 record alive at 2019-12-31: \"Fiji\" (1970-10-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-FLK",
+      "name": "Falkland Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-220",
+      "name": "France",
+      "note": "ADM0_A3 FRA \"France\" -> gw-220; CShapes 2.1 record alive at 2019-12-31: \"France\" (1919-06-28→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-FRO",
+      "name": "Faroe Islands",
+      "note": "administeringPower gw-390 read from SOV_A3 DN1 / SOVEREIGNT \"Denmark\" via its home unit DNK."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-FSM",
+      "name": "Federated States of Micronesia",
+      "note": "ADM0_A3 FSM \"Federated States of Micronesia\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-FSM. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-481",
+      "name": "Gabon",
+      "note": "ADM0_A3 GAB \"Gabon\" -> gw-481; CShapes 2.1 record alive at 2019-12-31: \"Gabon\" (1960-08-17→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-200",
+      "name": "United Kingdom",
+      "note": "ADM0_A3 GBR \"United Kingdom\" -> gw-200; CShapes 2.1 record alive at 2019-12-31: \"United Kingdom\" (1921-12-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-372",
+      "name": "Georgia",
+      "note": "ADM0_A3 GEO \"Georgia\" -> gw-372; CShapes 2.1 record alive at 2019-12-31: \"Georgia\" (1991-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-GGY",
+      "name": "Guernsey",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-452",
+      "name": "Ghana",
+      "note": "ADM0_A3 GHA \"Ghana\" -> gw-452; CShapes 2.1 record alive at 2019-12-31: \"Ghana\" (1957-03-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-438",
+      "name": "Guinea",
+      "note": "ADM0_A3 GIN \"Guinea\" -> gw-438; CShapes 2.1 record alive at 2019-12-31: \"Guinea\" (1958-10-02→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-420",
+      "name": "Gambia",
+      "note": "ADM0_A3 GMB \"Gambia\" -> gw-420; CShapes 2.1 record alive at 2019-12-31: \"Gambia\" (1965-02-18→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-404",
+      "name": "Guinea-Bissau",
+      "note": "ADM0_A3 GNB \"Guinea-Bissau\" -> gw-404; CShapes 2.1 record alive at 2019-12-31: \"Guinea-Bissau\" (1974-09-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-411",
+      "name": "Equatorial Guinea",
+      "note": "ADM0_A3 GNQ \"Equatorial Guinea\" -> gw-411; CShapes 2.1 record alive at 2019-12-31: \"Equatorial Guinea\" (1968-10-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-350",
+      "name": "Greece",
+      "note": "ADM0_A3 GRC \"Greece\" -> gw-350; CShapes 2.1 record alive at 2019-12-31: \"Greece\" (1919-11-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-GRD",
+      "name": "Grenada",
+      "note": "ADM0_A3 GRD \"Grenada\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-GRD. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-GRL",
+      "name": "Greenland",
+      "note": "administeringPower gw-390 read from SOV_A3 DN1 / SOVEREIGNT \"Denmark\" via its home unit DNK."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-90",
+      "name": "Guatemala",
+      "note": "ADM0_A3 GTM \"Guatemala\" -> gw-90; CShapes 2.1 record alive at 2019-12-31: \"Guatemala\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-GUM",
+      "name": "Guam",
+      "note": "administeringPower gw-2 read from SOV_A3 US1 / SOVEREIGNT \"United States of America\" via its home unit USA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-110",
+      "name": "Guyana",
+      "note": "ADM0_A3 GUY \"Guyana\" -> gw-110; CShapes 2.1 record alive at 2019-12-31: \"Guyana\" (1966-05-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-HKG",
+      "name": "Hong Kong S.A.R.",
+      "note": "administeringPower gw-710 read from SOV_A3 CH1 / SOVEREIGNT \"China\" via its home unit CHN."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-HMD",
+      "name": "Heard Island and McDonald Islands",
+      "note": "administeringPower gw-900 read from SOV_A3 AU1 / SOVEREIGNT \"Australia\" via its home unit AUS."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-91",
+      "name": "Honduras",
+      "note": "ADM0_A3 HND \"Honduras\" -> gw-91; CShapes 2.1 record alive at 2019-12-31: \"Honduras\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-344",
+      "name": "Croatia",
+      "note": "ADM0_A3 HRV \"Croatia\" -> gw-344; CShapes 2.1 record alive at 2019-12-31: \"Croatia\" (1992-04-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-41",
+      "name": "Haiti",
+      "note": "ADM0_A3 HTI \"Haiti\" -> gw-41; CShapes 2.1 record alive at 2019-12-31: \"Haiti\" (1934-08-15→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-310",
+      "name": "Hungary",
+      "note": "ADM0_A3 HUN \"Hungary\" -> gw-310; CShapes 2.1 record alive at 2019-12-31: \"Hungary\" (1947-02-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-850",
+      "name": "Indonesia",
+      "note": "ADM0_A3 IDN \"Indonesia\" -> gw-850; CShapes 2.1 record alive at 2019-12-31: \"Indonesia\" (2002-05-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-IMN",
+      "name": "Isle of Man",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-750",
+      "name": "India",
+      "note": "ADM0_A3 IND \"India\" -> gw-750; CShapes 2.1 record alive at 2019-12-31: \"India\" (1949-01-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-IOA",
+      "name": "Indian Ocean Territories",
+      "note": "administeringPower gw-900 read from SOV_A3 AU1 / SOVEREIGNT \"Australia\" via its home unit AUS."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-IOT",
+      "name": "British Indian Ocean Territory",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-205",
+      "name": "Ireland",
+      "note": "ADM0_A3 IRL \"Ireland\" -> gw-205; CShapes 2.1 record alive at 2019-12-31: \"Ireland\" (1921-12-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-630",
+      "name": "Iran",
+      "note": "ADM0_A3 IRN \"Iran\" -> gw-630; CShapes 2.1 record alive at 2019-12-31: \"Iran (Persia)\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-645",
+      "name": "Iraq",
+      "note": "ADM0_A3 IRQ \"Iraq\" -> gw-645; CShapes 2.1 record alive at 2019-12-31: \"Iraq\" (1932-10-03→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-395",
+      "name": "Iceland",
+      "note": "ADM0_A3 ISL \"Iceland\" -> gw-395; CShapes 2.1 record alive at 2019-12-31: \"Iceland\" (1944-06-17→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-666",
+      "name": "Israel",
+      "note": "ADM0_A3 ISR \"Israel\" -> gw-666; CShapes 2.1 record alive at 2019-12-31: \"Israel\" (1979-05-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-325",
+      "name": "Italy",
+      "note": "ADM0_A3 ITA \"Italy\" -> gw-325; CShapes 2.1 record alive at 2019-12-31: \"Italy/Sardinia\" (1919-09-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-51",
+      "name": "Jamaica",
+      "note": "ADM0_A3 JAM \"Jamaica\" -> gw-51; CShapes 2.1 record alive at 2019-12-31: \"Jamaica\" (1962-08-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-JEY",
+      "name": "Jersey",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-663",
+      "name": "Jordan",
+      "note": "ADM0_A3 JOR \"Jordan\" -> gw-663; CShapes 2.1 record alive at 2019-12-31: \"Jordan\" (1946-05-25→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-740",
+      "name": "Japan",
+      "note": "ADM0_A3 JPN \"Japan\" -> gw-740; CShapes 2.1 record alive at 2019-12-31: \"Japan\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-705",
+      "name": "Kazakhstan",
+      "note": "ADM0_A3 KAZ \"Kazakhstan\" -> gw-705; CShapes 2.1 record alive at 2019-12-31: \"Kazakhstan\" (1997-12-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-501",
+      "name": "Kenya",
+      "note": "ADM0_A3 KEN \"Kenya\" -> gw-501; CShapes 2.1 record alive at 2019-12-31: \"Kenya\" (1963-12-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-703",
+      "name": "Kyrgyzstan",
+      "note": "ADM0_A3 KGZ \"Kyrgyzstan\" -> gw-703; CShapes 2.1 record alive at 2019-12-31: \"Kyrgyz Republic\" (1991-09-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-811",
+      "name": "Cambodia",
+      "note": "ADM0_A3 KHM \"Cambodia\" -> gw-811; CShapes 2.1 record alive at 2019-12-31: \"Cambodia (Kampuchea)\" (1953-11-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-KIR",
+      "name": "Kiribati",
+      "note": "ADM0_A3 KIR \"Kiribati\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-KIR. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-KNA",
+      "name": "Saint Kitts and Nevis",
+      "note": "ADM0_A3 KNA \"Saint Kitts and Nevis\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-KNA. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-732",
+      "name": "South Korea",
+      "note": "ADM0_A3 KOR \"South Korea\" -> gw-732; CShapes 2.1 record alive at 2019-12-31: \"Korea, Republic of\" (1948-08-15→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-347",
+      "name": "Kosovo",
+      "note": "ADM0_A3 KOS \"Kosovo\" -> gw-347; CShapes 2.1 record alive at 2019-12-31: \"Kosovo\" (2008-02-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-690",
+      "name": "Kuwait",
+      "note": "ADM0_A3 KWT \"Kuwait\" -> gw-690; CShapes 2.1 record alive at 2019-12-31: \"Kuwait\" (1961-06-19→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-812",
+      "name": "Laos",
+      "note": "ADM0_A3 LAO \"Laos\" -> gw-812; CShapes 2.1 record alive at 2019-12-31: \"Laos\" (1954-05-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-660",
+      "name": "Lebanon",
+      "note": "ADM0_A3 LBN \"Lebanon\" -> gw-660; CShapes 2.1 record alive at 2019-12-31: \"Lebanon\" (1944-11-22→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-450",
+      "name": "Liberia",
+      "note": "ADM0_A3 LBR \"Liberia\" -> gw-450; CShapes 2.1 record alive at 2019-12-31: \"Liberia\" (1892-12-08→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-620",
+      "name": "Libya",
+      "note": "ADM0_A3 LBY \"Libya\" -> gw-620; CShapes 2.1 record alive at 2019-12-31: \"Libya\" (1951-12-24→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-LCA",
+      "name": "Saint Lucia",
+      "note": "ADM0_A3 LCA \"Saint Lucia\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-LCA. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-LIE",
+      "name": "Liechtenstein",
+      "note": "ADM0_A3 LIE \"Liechtenstein\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-LIE. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-780",
+      "name": "Sri Lanka",
+      "note": "ADM0_A3 LKA \"Sri Lanka\" -> gw-780; CShapes 2.1 record alive at 2019-12-31: \"Sri Lanka (Ceylon)\" (1948-02-04→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-570",
+      "name": "Lesotho",
+      "note": "ADM0_A3 LSO \"Lesotho\" -> gw-570; CShapes 2.1 record alive at 2019-12-31: \"Lesotho\" (1966-10-04→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-368",
+      "name": "Lithuania",
+      "note": "ADM0_A3 LTU \"Lithuania\" -> gw-368; CShapes 2.1 record alive at 2019-12-31: \"Lithuania\" (1991-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-212",
+      "name": "Luxembourg",
+      "note": "ADM0_A3 LUX \"Luxembourg\" -> gw-212; CShapes 2.1 record alive at 2019-12-31: \"Luxembourg\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-367",
+      "name": "Latvia",
+      "note": "ADM0_A3 LVA \"Latvia\" -> gw-367; CShapes 2.1 record alive at 2019-12-31: \"Latvia\" (1991-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MAC",
+      "name": "Macao S.A.R",
+      "note": "administeringPower gw-710 read from SOV_A3 CH1 / SOVEREIGNT \"China\" via its home unit CHN."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MAF",
+      "name": "Saint Martin",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-600",
+      "name": "Morocco",
+      "note": "ADM0_A3 MAR \"Morocco\" -> gw-600; CShapes 2.1 record alive at 2019-12-31: \"Morocco\" (1979-08-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MCO",
+      "name": "Monaco",
+      "note": "ADM0_A3 MCO \"Monaco\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-MCO. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-359",
+      "name": "Moldova",
+      "note": "ADM0_A3 MDA \"Moldova\" -> gw-359; CShapes 2.1 record alive at 2019-12-31: \"Moldova\" (1991-08-25→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-580",
+      "name": "Madagascar",
+      "note": "ADM0_A3 MDG \"Madagascar\" -> gw-580; CShapes 2.1 record alive at 2019-12-31: \"Madagascar (Malagasy)\" (1960-06-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-781",
+      "name": "Maldives",
+      "note": "ADM0_A3 MDV \"Maldives\" -> gw-781; CShapes 2.1 record alive at 2019-12-31: \"Maldives\" (1965-05-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-70",
+      "name": "Mexico",
+      "note": "ADM0_A3 MEX \"Mexico\" -> gw-70; CShapes 2.1 record alive at 2019-12-31: \"Mexico\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MHL",
+      "name": "Marshall Islands",
+      "note": "ADM0_A3 MHL \"Marshall Islands\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-MHL. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-343",
+      "name": "North Macedonia",
+      "note": "ADM0_A3 MKD \"North Macedonia\" -> gw-343; CShapes 2.1 record alive at 2019-12-31: \"Macedonia (FYROM/North Macedonia)\" (1991-11-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-432",
+      "name": "Mali",
+      "note": "ADM0_A3 MLI \"Mali\" -> gw-432; CShapes 2.1 record alive at 2019-12-31: \"Mali\" (1960-09-22→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-338",
+      "name": "Malta",
+      "note": "ADM0_A3 MLT \"Malta\" -> gw-338; CShapes 2.1 record alive at 2019-12-31: \"Malta\" (1964-09-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-775",
+      "name": "Myanmar",
+      "note": "ADM0_A3 MMR \"Myanmar\" -> gw-775; CShapes 2.1 record alive at 2019-12-31: \"Myanmar (Burma)\" (2005-11-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-341",
+      "name": "Montenegro",
+      "note": "ADM0_A3 MNE \"Montenegro\" -> gw-341; CShapes 2.1 record alive at 2019-12-31: \"Montenegro\" (2006-06-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-712",
+      "name": "Mongolia",
+      "note": "ADM0_A3 MNG \"Mongolia\" -> gw-712; CShapes 2.1 record alive at 2019-12-31: \"Mongolia\" (1921-03-13→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MNP",
+      "name": "Northern Mariana Islands",
+      "note": "administeringPower gw-2 read from SOV_A3 US1 / SOVEREIGNT \"United States of America\" via its home unit USA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-541",
+      "name": "Mozambique",
+      "note": "ADM0_A3 MOZ \"Mozambique\" -> gw-541; CShapes 2.1 record alive at 2019-12-31: \"Mozambique\" (1975-06-25→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-435",
+      "name": "Mauritania",
+      "note": "ADM0_A3 MRT \"Mauritania\" -> gw-435; CShapes 2.1 record alive at 2019-12-31: \"Mauritania\" (1979-08-05→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-MSR",
+      "name": "Montserrat",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-590",
+      "name": "Mauritius",
+      "note": "ADM0_A3 MUS \"Mauritius\" -> gw-590; CShapes 2.1 record alive at 2019-12-31: \"Mauritius\" (1968-03-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-553",
+      "name": "Malawi",
+      "note": "ADM0_A3 MWI \"Malawi\" -> gw-553; CShapes 2.1 record alive at 2019-12-31: \"Malawi\" (1964-07-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-820",
+      "name": "Malaysia",
+      "note": "ADM0_A3 MYS \"Malaysia\" -> gw-820; CShapes 2.1 record alive at 2019-12-31: \"Malaysia\" (1965-08-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-565",
+      "name": "Namibia",
+      "note": "ADM0_A3 NAM \"Namibia\" -> gw-565; CShapes 2.1 record alive at 2019-12-31: \"Namibia\" (1990-03-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-NCL",
+      "name": "New Caledonia",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-436",
+      "name": "Niger",
+      "note": "ADM0_A3 NER \"Niger\" -> gw-436; CShapes 2.1 record alive at 2019-12-31: \"Niger\" (1960-08-03→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-NFK",
+      "name": "Norfolk Island",
+      "note": "administeringPower gw-900 read from SOV_A3 AU1 / SOVEREIGNT \"Australia\" via its home unit AUS."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-475",
+      "name": "Nigeria",
+      "note": "ADM0_A3 NGA \"Nigeria\" -> gw-475; CShapes 2.1 record alive at 2019-12-31: \"Nigeria\" (1961-10-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-93",
+      "name": "Nicaragua",
+      "note": "ADM0_A3 NIC \"Nicaragua\" -> gw-93; CShapes 2.1 record alive at 2019-12-31: \"Nicaragua\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-NIU",
+      "name": "Niue",
+      "note": "administeringPower gw-920 read from SOV_A3 NZ1 / SOVEREIGNT \"New Zealand\" via its home unit NZL."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-210",
+      "name": "Netherlands",
+      "note": "ADM0_A3 NLD \"Netherlands\" -> gw-210; CShapes 2.1 record alive at 2019-12-31: \"Netherlands\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-385",
+      "name": "Norway",
+      "note": "ADM0_A3 NOR \"Norway\" -> gw-385; CShapes 2.1 record alive at 2019-12-31: \"Norway\" (1905-08-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-790",
+      "name": "Nepal",
+      "note": "ADM0_A3 NPL \"Nepal\" -> gw-790; CShapes 2.1 record alive at 2019-12-31: \"Nepal\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-NRU",
+      "name": "Nauru",
+      "note": "ADM0_A3 NRU \"Nauru\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-NRU. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-920",
+      "name": "New Zealand",
+      "note": "ADM0_A3 NZL \"New Zealand\" -> gw-920; CShapes 2.1 record alive at 2019-12-31: \"New Zealand\" (1907-09-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-698",
+      "name": "Oman",
+      "note": "ADM0_A3 OMN \"Oman\" -> gw-698; CShapes 2.1 record alive at 2019-12-31: \"Oman\" (1990-02-23→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-770",
+      "name": "Pakistan",
+      "note": "ADM0_A3 PAK \"Pakistan\" -> gw-770; CShapes 2.1 record alive at 2019-12-31: \"Pakistan\" (1971-12-16→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-95",
+      "name": "Panama",
+      "note": "ADM0_A3 PAN \"Panama\" -> gw-95; CShapes 2.1 record alive at 2019-12-31: \"Panama\" (1903-11-03→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-PCN",
+      "name": "Pitcairn Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-135",
+      "name": "Peru",
+      "note": "ADM0_A3 PER \"Peru\" -> gw-135; CShapes 2.1 record alive at 2019-12-31: \"Peru\" (1942-01-29→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-840",
+      "name": "Philippines",
+      "note": "ADM0_A3 PHL \"Philippines\" -> gw-840; CShapes 2.1 record alive at 2019-12-31: \"Philippines\" (1976-05-29→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-PLW",
+      "name": "Palau",
+      "note": "ADM0_A3 PLW \"Palau\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-PLW. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-910",
+      "name": "Papua New Guinea",
+      "note": "ADM0_A3 PNG \"Papua New Guinea\" -> gw-910; CShapes 2.1 record alive at 2019-12-31: \"Papua New Guinea\" (1975-09-16→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-290",
+      "name": "Poland",
+      "note": "ADM0_A3 POL \"Poland\" -> gw-290; CShapes 2.1 record alive at 2019-12-31: \"Poland\" (1945-05-08→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-PRI",
+      "name": "Puerto Rico",
+      "note": "administeringPower gw-2 read from SOV_A3 US1 / SOVEREIGNT \"United States of America\" via its home unit USA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-731",
+      "name": "North Korea",
+      "note": "ADM0_A3 PRK \"North Korea\" -> gw-731; CShapes 2.1 record alive at 2019-12-31: \"Korea, People's Republic of\" (1948-09-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-235",
+      "name": "Portugal",
+      "note": "ADM0_A3 PRT \"Portugal\" -> gw-235; CShapes 2.1 record alive at 2019-12-31: \"Portugal\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-150",
+      "name": "Paraguay",
+      "note": "ADM0_A3 PRY \"Paraguay\" -> gw-150; CShapes 2.1 record alive at 2019-12-31: \"Paraguay\" (1938-07-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-PYF",
+      "name": "French Polynesia",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-694",
+      "name": "Qatar",
+      "note": "ADM0_A3 QAT \"Qatar\" -> gw-694; CShapes 2.1 record alive at 2019-12-31: \"Qatar\" (1971-09-03→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-360",
+      "name": "Romania",
+      "note": "ADM0_A3 ROU \"Romania\" -> gw-360; CShapes 2.1 record alive at 2019-12-31: \"Rumania\" (1940-09-07→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-365",
+      "name": "Russia",
+      "note": "ADM0_A3 RUS \"Russia\" -> gw-365; CShapes 2.1 record alive at 2019-12-31: \"Russia (Soviet Union)\" (2014-03-18→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-517",
+      "name": "Rwanda",
+      "note": "ADM0_A3 RWA \"Rwanda\" -> gw-517; CShapes 2.1 record alive at 2019-12-31: \"Rwanda\" (1962-07-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SAH",
+      "name": "Western Sahara",
+      "note": "ADM0_A3 SAH \"Western Sahara\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-SAH. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-670",
+      "name": "Saudi Arabia",
+      "note": "ADM0_A3 SAU \"Saudi Arabia\" -> gw-670; CShapes 2.1 record alive at 2019-12-31: \"Saudi Arabia\" (2000-06-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-625",
+      "name": "Sudan",
+      "note": "ADM0_A3 SDN \"Sudan\" -> gw-625; CShapes 2.1 record alive at 2019-12-31: \"Sudan\" (2011-07-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-626",
+      "name": "South Sudan",
+      "note": "ADM0_A3 SDS \"South Sudan\" -> gw-626; CShapes 2.1 record alive at 2019-12-31: \"South Sudan\" (2011-07-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-433",
+      "name": "Senegal",
+      "note": "ADM0_A3 SEN \"Senegal\" -> gw-433; CShapes 2.1 record alive at 2019-12-31: \"Senegal\" (1960-06-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-830",
+      "name": "Singapore",
+      "note": "ADM0_A3 SGP \"Singapore\" -> gw-830; CShapes 2.1 record alive at 2019-12-31: \"Singapore\" (1965-08-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SGS",
+      "name": "South Georgia and the Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SHN",
+      "name": "Saint Helena",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-940",
+      "name": "Solomon Islands",
+      "note": "ADM0_A3 SLB \"Solomon Islands\" -> gw-940; CShapes 2.1 record alive at 2019-12-31: \"Solomon Islands\" (1978-07-07→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-451",
+      "name": "Sierra Leone",
+      "note": "ADM0_A3 SLE \"Sierra Leone\" -> gw-451; CShapes 2.1 record alive at 2019-12-31: \"Sierra Leone\" (1961-04-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-92",
+      "name": "El Salvador",
+      "note": "ADM0_A3 SLV \"El Salvador\" -> gw-92; CShapes 2.1 record alive at 2019-12-31: \"El Salvador\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SMR",
+      "name": "San Marino",
+      "note": "ADM0_A3 SMR \"San Marino\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-SMR. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SOL",
+      "name": "Somaliland",
+      "note": "ADM0_A3 SOL \"Somaliland\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-SOL. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-520",
+      "name": "Somalia",
+      "note": "ADM0_A3 SOM \"Somalia\" -> gw-520; CShapes 2.1 record alive at 2019-12-31: \"Somalia\" (1960-07-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SPM",
+      "name": "Saint Pierre and Miquelon",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-340",
+      "name": "Republic of Serbia",
+      "note": "ADM0_A3 SRB \"Republic of Serbia\" -> gw-340; CShapes 2.1 record alive at 2019-12-31: \"Serbia\" (2008-02-17→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-STP",
+      "name": "São Tomé and Principe",
+      "note": "ADM0_A3 STP \"São Tomé and Principe\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-STP. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-115",
+      "name": "Suriname",
+      "note": "ADM0_A3 SUR \"Suriname\" -> gw-115; CShapes 2.1 record alive at 2019-12-31: \"Surinam\" (1975-11-25→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-317",
+      "name": "Slovakia",
+      "note": "ADM0_A3 SVK \"Slovakia\" -> gw-317; CShapes 2.1 record alive at 2019-12-31: \"Slovakia\" (1993-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-349",
+      "name": "Slovenia",
+      "note": "ADM0_A3 SVN \"Slovenia\" -> gw-349; CShapes 2.1 record alive at 2019-12-31: \"Slovenia\" (1992-04-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-380",
+      "name": "Sweden",
+      "note": "ADM0_A3 SWE \"Sweden\" -> gw-380; CShapes 2.1 record alive at 2019-12-31: \"Sweden\" (1905-08-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-572",
+      "name": "eSwatini",
+      "note": "ADM0_A3 SWZ \"eSwatini\" -> gw-572; CShapes 2.1 record alive at 2019-12-31: \"Swaziland (Eswatini)\" (1968-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SXM",
+      "name": "Sint Maarten",
+      "note": "administeringPower gw-210 read from SOV_A3 NL1 / SOVEREIGNT \"Netherlands\" via its home unit NLD."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-SYC",
+      "name": "Seychelles",
+      "note": "ADM0_A3 SYC \"Seychelles\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-SYC. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-652",
+      "name": "Syria",
+      "note": "ADM0_A3 SYR \"Syria\" -> gw-652; CShapes 2.1 record alive at 2019-12-31: \"Syria\" (1967-06-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-TCA",
+      "name": "Turks and Caicos Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-483",
+      "name": "Chad",
+      "note": "ADM0_A3 TCD \"Chad\" -> gw-483; CShapes 2.1 record alive at 2019-12-31: \"Chad\" (1960-08-11→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-461",
+      "name": "Togo",
+      "note": "ADM0_A3 TGO \"Togo\" -> gw-461; CShapes 2.1 record alive at 2019-12-31: \"Togo\" (1960-04-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-800",
+      "name": "Thailand",
+      "note": "ADM0_A3 THA \"Thailand\" -> gw-800; CShapes 2.1 record alive at 2019-12-31: \"Thailand\" (1909-03-10→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-702",
+      "name": "Tajikistan",
+      "note": "ADM0_A3 TJK \"Tajikistan\" -> gw-702; CShapes 2.1 record alive at 2019-12-31: \"Tajikistan\" (1991-09-06→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-701",
+      "name": "Turkmenistan",
+      "note": "ADM0_A3 TKM \"Turkmenistan\" -> gw-701; CShapes 2.1 record alive at 2019-12-31: \"Turkmenistan\" (1991-10-27→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-860",
+      "name": "East Timor",
+      "note": "ADM0_A3 TLS \"East Timor\" -> gw-860; CShapes 2.1 record alive at 2019-12-31: \"East Timor\" (2002-05-20→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-TON",
+      "name": "Tonga",
+      "note": "ADM0_A3 TON \"Tonga\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-TON. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-52",
+      "name": "Trinidad and Tobago",
+      "note": "ADM0_A3 TTO \"Trinidad and Tobago\" -> gw-52; CShapes 2.1 record alive at 2019-12-31: \"Trinidad and Tobago\" (1962-08-31→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-616",
+      "name": "Tunisia",
+      "note": "ADM0_A3 TUN \"Tunisia\" -> gw-616; CShapes 2.1 record alive at 2019-12-31: \"Tunisia\" (1956-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-640",
+      "name": "Turkey",
+      "note": "ADM0_A3 TUR \"Turkey\" -> gw-640; CShapes 2.1 record alive at 2019-12-31: \"Turkey (Ottoman Empire)\" (1923-10-14→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-TUV",
+      "name": "Tuvalu",
+      "note": "ADM0_A3 TUV \"Tuvalu\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-TUV. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-713",
+      "name": "Taiwan",
+      "note": "ADM0_A3 TWN \"Taiwan\" -> gw-713; CShapes 2.1 record alive at 2019-12-31: \"Taiwan\" (1949-12-08→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-510",
+      "name": "United Republic of Tanzania",
+      "note": "ADM0_A3 TZA \"United Republic of Tanzania\" -> gw-510; CShapes 2.1 record alive at 2019-12-31: \"Tanzania (Tanganyika)\" (1964-04-26→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-500",
+      "name": "Uganda",
+      "note": "ADM0_A3 UGA \"Uganda\" -> gw-500; CShapes 2.1 record alive at 2019-12-31: \"Uganda\" (1962-10-09→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-369",
+      "name": "Ukraine",
+      "note": "ADM0_A3 UKR \"Ukraine\" -> gw-369; CShapes 2.1 record alive at 2019-12-31: \"Ukraine\" (2014-03-18→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-165",
+      "name": "Uruguay",
+      "note": "ADM0_A3 URY \"Uruguay\" -> gw-165; CShapes 2.1 record alive at 2019-12-31: \"Uruguay\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-2",
+      "name": "United States of America",
+      "note": "ADM0_A3 USA \"United States of America\" -> gw-2; CShapes 2.1 record alive at 2019-12-31: \"United States of America\" (1959-08-21→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-704",
+      "name": "Uzbekistan",
+      "note": "ADM0_A3 UZB \"Uzbekistan\" -> gw-704; CShapes 2.1 record alive at 2019-12-31: \"Uzbekistan\" (1991-09-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-VAT",
+      "name": "Vatican",
+      "note": "ADM0_A3 VAT \"Vatican\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-VAT. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-VCT",
+      "name": "Saint Vincent and the Grenadines",
+      "note": "ADM0_A3 VCT \"Saint Vincent and the Grenadines\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-VCT. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-101",
+      "name": "Venezuela",
+      "note": "ADM0_A3 VEN \"Venezuela\" -> gw-101; CShapes 2.1 record alive at 2019-12-31: \"Venezuela\" (1886-01-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-VGB",
+      "name": "British Virgin Islands",
+      "note": "administeringPower gw-200 read from SOV_A3 GB1 / SOVEREIGNT \"United Kingdom\" via its home unit GBR."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-VIR",
+      "name": "United States Virgin Islands",
+      "note": "administeringPower gw-2 read from SOV_A3 US1 / SOVEREIGNT \"United States of America\" via its home unit USA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-816",
+      "name": "Vietnam",
+      "note": "ADM0_A3 VNM \"Vietnam\" -> gw-816; CShapes 2.1 record alive at 2019-12-31: \"Vietnam, Democratic Republic of\" (1975-05-01→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-VUT",
+      "name": "Vanuatu",
+      "note": "ADM0_A3 VUT \"Vanuatu\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-VUT. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-WLF",
+      "name": "Wallis and Futuna",
+      "note": "administeringPower gw-220 read from SOV_A3 FR1 / SOVEREIGNT \"France\" via its home unit FRA."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "ne-WSM",
+      "name": "Samoa",
+      "note": "ADM0_A3 WSM \"Samoa\" has no CShapes 2.1 record at 2019-12-31, so no GW code is assigned; id is ne-WSM. Author to decide whether to assign a GW code."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-678",
+      "name": "Yemen",
+      "note": "ADM0_A3 YEM \"Yemen\" -> gw-678; CShapes 2.1 record alive at 2019-12-31: \"Yemen (Arab Republic of Yemen)\" (2000-06-12→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-560",
+      "name": "South Africa",
+      "note": "ADM0_A3 ZAF \"South Africa\" -> gw-560; CShapes 2.1 record alive at 2019-12-31: \"South Africa\" (1910-05-31→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-551",
+      "name": "Zambia",
+      "note": "ADM0_A3 ZMB \"Zambia\" -> gw-551; CShapes 2.1 record alive at 2019-12-31: \"Zambia\" (1964-01-22→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-552",
+      "name": "Zimbabwe",
+      "note": "ADM0_A3 ZWE \"Zimbabwe\" -> gw-552; CShapes 2.1 record alive at 2019-12-31: \"Zimbabwe (Rhodesia)\" (1965-11-11→2023-12-31, status independent)."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-6",
+      "name": "Puerto Rico",
+      "note": "CShapes 2.1 has gwcode 6 \"Puerto Rico\" (status colony, ruledby 2) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-6 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-65",
+      "name": "Guadeloupe",
+      "note": "CShapes 2.1 has gwcode 65 \"Guadeloupe\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-65 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-66",
+      "name": "Martinique",
+      "note": "CShapes 2.1 has gwcode 66 \"Martinique\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-66 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-120",
+      "name": "French Guyana",
+      "note": "CShapes 2.1 has gwcode 120 \"French Guyana\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-120 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-585",
+      "name": "Reunion",
+      "note": "CShapes 2.1 has gwcode 585 \"Reunion\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-585 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-930",
+      "name": "New Caledonia and Dependencies",
+      "note": "CShapes 2.1 has gwcode 930 \"New Caledonia and Dependencies\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-930 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "continuity-mapping",
+      "id": "gw-960",
+      "name": "French Polynesia",
+      "note": "CShapes 2.1 has gwcode 960 \"French Polynesia\" (status colony, ruledby 220) at 2019-12-31, but this frame uses Natural Earth ids (ne-…) for non-sovereign units. If CShapes frames (1914–1991) use gw-960 for the same territory, crossfades will treat them as different units; author to decide on an id."
+    },
+    {
+      "type": "other",
+      "id": "ne-ATG",
+      "name": "Antigua and Barbuda",
+      "note": "Unit is the dissolve of 2 NE map units with no home part: ACA \"Antigua\" (Geo unit, 278 km²); ACB \"Barbuda\" (Geo unit, 155 km²). Shown as one unit; author to decide whether to split."
+    },
+    {
+      "type": "other",
+      "id": "ne-COK",
+      "name": "Cook Islands",
+      "note": "Natural Earth TYPE Dependency with note \"Assoc. with N.Z.\" (free association). Shown as a dependency of New Zealand; author to decide."
+    },
+    {
+      "type": "other",
+      "id": "gw-220",
+      "name": "Reunion (in France)",
+      "note": "Map unit GU_A3 REU \"Reunion\" (TYPE Geo unit, NOTE_ADM0 \"Fr.\", 2,549 km²) is merged into France by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-220",
+      "name": "Martinique (in France)",
+      "note": "Map unit GU_A3 MTQ \"Martinique\" (TYPE Geo unit, NOTE_ADM0 \"Fr.\", 1,067 km²) is merged into France by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-220",
+      "name": "Guadeloupe (in France)",
+      "note": "Map unit GU_A3 GLP \"Guadeloupe\" (TYPE Geo unit, NOTE_ADM0 \"Fr.\", 1,546 km²) is merged into France by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-220",
+      "name": "French Guiana (in France)",
+      "note": "Map unit GU_A3 GUF \"French Guiana\" (TYPE Geo unit, NOTE_ADM0 \"Fr.\", 83,744 km²) is merged into France by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "ne-IOA",
+      "name": "Indian Ocean Territories",
+      "note": "Unit is the dissolve of 2 NE map units with no home part: CXR \"Christmas Island\" (Geo unit, 131 km²); CCK \"Cocos (Keeling) Islands\" (Geo unit, 13 km²). Shown as one unit; author to decide whether to split."
+    },
+    {
+      "type": "other",
+      "id": "ne-NIU",
+      "name": "Niue",
+      "note": "Natural Earth TYPE Dependency with note \"Assoc. with N.Z.\" (free association). Shown as a dependency of New Zealand; author to decide."
+    },
+    {
+      "type": "other",
+      "id": "gw-210",
+      "name": "Caribbean Netherlands (in Netherlands)",
+      "note": "Map unit GU_A3 NLY \"Caribbean Netherlands\" (TYPE Geo unit, NOTE_ADM0 \"Neth.\", 249 km²) is merged into Netherlands by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-385",
+      "name": "Jan Mayen (in Norway)",
+      "note": "Map unit GU_A3 NJM \"Jan Mayen\" (TYPE Dependency, NOTE_ADM0 \"Nor.\", 450 km²) is merged into Norway by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-385",
+      "name": "Svalbard (in Norway)",
+      "note": "Map unit GU_A3 NSV \"Svalbard\" (TYPE Dependency, NOTE_ADM0 \"Nor.\", 61,578 km²) is merged into Norway by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-920",
+      "name": "Tokelau (in New Zealand)",
+      "note": "Map unit GU_A3 TKL \"Tokelau\" (TYPE Geo unit, NOTE_ADM0 \"N.Z.\", 5 km²) is merged into New Zealand by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-910",
+      "name": "Bougainville (in Papua New Guinea)",
+      "note": "Map unit GU_A3 PNB \"Bougainville\" (TYPE Geo unit, NOTE_ADM0 \"P.N.G\", 9,284 km²) is merged into Papua New Guinea by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-235",
+      "name": "Madeira (in Portugal)",
+      "note": "Map unit GU_A3 PMD \"Madeira\" (TYPE Geo unit, NOTE_ADM0 \"Port.\", 717 km²) is merged into Portugal by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-235",
+      "name": "Azores (in Portugal)",
+      "note": "Map unit GU_A3 PAZ \"Azores\" (TYPE Geo unit, NOTE_ADM0 \"Port.\", 2,191 km²) is merged into Portugal by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "ne-PSX",
+      "name": "Palestine",
+      "note": "Unit is the dissolve of 2 NE map units with no home part: GAZ \"Gaza\" (Geo unit, 365 km²); WEB \"West Bank\" (Geo unit, 5,969 km²). Shown as one unit; author to decide whether to split."
+    },
+    {
+      "type": "other",
+      "id": "gw-510",
+      "name": "Zanzibar (in United Republic of Tanzania)",
+      "note": "Map unit GU_A3 TZZ \"Zanzibar\" (TYPE Geo unit, NOTE_ADM0 \"Tanz.\", 2,591 km²) is merged into United Republic of Tanzania by the dissolve on ADM0_A3, so it has no separate polygon, colour or picker entry. Author to decide whether it should be its own unit."
+    },
+    {
+      "type": "other",
+      "id": "gw-411",
+      "name": "Equatorial Guinea",
+      "note": "Natural Earth label point LABEL_X/LABEL_Y [8.9902, 2.333] lies outside this unit's polygon (nearest vertex ≈0.8°), so its label/dot floats off the shape. Value kept as in the source."
+    },
+    {
+      "type": "other",
+      "id": "ne-IOT",
+      "name": "British Indian Ocean Territory",
+      "note": "Natural Earth label point LABEL_X/LABEL_Y [71.348349, -6.190826] lies outside this unit's polygon (nearest vertex ≈1.5°), so its label/dot floats off the shape. Value kept as in the source."
+    },
+    {
+      "type": "other",
+      "id": "gw-920",
+      "name": "New Zealand",
+      "note": "Natural Earth label point LABEL_X/LABEL_Y [172.787, -39.759] lies outside this unit's polygon (nearest vertex ≈0.8°), so its label/dot floats off the shape. Value kept as in the source."
+    },
+    {
+      "type": "other",
+      "id": "ne-SGS",
+      "name": "South Georgia and the Islands",
+      "note": "Natural Earth label point LABEL_X/LABEL_Y [-31.063179, -55.683402] lies outside this unit's polygon (nearest vertex ≈4.8°), so its label/dot floats off the shape. Value kept as in the source."
+    },
+    {
+      "type": "other",
+      "id": "ne-STP",
+      "name": "São Tomé and Principe",
+      "note": "Natural Earth label point LABEL_X/LABEL_Y [7.021, 0.9709] lies outside this unit's polygon (nearest vertex ≈0.7°), so its label/dot floats off the shape. Value kept as in the source."
+    },
+    {
+      "type": "other",
+      "note": "The project plan (documentation/PROJECT_PLAN.md) defines Present as \"the remaining Non-Self-Governing Territories (United Nations)\". The author's confirmed territory list is NOT in the repo yet, so this frame shows Natural Earth 5.1.1 sovereignty types only (TYPE / SOVEREIGNT). Dependencies here are NOT the UN list; no UN data has been used."
+    },
+    {
+      "type": "other",
+      "note": "snapshotDate \"2022\" is the Natural Earth 5.1.1 release year, not an as-of date stated per feature; Natural Earth gives no per-feature validity dates, so \"change-within-year\" cannot be checked."
+    },
+    {
+      "type": "other",
+      "note": "Natural Earth draws de facto boundaries from its default point of view (ADM0_A3); other worldviews (ADM0_A3_XX fields) are not used."
+    }
+  ]
+}

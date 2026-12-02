@@ -2,6 +2,7 @@
 // usage: node tests/flow.mjs [--out DIR] [--base URL] theme1 theme2 ...
 // world → fly into West Africa (click on land) → open event card → close → back to world,
 // then the same on a 390×844 phone viewport, plus: world event-point click, Act II legend.
+// runEntry (below) checks the share entry, first-run playback, card pause and phone legend.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +60,9 @@ async function runFlow(browser, theme, vp, tag) {
   const click = async (xy) => { if (vp.width < 640) await page.touchscreen.tap(xy[0], xy[1]); else await page.mouse.click(xy[0], xy[1]); };
 
   try {
-    await page.goto(`${base}/proto.html?theme=${theme}`, { waitUntil: 'load' });
+    // history=0: this flow checks the engine's demo camera/marker/card path. Act I years
+    // now show source frames (no demo markers), which tests/act1-frames.mjs covers.
+    await page.goto(`${base}/proto.html?theme=${theme}&history=0`, { waitUntil: 'load' });
     await page.waitForSelector('.mod-app.is-ready', { timeout: 10000 });
     await sleep(600);
     // set a non-default year through the timeline UI
@@ -130,6 +133,11 @@ async function runFlow(browser, theme, vp, tag) {
     check('card does not cover its marker', geo && !geo.inside, JSON.stringify(geo));
     check('card sits near its marker (≤ 260px)', geo && geo.dist <= 260, geo && geo.dist.toFixed(0));
     check('card fully inside viewport', geo && geo.inView, geo && geo.rect);
+    if (vp.width < 640) {
+      // Phone: the event sheet stands on the timeline; Play, the track and the year stay visible.
+      const tl = await page.evaluate(() => { const t = document.querySelector('.mod-timeline'); const c = document.querySelector('.mod-card-pos').getBoundingClientRect(); const r = t.getBoundingClientRect(); return { opacity: +getComputedStyle(t).opacity, timelineTop: Math.round(r.top), cardBottom: Math.round(c.bottom), year: +getComputedStyle(document.querySelector('.mod-year')).opacity }; });
+      check('phone: event sheet leaves the timeline and year visible', tl.opacity > 0.9 && tl.year > 0.9 && tl.cardBottom <= tl.timelineTop + 1, JSON.stringify(tl));
+    }
     check('map still mostly visible around card (card ≤ 55% of screen)', geo && geo.mapVisible <= 0.55, geo && geo.mapVisible.toFixed(2));
     await shot('4-card');
 
@@ -177,6 +185,9 @@ async function runFlow(browser, theme, vp, tag) {
     check('Act II switch works', s.act === 2, s.act);
     const leg = await page.evaluate(() => document.querySelector('.mod-legend')?.innerText || '');
     check('Act II legend separates 0% and No data', /0%/.test(leg) && /no data/i.test(leg), leg.replace(/\s+/g, ' ').slice(0, 120));
+    // Former-power marks take each homeland's own Act I colour (Power E: NLD mauve, ESP gamboge).
+    const inks = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pl-former-band')].map(p => [p.dataset.id, getComputedStyle(p).stroke])));
+    if (Object.keys(inks).length) check('Act II: Spain and the Netherlands keep their own Act I homeland colours', inks.ESP === 'rgb(205, 164, 79)' && inks.NLD === 'rgb(154, 127, 165)', JSON.stringify(inks));
     await shot('8-act2');
     return { theme, tag, flightMs, checks, errors };
   } catch (e) {
@@ -187,11 +198,219 @@ async function runFlow(browser, theme, vp, tag) {
   }
 }
 
+// Share entry, first-run playback and the phone legend, with the real Act I history layer.
+// share link (/?theme=…) → map itself at Act I 1763, no dev chrome → Play holds every frame
+// in full (key 6 s, normal 4 s, clock starts when the frame has settled) → a territory card
+// pauses, Play continues from the same year → arrows / drag stop play → phone legend toggle →
+// deep links → finale rewinds into Act II 1960 and keeps playing → ?dev=1 hub.
+async function runEntry(browser, theme, vp, tag) {
+  const phone = vp.width < 640;
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const checks = [];
+  const check = (name, ok, detail = '') => checks.push({ name, ok: !!ok, detail: String(detail) });
+  const shot = async name => page.screenshot({ path: path.join(out, `${theme}-${tag}-entry-${name}.png`) });
+  const st = () => page.evaluate(() => ({ ...window.__mod.state }));
+  const tapSel = async sel => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error(`no box for ${sel}`); if (phone) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const settled = (timeout = 20000) => page.waitForFunction(() => { const a = window.__mod; return a && (!a.history || a.frameReady()); }, null, { timeout });
+  // Visible and on top at its centre (not covered by the legend, a card or another panel).
+  const onTop = sels => page.evaluate(list => Object.fromEntries(list.map(sel => {
+    const n = document.querySelector(sel); if (!n) return [sel, 'missing'];
+    const r = n.getBoundingClientRect(); const cs = getComputedStyle(n);
+    if (!r.width || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.5) return [sel, 'hidden'];
+    if (r.top < 0 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) return [sel, 'offscreen'];
+    // pointer-events:none panels (the year plate) are made hittable for the probe only
+    const pe = n.style.pointerEvents; n.style.pointerEvents = 'auto';
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 14));
+    n.style.pointerEvents = pe;
+    return [sel, hit && (n === hit || n.contains(hit)) ? 'ok' : `covered by ${hit?.className?.baseVal ?? hit?.className ?? hit?.tagName}`];
+  })), sels);
+  const CHROME = ['.mod-play', '.mod-track', '.mod-year'];
+
+  try {
+    // 1. Share entry: plain link → the map itself, Act I, 1763, world, no dev chrome.
+    await page.goto(`${base}/?theme=${theme}`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    await settled();
+    let s = await st();
+    const entry = await page.evaluate(() => ({
+      path: location.pathname, search: location.search, title: document.title, iframes: document.querySelectorAll('iframe').length,
+      dev: ['nav.themes', '#region', '#replay', '#phone', '#keep', '#frame'].filter(q => document.querySelector(q)),
+      demoAll: /All data is demo data/i.test(document.body.innerText + document.title),
+      desc: document.querySelector('meta[name="description"]')?.content || '',
+    }));
+    check('share link opens the map page itself', /proto\.html$/.test(entry.path) && entry.search.includes(`theme=${theme}`) && entry.iframes === 0, JSON.stringify(entry));
+    check('share entry has no dev chrome', entry.dev.length === 0, entry.dev.join(','));
+    check('share entry starts at Act I 1763 world', s.act === 1 && s.year === 1763 && s.view === 'world' && !s.playing, JSON.stringify(s));
+    check('no "All data is demo data" claim; description names both data kinds', !entry.demoAll && /source-review/i.test(entry.desc) && /demo trade/i.test(entry.desc), `${entry.title} | ${entry.desc}`);
+    check('year plate shows 1763', (await page.locator('.mod-year-value').innerText()).trim() === '1763');
+
+    // 2. Phone legend: folded by default, one tap unfolds it, chrome stays usable.
+    const legendState = () => page.evaluate(() => ({
+      open: document.querySelector('.mod-app').classList.contains('is-legend-open'),
+      expanded: document.querySelector('.mod-legend-toggle').getAttribute('aria-expanded'),
+      legend: getComputedStyle(document.querySelector('.mod-legend')).display,
+      toggle: getComputedStyle(document.querySelector('.mod-legend-toggle')).display,
+    }));
+    let lg = await legendState();
+    if (phone) {
+      check('phone: legend folded by default, toggle shown', !lg.open && lg.expanded === 'false' && lg.legend === 'none' && lg.toggle !== 'none', JSON.stringify(lg));
+      check('phone: Play, timeline and year visible (legend folded)', Object.values(await onTop(CHROME)).every(v => v === 'ok'), JSON.stringify(await onTop(CHROME)));
+      await shot('1-start');
+      await tapSel('.mod-legend-toggle');
+      await sleep(300);
+      lg = await legendState();
+      check('phone: one tap unfolds the legend', lg.open && lg.expanded === 'true' && lg.legend !== 'none', JSON.stringify(lg));
+      const legendText = await page.locator('.mod-legend').innerText();
+      check('phone: unfolded legend has content and the territory finder', legendText.length > 40 && await page.locator('.mod-legend .history-picker select').count() === 1, legendText.slice(0, 60));
+      const ot = await onTop([...CHROME, '.mod-legend-toggle']);
+      check('phone: Play, timeline, year and toggle visible with legend open', Object.values(ot).every(v => v === 'ok'), JSON.stringify(ot));
+      await shot('2-legend-open');
+    } else {
+      check('desktop: legend open, no toggle', lg.legend !== 'none' && lg.toggle === 'none', JSON.stringify(lg));
+      await shot('1-start');
+    }
+
+    // 3. Play: the first frame is held in full (1763 is a key year: 6 s), then 1826 is held
+    //    4 s from the moment its frame has settled.
+    await page.evaluate(() => {
+      window.__log = []; const t0 = performance.now(); window.__t0 = t0;
+      window.__mod.on('*', e => { if (['year', 'play-hold', 'history-frame', 'pause', 'play'].includes(e.type)) window.__log.push({ t: performance.now() - t0, type: e.type, year: e.type === 'history-frame' ? e.year : window.__mod.state.year, ms: e.ms }); });
+    });
+    const timing = await page.evaluate(() => ({ ...window.__mod.cfg.timing }));
+    check('timing: hold 4 s, key 6 s, key years, transition 1 s', timing.hold === 4000 && timing.keyHold === 6000 && JSON.stringify(timing.keyYears) === '[1763,1914,1960,1991]' && timing.transition === 1000, JSON.stringify(timing));
+    await tapSel('.mod-play');
+    await sleep(3000);
+    s = await st();
+    check('after 3 s of play the first frame (1763) is still shown', s.playing && s.year === 1763, JSON.stringify(s));
+    await shot('3-playing-1763');
+    await page.waitForFunction(() => window.__mod.state.year === 1826, null, { timeout: 12000 });
+    // mid-transition screenshot (1763 → 1826 switch takes ≈1 s)
+    await sleep(350);
+    await shot('4-mid-1763-1826');
+    await page.waitForFunction(() => window.__log.some(l => l.type === 'play-hold' && l.year === 1826), null, { timeout: 20000 });
+    await page.waitForFunction(() => window.__mod.state.year === 1914, null, { timeout: 12000 });
+    const log = await page.evaluate(() => window.__log);
+    const at = (type, year) => log.find(l => l.type === type && l.year === year)?.t;
+    const play0 = at('play', 1763), y1826 = at('year', 1826), f1826 = at('history-frame', 1826), h1826 = at('play-hold', 1826), y1914 = at('year', 1914);
+    check('1763 held ≥ 6 s before 1826', y1826 - play0 >= 5950 && y1826 - play0 < 8000, Math.round(y1826 - play0));
+    check('1826 hold starts only after its frame settled', f1826 != null && h1826 >= f1826 && h1826 - y1826 >= 300, `year ${Math.round(y1826)} frame ${Math.round(f1826)} hold ${Math.round(h1826)}`);
+    check('1826 held ≥ 4 s after settling', y1914 - h1826 >= 3950 && y1914 - h1826 < 5500, Math.round(y1914 - h1826));
+
+    // 4. A territory card pauses; closing it does not resume; Play continues from 1914.
+    await settled();
+    if (phone && !(await legendState()).open) await tapSel('.mod-legend-toggle');
+    const option = await page.evaluate(() => [...document.querySelectorAll('.mod-legend .history-picker option')].map(o => o.value).find(Boolean));
+    await page.locator('.mod-legend .history-picker select').selectOption(option);
+    await sleep(500);
+    s = await st();
+    const playText = await page.locator('.mod-play').getAttribute('aria-label');
+    check('opening a territory card pauses playback', !s.playing && s.year === 1914 && /Play/.test(playText), `${JSON.stringify(s)} ${playText}`);
+    const otCard = await onTop(CHROME);
+    check('Play, timeline and year visible with a territory card open', Object.values(otCard).every(v => v === 'ok'), JSON.stringify(otCard));
+    await shot('5-card-paused');
+    await page.locator('.history-close').click();
+    await sleep(1200);
+    s = await st();
+    check('closing the card does not resume', !s.playing && s.year === 1914, JSON.stringify(s));
+    if (s.view === 'region') { await page.evaluate(() => window.__mod.backToWorld()); await sleep(1500); }
+    await page.evaluate(() => window.__mod.play());
+    await sleep(2000);
+    s = await st();
+    check('Play after a card continues from the same year (no jump to start)', s.playing && s.year === 1914, JSON.stringify(s));
+
+    // 5. Arrow keys and timeline drag stop play; drag shows the selected year at once.
+    // focus left the picker / card: arrows go to the page (a select keeps its own arrows)
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.keyboard.press('ArrowRight');
+    await sleep(150);
+    s = await st();
+    check('→ key steps forward and stops play', !s.playing && s.year === 1923, JSON.stringify(s));
+    await page.keyboard.press('ArrowLeft');
+    await sleep(150);
+    s = await st();
+    check('← key steps back', !s.playing && s.year === 1914, JSON.stringify(s));
+    await page.evaluate(() => window.__mod.play());
+    const tb = await page.locator('.mod-track').boundingBox();
+    await page.mouse.move(tb.x + tb.width * 0.02, tb.y + tb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(tb.x + tb.width * (6 / 9), tb.y + tb.height / 2, { steps: 6 });
+    const mid = await page.evaluate(() => ({ year: window.__mod.state.year, shown: document.querySelector('.mod-year-value').textContent, playing: window.__mod.state.playing }));
+    await page.mouse.up();
+    check('dragging stops play and shows the selected year at once', !mid.playing && mid.year === 1960 && mid.shown === '1960', JSON.stringify(mid));
+    await settled();
+    await sleep(300);
+    await shot('6-dragged-1960');
+
+    // 5b. Switching acts by hand while playing gives the new act's first frame a fresh, full hold.
+    await page.evaluate(() => { window.__holds = []; window.__mod.on('play-hold', e => window.__holds.push({ year: e.year, ms: e.ms, act: window.__mod.state.act, t: performance.now() })); window.__mod.play(); });
+    await sleep(1000);
+    await page.locator(".mod-act-btn[data-act=\"2\"]").click();
+    await sleep(600);
+    const holds = await page.evaluate(() => ({ holds: window.__holds, state: { ...window.__mod.state } }));
+    check('act switch while playing: Act II 1960 gets its own full hold', holds.state.playing && holds.state.act === 2 && holds.holds.some(h => h.act === 2 && h.year === 1960 && h.ms >= 4000), JSON.stringify(holds));
+    await page.evaluate(() => { window.__mod.stop(); window.__mod.setAct(1); });
+    await settled();
+
+    // 6. Finale (timings shortened): Present → "Is it over?" → rewind → Act II 1960, still playing.
+    await page.evaluate(() => { const t = window.__mod.cfg.timing; Object.assign(t, { hold: 500, keyHold: 500, finaleHold: 900, rewind: 600, resumeAfterAct: 200 }); window.__mod.setYear(1991); window.__mod.play(); });
+    await page.waitForFunction(() => window.__mod.root.classList.contains('is-finale'), null, { timeout: 20000 });
+    s = await st();
+    check('finale plate after Present', s.year === 2025 && s.act === 1 && s.playing, JSON.stringify(s));
+    await shot('7-finale');
+    await page.waitForFunction(() => window.__mod.state.act === 2 && window.__mod.state.playing && window.__mod.root.dataset.playPhase === 'hold', null, { timeout: 15000 });
+    s = await st();
+    check('finale rewinds into Act II 1960 and keeps playing', s.act === 2 && s.year === 1960 && s.playing, JSON.stringify(s));
+    await page.evaluate(() => window.__mod.stop());
+    await shot('8-act2-1960');
+
+    // 7. Deep links keep working.
+    await page.goto(`${base}/?theme=${theme}&year=1914`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    s = await st();
+    check('deep link ?year=1914 opens at 1914', s.act === 1 && s.year === 1914, JSON.stringify(s));
+    await page.goto(`${base}/proto.html?theme=${theme}&act=2`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    s = await st();
+    check('deep link ?act=2 opens Act II 1960', s.act === 2 && s.year === 1960, JSON.stringify(s));
+    await page.goto(`${base}/proto.html?theme=${theme}&region=west-africa`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    s = await st();
+    check('deep link ?region= lands in the region at 1763', s.view === 'region' && s.regionId === 'west-africa' && s.year === 1763, JSON.stringify(s));
+
+    // 8. ?dev=1 keeps the design hub, and its "keep my place" does not inject a year.
+    await page.goto(`${base}/?dev=1&theme=${theme}`, { waitUntil: 'load' });
+    await page.waitForSelector('nav.themes', { state: 'attached', timeout: 10000 });
+    const frame = page.frameLocator('#view');
+    await frame.locator('.mod-app.is-ready').waitFor({ timeout: 15000 });
+    const hub = await page.evaluate(() => ({
+      path: location.pathname, search: location.search, src: document.getElementById('view').getAttribute('src'),
+      sub: document.getElementById('sub').textContent, dev: ['#region', '#replay', '#phone'].every(q => document.querySelector(q)),
+      year: document.getElementById('view').contentWindow.__mod?.state.year,
+    }));
+    check('dev=1 shows the hub with its dev controls', !/proto/.test(hub.path) && hub.search.includes('dev=1') && hub.dev, JSON.stringify(hub));
+    check('dev hub first load does not inject year=1960', !/year=/.test(hub.src) && hub.year === 1763, hub.src);
+    check('hub subtitle names source-review Act I and demo Act II', /source-review/i.test(hub.sub) && /Act II: demo trade data/i.test(hub.sub) && !/All data is demo data/i.test(hub.sub), hub.sub);
+    await shot('9-dev-hub');
+    return { theme, tag: `${tag}-entry`, checks, errors };
+  } catch (e) {
+    await shot('error').catch(() => {});
+    return { theme, tag: `${tag}-entry`, checks, errors: [...errors, String(e && e.stack || e)] };
+  } finally {
+    await ctx.close();
+  }
+}
+
 const browser = await chromium.launch({ channel: 'chrome', args: process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split('|') : [] });
 const results = [];
 for (const theme of themes) {
   results.push(await runFlow(browser, theme, { width: 1440, height: 900 }, 'desktop'));
   results.push(await runFlow(browser, theme, { width: 390, height: 844 }, 'phone'));
+  results.push(await runEntry(browser, theme, { width: 1440, height: 900 }, 'desktop'));
+  results.push(await runEntry(browser, theme, { width: 390, height: 844 }, 'phone'));
 }
 await browser.close();
 fs.writeFileSync(path.join(out, `report-${themes.join('_')}.json`), JSON.stringify(results, null, 2));

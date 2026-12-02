@@ -1,9 +1,10 @@
 /* ───────────────────────────────────────────────────────────────────────────
    STYLE 1 — Atlas Plate
    Ink #2a1f16 · body ink #3a2a1c · carmine #9b2d24 · paper #f4ecd6 / #f6efdc
-   Sea: Lab-interpolated by year, #d4ddd3 (1763) → #5f8496 (Present), via CSS vars.
+   Sea: Lab-interpolated by year, #d4ddd3 (1763) → #aabdc1 (Present), via CSS vars (a quiet range).
+   Act II former colonial power: thin outline in the power's Act I colour + a chip by its name.
    Type scale (5 steps): year 44 · title 22 · region 17 · body 14 · note 11.5
-   Motion: hover 150 ms · card 250 ms · flight ~1.4 s · sea 0.8 s
+   Motion: hover 150 ms · card 250 ms · flight ~1.4 s · sea 1 s
    ─────────────────────────────────────────────────────────────────────────── */
 @import url('../../vendor/fonts/old-standard-tt/latin-400.css');
 @import url('../../vendor/fonts/old-standard-tt/latin-400-italic.css');
@@ -15,7 +16,7 @@
 @import url('../../vendor/fonts/libre-caslon-text/latin-400-italic.css');
 @import url('../../vendor/fonts/libre-caslon-text/latin-700.css');
 
-/* Sea colours are registered so they can be transitioned (0.8 s per year change). */
+/* Sea colours are registered so they can be transitioned (1 s per year change, eased). */
 @property --pl-sea-0 { syntax: '<color>'; inherits: true; initial-value: #dbe3d9; }
 @property --pl-sea-1 { syntax: '<color>'; inherits: true; initial-value: #d4ddd3; }
 @property --pl-sea-2 { syntax: '<color>'; inherits: true; initial-value: #c9d4c9; }
@@ -41,10 +42,12 @@
   font-family: var(--f-std); color: var(--ink-body);
   background-color: var(--paper);
   background-image: radial-gradient(ellipse at 50% 46%, rgba(255,250,236,.55) 0%, rgba(255,250,236,0) 55%, rgba(120,84,40,.12) 100%), var(--pl-paper-soft);
-  transition: --pl-sea-0 .8s ease, --pl-sea-1 .8s ease, --pl-sea-2 .8s ease, --pl-shelf-w .8s ease, --pl-shelf-n .8s ease,
-    --pl-grat .8s ease, --pl-sea-ink .8s ease, --pl-sea-halo .8s ease, --pl-sea-ink-v .8s ease, --pl-sea-halo-v .8s ease;
+  --pl-sea-t: 1s ease-in-out;
+  transition: --pl-sea-0 var(--pl-sea-t), --pl-sea-1 var(--pl-sea-t), --pl-sea-2 var(--pl-sea-t), --pl-shelf-w var(--pl-sea-t), --pl-shelf-n var(--pl-sea-t),
+    --pl-grat var(--pl-sea-t), --pl-sea-ink var(--pl-sea-t), --pl-sea-halo var(--pl-sea-t), --pl-sea-ink-v var(--pl-sea-t), --pl-sea-halo-v var(--pl-sea-t);
 }
-.mod-app[data-theme="plate"].pl-sea-instant { transition: none; }
+.mod-app[data-theme="plate"].pl-sea-instant, .mod-app[data-theme="plate"].is-scrubbing { transition: none; }
+@media (prefers-reduced-motion: reduce) { .mod-app[data-theme="plate"] { transition: none; } }
 [data-theme="plate"] button:focus { outline: none; }
 [data-theme="plate"] button:focus-visible { outline: 1.5px solid var(--carmine); outline-offset: 3px; }
 
@@ -79,6 +82,14 @@
 .mod-app[data-theme="plate"][data-act="2"] .pl-hatch { display: inline; }
 [data-theme="plate"] .pl-hatch path { pointer-events: none; }
 [data-theme="plate"] .pl-hatch-line { stroke: rgba(30,18,8,.5); stroke-width: .6; }
+
+/* Act II former colonial power: a band of the power's colour just inside the homeland
+   outline (clipped to the shape: the visible band is half the stroke), never a fill */
+[data-theme="plate"] .pl-former { display: none; pointer-events: none; }
+.mod-app[data-theme="plate"][data-act="2"] .pl-former { display: inline; }
+[data-theme="plate"] .pl-former-band { fill: none; stroke-linejoin: round; vector-effect: none; stroke-width: calc(var(--inv-k, 1) * 4px); }
+[data-theme="plate"] .label .pl-chip { display: none; stroke: var(--ink); stroke-width: .75; }
+.mod-app[data-theme="plate"][data-act="2"] .label .pl-chip { display: inline; }
 
 /* thin, quiet internal lines at world scale; realm frontiers stay the heaviest */
 [data-theme="plate"] .mod-borders { stroke: rgba(42,31,22,.5); stroke-width: calc(.26px + var(--k, 1) * .06px); stroke-dasharray: 2 1.6; }
@@ -131,7 +142,8 @@
   opacity: clamp(0, calc((var(--k, 1) - 1.45) * .55), .95); transition: fill .45s ease, stroke .45s ease;
 }
 [data-theme="plate"] .pl-sea-label.is-ocean { letter-spacing: .3em; opacity: clamp(0, calc(1.5 - var(--k, 1) * .42), .9); }
-.mod-app[data-theme="plate"].pl-veil .pl-sea-label { fill: var(--pl-sea-ink-v); stroke: var(--pl-sea-halo-v); }
+/* names switch to the veiled ink only where the veil is drawn (the Act I source layer hides it) */
+.mod-app[data-theme="plate"].pl-veil:not([data-history]) .pl-sea-label { fill: var(--pl-sea-ink-v); stroke: var(--pl-sea-halo-v); }
 .mod-app[data-theme="plate"].is-flying .pl-sea-label { stroke: none; }
 /* degree numbers just inside the oval (screen space) */
 [data-theme="plate"] .pl-degrees { pointer-events: none; transition: opacity .25s ease; }
@@ -236,6 +248,14 @@
 [data-theme="plate"] .lg-ramp-ticks span:first-child { transform: none; }
 [data-theme="plate"] .lg-ramp-ticks span:last-child { transform: translateX(-100%); }
 [data-theme="plate"] .pl-ramp-note { font-family: var(--f-fell); font-style: italic; font-size: var(--t-note); color: var(--ink-2); text-align: center; margin-top: 2px; }
+/* Act II: former colonial power key, set apart from the export-share scale */
+[data-theme="plate"] .pl-former-key { margin-top: 8px; padding-top: 6px; border-top: .5px solid var(--ink-soft); }
+[data-theme="plate"] .pl-former-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; font-family: var(--f-sc); font-size: var(--t-note); letter-spacing: .12em; color: var(--ink); }
+[data-theme="plate"] .pl-former-head em { font-family: var(--f-fell); font-style: italic; letter-spacing: 0; color: var(--ink-2); }
+[data-theme="plate"] .pl-former-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: start; gap: 4px 12px; }
+[data-theme="plate"] .pl-former-list li { display: flex; align-items: center; gap: 6px; font-family: var(--f-std); font-size: var(--t-note); line-height: 1.15; white-space: nowrap; }
+[data-theme="plate"] .pl-former-list li .lg-swatch + .lg-swatch { margin-left: -3px; }
+[data-theme="plate"] .pl-former-note { margin-top: 4px; font-family: var(--f-fell); font-style: italic; font-size: var(--t-note); color: var(--ink-2); }
 [data-theme="plate"] .lg-foot { font-family: var(--f-std); font-style: italic; font-size: var(--t-note); color: var(--ink-2); opacity: 1; text-align: center; margin-top: 6px; }
 
 /* timeline: a scale of years */
@@ -355,6 +375,12 @@
 .mod-app[data-theme="plate"].is-narrow .mod-legend { left: 8px; right: 8px; width: auto; bottom: 80px; max-height: none; padding: 8px 12px; font-size: var(--t-note); }
 .mod-app[data-theme="plate"].is-narrow .lg-list { grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 8px; }
 .mod-app[data-theme="plate"].is-narrow .lg-lines { margin-top: 8px; padding-top: 6px; }
+.mod-app[data-theme="plate"].is-narrow .pl-former-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+/* unfolded on a phone (engine toggle, .is-legend-open): never taller than the room under the year plate */
+.mod-app[data-theme="plate"].is-narrow.is-legend-open .mod-legend { max-height: calc(100% - 300px); overflow: auto; overscroll-behavior: contain; }
+.mod-app[data-theme="plate"].is-narrow .pl-ramp-note { display: none; }
+/* region view: Back sits at the lower left, so the unfolded legend starts above it */
+.mod-app[data-theme="plate"].is-narrow.is-legend-open[data-view="region"] .mod-legend { bottom: 128px; max-height: calc(100% - 316px); }
 .mod-app[data-theme="plate"].is-narrow .mod-timeline { left: 8px; right: 8px; bottom: 8px; height: 56px; padding: 0 12px 0 8px; gap: 4px; }
 .mod-app[data-theme="plate"].is-narrow .mod-play { height: 40px; padding: 0 12px; }
 .mod-app[data-theme="plate"].is-narrow .mod-track { margin: 0 14px; }
@@ -372,10 +398,10 @@
 .mod-app[data-theme="plate"].is-narrow .pl-finale-kicker, .mod-app[data-theme="plate"].is-narrow .pl-finale-sub { font-size: var(--t-note); letter-spacing: .16em; }
 
 /* bottom sheet: a paper slip rising from the bottom edge, leader line into its top rule */
-[data-theme="plate"] .mod-card.is-sheet { max-height: 54vh; border-left: none; border-right: none; border-bottom: none; transform: translateY(24px); transform-origin: 50% 100%;
+[data-theme="plate"] .mod-card.is-sheet { max-height: 46vh; border-left: none; border-right: none; transform: translateY(24px); transform-origin: 50% 100%;
   box-shadow: 0 -3px 0 0 var(--paper-hi), 0 -3.75px 0 0 rgba(42,31,22,.6), 0 -12px 30px rgba(40,24,10,.3); }
 [data-theme="plate"] .mod-card.is-sheet.is-open { transform: none; }
-[data-theme="plate"] .mod-card.is-sheet .pl-scroll { max-height: calc(54vh - 2px); padding: 16px 16px 24px; }
+[data-theme="plate"] .mod-card.is-sheet .pl-scroll { max-height: calc(46vh - 2px); padding: 16px 16px 24px; }
 [data-theme="plate"] .mod-card.is-sheet .pl-close { width: 44px; height: 44px; top: 8px; right: 8px; }
 [data-theme="plate"] .mod-card.is-sheet .pl-kicker { padding-right: 52px; min-height: 28px; }
 [data-theme="plate"] .mod-card.is-sheet .pl-title { padding-right: 40px; }

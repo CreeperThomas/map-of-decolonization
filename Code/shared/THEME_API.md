@@ -52,7 +52,7 @@ by copying the `camera` block of one and the `card` / `renderCard` / card CSS of
 | `card` | `connector: 'line'|'elbow'|'curve'|'none'`, `gap`, `sides` order, `sheetBreakpoint`, `sheetMaxRatio` |
 | `labels` | `{ countries, regions, minArea }` |
 | `text` | UI strings: `title worldHint regionHint emptyRegionHint back sceneNote finale` |
-| `timing` | `{ playStep, finaleHold, rewind }` |
+| `timing` | `{ hold, keyHold, keyYears, keyYearsAct2, transition, readyCap, finaleHold, rewind, resumeAfterAct }` (ms; see DEFAULTS in core.js) |
 | `defs(defsSel, ctx)` | add/replace SVG patterns, gradients, filters |
 | `decorate(ctx)` | draw map-space extras into `ctx.layers.under/custom/maplabels` (called on every resize) |
 | `mount(ctx)` | once, after DOM build — add extra DOM, move slots |

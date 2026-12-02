@@ -1,0 +1,973 @@
+{
+  "year": "1763",
+  "snapshotDate": "1763",
+  "source": {
+    "label": "Cliopatria v0.2.2 (Seshat)",
+    "url": "https://github.com/Seshat-Global-History-Databank/cliopatria",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "MapRefer/map-sources/cliopatria-v0.2.2/cliopatria.geojson.zip",
+    "version": "0.2.2"
+  },
+  "counts": {
+    "features": 129,
+    "byStatus": {
+      "independent": 115,
+      "colony": 14
+    }
+  },
+  "items": [
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-british-empire",
+      "name": "(British Empire)",
+      "note": "Aggregate parent record \"(British Empire)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (1,727,293 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(British Empire)\" (1763–1768) not drawn; its 3 component record(s) are drawn instead: Kingdom of Great Britain; British Colonial Empire; British East India Company. Parent Area matches the components' sum (2,411,710 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-portuguese-empire",
+      "name": "(Portuguese Empire)",
+      "note": "Aggregate parent record \"(Portuguese Empire)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (6,624,898 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Portuguese Empire)\" (1763–1768) not drawn; its 3 component record(s) are drawn instead: Kingdom of Portugal; Portuguese Colonies; Portuguese Empire. Parent Area matches the components' sum (6,631,835 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-kingdom-of-france",
+      "name": "(Kingdom of France)",
+      "note": "Aggregate parent record \"(Kingdom of France)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (693,640 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Kingdom of France)\" (1763–1768) not drawn; its 2 component record(s) are drawn instead: Kingdom of France; French India. Parent Area matches the components' sum (529,374 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-habsburg-monarchy",
+      "name": "(Habsburg Monarchy)",
+      "note": "Aggregate parent record \"(Habsburg Monarchy)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (613,754 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Habsburg Monarchy)\" (1763–1768) not drawn; its 1 component record(s) are drawn instead: Habsburg Monarchy. Parent Area matches the components' sum (574,394 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-spanish-empire",
+      "name": "(Spanish Empire)",
+      "note": "Aggregate parent record \"(Spanish Empire)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (10,228,960 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Spanish Empire)\" (1763–1768) not drawn; its 2 component record(s) are drawn instead: Kingdom of Spain; Spanish Empire. Parent Area matches the components' sum (10,056,986 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-holy-roman-empire",
+      "name": "(Holy Roman Empire)",
+      "note": "Aggregate parent record \"(Holy Roman Empire)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (150,822 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Holy Roman Empire)\" (1763–1768) not drawn; its 1 component record(s) are drawn instead: Holy Roman Empire Minor States. Parent Area matches the components' sum (187,184 km²)."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-parent-dutch-republic",
+      "name": "(Dutch Republic)",
+      "note": "Aggregate parent record \"(Dutch Republic)\" runs 1763–1768; it starts in 1763. The previous record of this grouping runs 1762–1762 (471,884 km²). The parent is not drawn, but its membership sets the components' status and power colour, so whether the snapshot is before or after this change matters (Cliopatria gives years only)."
+    },
+    {
+      "type": "other",
+      "note": "Aggregate parent \"(Dutch Republic)\" (1763–1768) not drawn; its 5 component record(s) are drawn instead: Dutch Ceylon; Dutch Cape Colony; Dutch Gold Coast; Dutch East India Company; Dutch Republic. Parent Area matches the components' sum (471,851 km²)."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-republic-of-ragusa",
+      "name": "Republic of Ragusa",
+      "note": "Area 1,397 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-principality-of-andorra",
+      "name": "Principality of Andorra",
+      "note": "Area 309 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-sultanate-of-maguindanao",
+      "name": "Sultanate of Maguindanao",
+      "note": "Area 401 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "other",
+      "id": "clio-sultanate-of-maguindanao",
+      "name": "Sultanate of Maguindanao",
+      "note": "Area of this record (401 km²) differs sharply from the same-named record 1521–1608 (106,674 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-sultanate-of-mempawah",
+      "name": "Sultanate of Mempawah",
+      "note": "Area 2,879 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-principality-of-monaco",
+      "name": "Principality of Monaco",
+      "note": "Area 235 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-sultanate-of-bone",
+      "name": "Sultanate of Bone",
+      "note": "Area 1,897 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-dutch-ceylon",
+      "name": "Dutch Ceylon",
+      "note": "Status \"colony\" and administering power gw-210 (Netherlands) derived by rule from MemberOf \"(Dutch Republic)\"; the source has no status field."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-comtat-venaissin",
+      "name": "Comtat Venaissin",
+      "note": "Area 2,390 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-kingdom-of-great-britain",
+      "name": "Kingdom of Great Britain",
+      "note": "Read as the home territory of gw-200 (United Kingdom) by the HOME table (component of \"(British Empire)\"); homeOf set."
+    },
+    {
+      "type": "other",
+      "id": "clio-kingdom-of-great-britain",
+      "name": "Kingdom of Great Britain",
+      "note": "Home record of gw-200 (United Kingdom) has 7 parts larger than 500 km²: 242,068 km² at -2.6°, 53.9°; 89,984 km² at -8.0°, 53.4°; 2,797 km² at -6.7°, 58.2°; 2,141 km² at -1.3°, 60.5°; 1,202 km² at -3.2°, 59.0°; 954 km² at -4.6°, 54.2°; 553 km² at -7.4°, 57.2°. All parts are drawn in the deeper homeland wash of gw-200, including any overseas or separate territories the record contains. The label (and the experimental homeland flag) sit at [-1.6103, 53.1402], in the largest part. The author decides which parts count as home."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-kingdom-of-portugal",
+      "name": "Kingdom of Portugal",
+      "note": "Read as the home territory of gw-235 (Portugal) by the HOME table (component of \"(Portuguese Empire)\"); homeOf set."
+    },
+    {
+      "type": "other",
+      "id": "clio-kingdom-of-portugal",
+      "name": "Kingdom of Portugal",
+      "note": "Home record of gw-235 (Portugal) has 5 parts larger than 500 km²: 91,730 km² at -8.0°, 39.6°; 1,479 km² at -25.5°, 37.8°; 1,173 km² at -28.5°, 38.5°; 921 km² at -16.9°, 32.8°; 684 km² at -27.2°, 38.7°. All parts are drawn in the deeper homeland wash of gw-235, including any overseas or separate territories the record contains. The label (and the experimental homeland flag) sit at [-8.2474, 39.4968], in the largest part. The author decides which parts count as home."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-principality-of-svaneti",
+      "name": "Principality of Svaneti",
+      "note": "Area 2,791 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-principality-of-liechtenstein",
+      "name": "Principality of Liechtenstein",
+      "note": "Area 137 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-dutch-cape-colony",
+      "name": "Dutch Cape Colony",
+      "note": "Status \"colony\" and administering power gw-210 (Netherlands) derived by rule from MemberOf \"(Dutch Republic)\"; the source has no status field."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-portuguese-colonies",
+      "name": "Portuguese Colonies",
+      "note": "Status \"colony\" and administering power gw-235 (Portugal) derived by rule from MemberOf \"(Portuguese Empire)\"; the source has no status field."
+    },
+    {
+      "type": "other",
+      "id": "clio-portuguese-colonies",
+      "name": "Portuguese Colonies",
+      "note": "Record has 6 parts spread over lon 73…127, lat -10…22; one label is placed at [125.6508, -8.8277] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-dutch-gold-coast",
+      "name": "Dutch Gold Coast",
+      "note": "Status \"colony\" and administering power gw-210 (Netherlands) derived by rule from MemberOf \"(Dutch Republic)\"; the source has no status field."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-sultan-of-yogyakarta",
+      "name": "Sultan of Yogyakarta",
+      "note": "Source names the ruler rather than the polity; check the display name."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-danish-gold-coast",
+      "name": "Danish Gold Coast",
+      "note": "Status \"colony\" and administering power gw-390 (Denmark) derived from the record name (NAME_HOLDINGS table); the record has no MemberOf."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-danish-gold-coast",
+      "name": "Danish Gold Coast",
+      "note": "Area 804 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-denmark-norway",
+      "name": "Denmark-Norway",
+      "note": "Read as the home territory of gw-390 (Denmark) by the HOME table; homeOf set because that power administers other units in this frame."
+    },
+    {
+      "type": "other",
+      "id": "clio-denmark-norway",
+      "name": "Denmark-Norway",
+      "note": "Record has 13 parts spread over lon -24…31, lat 53…71; one label is placed at [7.8729, 60.4826] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "other",
+      "id": "clio-denmark-norway",
+      "name": "Denmark-Norway",
+      "note": "Home record of gw-390 (Denmark) has 8 parts larger than 500 km²: 342,129 km² at 12.5°, 64.2°; 111,349 km² at -18.8°, 65.1°; 53,515 km² at 9.5°, 55.6°; 10,809 km² at 11.7°, 55.5°; 3,580 km² at 8.1°, 53.2°; 1,341 km² at -7.0°, 62.2°; 755 km² at 13.8°, 68.3°; 630 km² at 14.9°, 55.2°. All parts are drawn in the deeper homeland wash of gw-390, including any overseas or separate territories the record contains. The label (and the experimental homeland flag) sit at [7.8729, 60.4826], in the largest part. The author decides which parts count as home."
+    },
+    {
+      "type": "other",
+      "id": "clio-sultanate-of-oman",
+      "name": "Sultanate of Oman",
+      "note": "Home record of gw-698 (Oman) has 5 parts larger than 500 km²: 92,804 km² at 57.4°, 23.5°; 24,173 km² at 39.0°, -6.0°; 2,363 km² at 39.3°, -6.1°; 1,125 km² at 39.6°, -5.2°; 862 km² at 39.7°, -7.9°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-cambodia",
+      "name": "Cambodia",
+      "note": "Source short name; check the period name."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-greenland",
+      "name": "Greenland",
+      "note": "Source short name with no MemberOf; shown under the default \"independent\" rule. Check status and name."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-jesuit-reducciones",
+      "name": "Jesuit Reducciones",
+      "note": "Source record; shown under the default \"independent\" rule. Check status."
+    },
+    {
+      "type": "other",
+      "id": "clio-ottoman-empire",
+      "name": "Ottoman Empire",
+      "note": "Home record of gw-640 (Turkey (Ottoman Empire)) has 16 parts larger than 500 km²: 2,827,711 km² at 34.6°, 33.8°; 11,438 km² at 33.3°, 35.1°; 11,282 km² at 44.0°, 10.6°; 5,579 km² at 24.9°, 35.2°; 2,896 km² at 43.5°, 13.1°; 2,816 km² at 39.4°, 15.6°; 2,584 km² at 34.4°, 44.8°; 2,411 km² at 26.3°, 39.2°; 2,086 km² at 37.4°, 18.8°; 2,020 km² at 28.0°, 36.2°; 1,470 km² at 26.0°, 38.4°; 978 km² at 39.3°, 47.3°; 823 km² at 25.2°, 39.9°; 763 km² at 24.8°, 37.9°; 602 km² at 24.6°, 40.7°; 507 km² at 25.9°, 40.2°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-maratha-empire",
+      "name": "Maratha Empire",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "other",
+      "id": "clio-maratha-empire",
+      "name": "Maratha Empire",
+      "note": "Area of this record (1,171,072 km²) differs sharply from the same-named record 1721–1737 (111,375 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-ashanti-empire",
+      "name": "Ashanti Empire",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-oyo-empire",
+      "name": "Oyo Empire",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1752–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-nawab-of-awadh",
+      "name": "Nawab of Awadh",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1752–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-tibet",
+      "name": "Tibet",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-tibet",
+      "name": "Tibet",
+      "note": "Source short name; check the period name."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-mrauk-u",
+      "name": "Kingdom of Mrauk U",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-kingdom-of-spain",
+      "name": "Kingdom of Spain",
+      "note": "Read as the home territory of gw-230 (Spain) by the HOME table (component of \"(Spanish Empire)\"); homeOf set."
+    },
+    {
+      "type": "other",
+      "id": "clio-kingdom-of-spain",
+      "name": "Kingdom of Spain",
+      "note": "Home record of gw-230 (Spain) has 4 parts larger than 500 km²: 488,428 km² at -3.6°, 40.4°; 7,353 km² at 9.7°, 44.8°; 4,877 km² at 2.9°, 39.6°; 976 km² at 1.4°, 39.0°. All parts are drawn in the deeper homeland wash of gw-230, including any overseas or separate territories the record contains. The label (and the experimental homeland flag) sit at [-3.5973, 40.4289], in the largest part. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-spain",
+      "name": "Kingdom of Spain",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1748–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-hyderabad-state",
+      "name": "Hyderabad State",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-sultanate-of-johor",
+      "name": "Sultanate of Johor",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1744–1761."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-konbaung-dynasty",
+      "name": "Konbaung Dynasty",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-danish-india",
+      "name": "Danish India",
+      "note": "Status \"colony\" and administering power gw-390 (Denmark) derived from the record name (NAME_HOLDINGS table); the record has no MemberOf."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-danish-india",
+      "name": "Danish India",
+      "note": "Area 218 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-danish-india",
+      "name": "Danish India",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "other",
+      "id": "clio-danish-india",
+      "name": "Danish India",
+      "note": "Area of this record (218 km²) differs sharply from the same-named record 1757–1761 (2,252 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-mughal-empire",
+      "name": "Mughal Empire",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "other",
+      "id": "clio-mughal-empire",
+      "name": "Mughal Empire",
+      "note": "Area of this record (133,902 km²) differs sharply from the same-named record 1727–1733 (2,768,861 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-gorkha-kingdom",
+      "name": "Gorkha Kingdom",
+      "note": "Source record starts in 1762, the year before the snapshot; the previous record of the same name runs 1757–1761."
+    },
+    {
+      "type": "other",
+      "id": "clio-holy-roman-empire-minor-states",
+      "name": "Holy Roman Empire Minor States",
+      "note": "Source groups this record under \"(Holy Roman Empire)\" (MemberOf \"(Holy Roman Empire)\"); the grouping is not drawn and does not change status."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-holy-roman-empire-minor-states",
+      "name": "Holy Roman Empire Minor States",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (150,822 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kazakh-khanate",
+      "name": "Kazakh Khanate",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1757–1762 (2,135,424 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-duchy-of-lorraine",
+      "name": "Duchy of Lorraine",
+      "note": "Source record runs 1763–1768; it starts in 1763. No earlier record of the same name ends the year before. Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-electorate-of-hanover",
+      "name": "Electorate of Hanover",
+      "note": "Source record runs 1763–1774; it starts in 1763. The previous record of the same name runs 1762–1762 (42,924 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-portuguese-empire",
+      "name": "Portuguese Empire",
+      "note": "Status \"colony\" and administering power gw-235 (Portugal) derived by rule from MemberOf \"(Portuguese Empire)\"; the source has no status field."
+    },
+    {
+      "type": "other",
+      "id": "clio-portuguese-empire",
+      "name": "Portuguese Empire",
+      "note": "Record has 18 parts spread over lon -66…41, lat -34…33; one label is placed at [-49.4339, -12.5115] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-portuguese-empire",
+      "name": "Portuguese Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (6,501,690 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-kartli-kakheti",
+      "name": "Kingdom of Kartli-Kakheti",
+      "note": "Source record runs 1763–1774; it starts in 1763. The previous record of the same name runs 1762–1762 (55,039 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "other",
+      "id": "clio-kingdom-of-sweden",
+      "name": "Kingdom of Sweden",
+      "note": "Home record of gw-380 (Sweden) has 4 parts larger than 500 km²: 774,547 km² at 20.2°, 63.3°; 4,833 km² at 13.2°, 54.3°; 4,309 km² at 18.5°, 57.5°; 946 km² at 19.9°, 60.3°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-sweden",
+      "name": "Kingdom of Sweden",
+      "note": "Source record runs 1763–1771; it starts in 1763. The previous record of the same name runs 1762–1762 (792,806 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "other",
+      "id": "clio-qing-dynasty",
+      "name": "Qing Dynasty",
+      "note": "Record has 4 parts spread over lon 73…142, lat 18…56; one label is placed at [106.8358, 40.0661] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "other",
+      "id": "clio-qing-dynasty",
+      "name": "Qing Dynasty",
+      "note": "Home record of gw-710 (China) has 4 parts larger than 500 km²: 11,283,920 km² at 106.2°, 40.4°; 40,864 km² at 121.0°, 23.8°; 37,687 km² at 109.8°, 19.2°; 521 km² at 122.1°, 30.1°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-qing-dynasty",
+      "name": "Qing Dynasty",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (11,374,008 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-kingdom-of-france",
+      "name": "Kingdom of France",
+      "note": "Read as the home territory of gw-220 (France) by the HOME table (component of \"(Kingdom of France)\"); homeOf set."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-france",
+      "name": "Kingdom of France",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (565,691 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-emirate-of-diriyah",
+      "name": "Emirate of Diriyah",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (16,226 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-dutch-east-india-company",
+      "name": "Dutch East India Company",
+      "note": "Company territory shown as administered by gw-210 (Netherlands) by the COMPANIES table; status \"colony\" is a display convention, not a source field."
+    },
+    {
+      "type": "other",
+      "id": "clio-dutch-east-india-company",
+      "name": "Dutch East India Company",
+      "note": "Record has 39 parts spread over lon 75…135, lat -10…23; one label is placed at [111.7703, -7.5612] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-dutch-east-india-company",
+      "name": "Dutch East India Company",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (283,562 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-ayutthaya-kingdom",
+      "name": "Ayutthaya Kingdom",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (393,715 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-british-colonial-empire",
+      "name": "British Colonial Empire",
+      "note": "Status \"colony\" and administering power gw-200 (United Kingdom) derived by rule from MemberOf \"(British Empire)\"; the source has no status field."
+    },
+    {
+      "type": "other",
+      "id": "clio-british-colonial-empire",
+      "name": "British Colonial Empire",
+      "note": "Record has 52 parts spread over lon -95…4, lat 5…59; one label is placed at [-78.3096, 37.3239] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-british-colonial-empire",
+      "name": "British Colonial Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (990,566 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-khanates-of-the-caucasus",
+      "name": "Khanates of the Caucasus",
+      "note": "Source record runs 1763–1787; it starts in 1763. The previous record of the same name runs 1748–1762 (88,068 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-spanish-empire",
+      "name": "Spanish Empire",
+      "note": "Status \"colony\" and administering power gw-230 (Spain) derived by rule from MemberOf \"(Spanish Empire)\"; the source has no status field."
+    },
+    {
+      "type": "other",
+      "id": "clio-spanish-empire",
+      "name": "Spanish Empire",
+      "note": "Record has 58 parts spread over lon -115…145, lat -43…36; one label is placed at [-64.6534, -18.5653] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-spanish-empire",
+      "name": "Spanish Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (9,726,744 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-british-east-india-company",
+      "name": "British East India Company",
+      "note": "Company territory shown as administered by gw-200 (United Kingdom) by the COMPANIES table; status \"colony\" is a display convention, not a source field."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-british-east-india-company",
+      "name": "British East India Company",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (394,907 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "other",
+      "id": "clio-british-east-india-company",
+      "name": "British East India Company",
+      "note": "Area of this record (393,270 km²) differs sharply from the same-named record 1757–1761 (4,034 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-haudenosaunee",
+      "name": "Haudenosaunee",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (67,448 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-electorate-of-saxony",
+      "name": "Electorate of Saxony",
+      "note": "Source record runs 1763–1790; it starts in 1763. No earlier record of the same name ends the year before. Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-kingdom-of-prussia",
+      "name": "Kingdom of Prussia",
+      "note": "Source record runs 1763–1771; it starts in 1763. The previous record of the same name runs 1762–1762 (76,451 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "other",
+      "id": "clio-habsburg-monarchy",
+      "name": "Habsburg Monarchy",
+      "note": "Source groups this record under \"(Habsburg Monarchy)\" (MemberOf \"(Habsburg Monarchy)\"); the grouping is not drawn and does not change status."
+    },
+    {
+      "type": "other",
+      "id": "clio-habsburg-monarchy",
+      "name": "Habsburg Monarchy",
+      "note": "Home record of gw-300 (Austria-Hungary) has 9 parts larger than 500 km²: 507,991 km² at 18.3°, 47.4°; 19,650 km² at 11.3°, 43.4°; 19,412 km² at 4.1°, 50.9°; 9,941 km² at 5.7°, 50.0°; 8,111 km² at 9.6°, 45.5°; 3,709 km² at 7.9°, 47.8°; 810 km² at 9.7°, 48.4°; 610 km² at 9.1°, 47.9°; 609 km² at 10.3°, 48.1°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-habsburg-monarchy",
+      "name": "Habsburg Monarchy",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (613,754 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-zand-dynasty",
+      "name": "Zand Dynasty",
+      "note": "Source record runs 1763–1775; it starts in 1763. The previous record of the same name runs 1762–1762 (1,586,436 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-english-colonial-empire",
+      "name": "English Colonial Empire",
+      "note": "Status \"colony\" and administering power gw-200 (United Kingdom) derived from the record name (NAME_HOLDINGS table); the record has no MemberOf."
+    },
+    {
+      "type": "small-territory",
+      "id": "clio-english-colonial-empire",
+      "name": "English Colonial Empire",
+      "note": "Area 1,409 km² (< 3,000 km²); shown as a dot in world view."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-english-colonial-empire",
+      "name": "English Colonial Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. No earlier record of the same name ends the year before. Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "cross-period-name",
+      "id": "clio-english-colonial-empire",
+      "name": "English Colonial Empire",
+      "note": "Source uses \"English\" for a record dated 1763–1768; check whether this is a source label from an earlier period."
+    },
+    {
+      "type": "other",
+      "id": "clio-russian-empire",
+      "name": "Russian Empire",
+      "note": "Record has 22 parts spread over lon 22…180, lat 44…78; one label is placed at [97.4837, 64.2779] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "other",
+      "id": "clio-russian-empire",
+      "name": "Russian Empire",
+      "note": "Home record of gw-365 (Russia) has 12 parts larger than 500 km²: 15,199,658 km² at 92.5°, 66.5°; 5,798 km² at 49.1°, 69.2°; 3,478 km² at 22.4°, 58.4°; 3,174 km² at 155.8°, 50.5°; 2,910 km² at 164.1°, 58.9°; 2,842 km² at 137.6°, 54.9°; 1,345 km² at 22.6°, 58.9°; 1,313 km² at 79.1°, 72.9°; 699 km² at 74.4°, 73.1°; 694 km² at 136.9°, 55.0°; 689 km² at 96.2°, 77.1°; 639 km² at 35.8°, 65.1°. homeOf is not set in this frame, so no homeland wash is drawn. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-russian-empire",
+      "name": "Russian Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (15,393,014 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-dutch-republic",
+      "name": "Dutch Republic",
+      "note": "Read as the home territory of gw-210 (Netherlands) by the HOME table (component of \"(Dutch Republic)\"); homeOf set."
+    },
+    {
+      "type": "other",
+      "id": "clio-dutch-republic",
+      "name": "Dutch Republic",
+      "note": "Record has 9 parts spread over lon -70…7, lat 5…54; one label is placed at [-57.5844, 5.8907] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "other",
+      "id": "clio-dutch-republic",
+      "name": "Dutch Republic",
+      "note": "Home record of gw-210 (Netherlands) has 5 parts larger than 500 km²: 41,876 km² at -56.5°, 5.9°; 36,045 km² at 5.5°, 52.3°; 1,139 km² at -68.9°, 12.2°; 571 km² at 5.8°, 50.9°; 512 km² at -68.3°, 12.2°. All parts are drawn in the deeper homeland wash of gw-210, including any overseas or separate territories the record contains. The label (and the experimental homeland flag) sit at [-57.5844, 5.8907], in the largest part. The author decides which parts count as home."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-dutch-republic",
+      "name": "Dutch Republic",
+      "note": "Source record runs 1763–1780; it starts in 1763. The previous record of the same name runs 1762–1762 (81,087 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-polish-lithuanian-commonwealth",
+      "name": "Polish-Lithuanian Commonwealth",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (729,944 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-french-india",
+      "name": "French India",
+      "note": "Status \"colony\" and administering power gw-220 (France) derived by rule from MemberOf \"(Kingdom of France)\"; the source has no status field."
+    },
+    {
+      "type": "other",
+      "id": "clio-french-india",
+      "name": "French India",
+      "note": "Record has 11 parts spread over lon 43…89, lat -21…23; one label is placed at [55.415, -21.1483] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-french-india",
+      "name": "French India",
+      "note": "Source record runs 1763–1777; it starts in 1763. The previous record of the same name runs 1762–1762 (9,203 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "status-inference",
+      "id": "clio-first-french-colonial-empire",
+      "name": "First French colonial empire",
+      "note": "Status \"colony\" and administering power gw-220 (France) derived from the record name (NAME_HOLDINGS table); the record has no MemberOf."
+    },
+    {
+      "type": "other",
+      "id": "clio-first-french-colonial-empire",
+      "name": "First French colonial empire",
+      "note": "Record has 15 parts spread over lon -93…55, lat -5…47; one label is placed at [-72.262, 19.1887] (mapshaper inner point of the largest part by area). Check the parts and the label position."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-first-french-colonial-empire",
+      "name": "First French colonial empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. No earlier record of the same name ends the year before. Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "change-within-year",
+      "id": "clio-durrani-empire",
+      "name": "Durrani Empire",
+      "note": "Source record runs 1763–1768; it starts in 1763. The previous record of the same name runs 1762–1762 (2,132,528 km²). Cliopatria gives years only, so whether the snapshot falls before or after this change is unknown."
+    },
+    {
+      "type": "other",
+      "id": "clio-durrani-empire",
+      "name": "Durrani Empire",
+      "note": "Area of this record (2,195,524 km²) differs sharply from the same-named record 1748–1751 (54,827 km²); check in the source whether this is a real change or incomplete geometry."
+    },
+    {
+      "type": "status-inference",
+      "note": "110 records have no rule match and are shown as \"independent\" with statusLabel \"Polity (Cliopatria)\" by the default rule. Cliopatria has no status field; check tributary, vassal or protected relationships: Republic of Ragusa; Sultanate of Banjar; Sultanate of Perak; Principality of Andorra; Sultanate of Palembang; Tokugawa Shogunate; Sultanate of Maguindanao; Sultanate of Sukadana; Sultanate of Sambas; Sultanate of Mempawah; Wadai Empire; Funj Sultanate; Bornu Empire; Sultanate of Darfur; Ethiopian Empire; Sultanate of Aceh; Joseon; Principality of Monaco; Balinese Kingdom; Sultanate of Bima; Sultanate of Bone; Sultanate of Jambi; Đại Việt; Sultanate of Banten; Kingdom of Bhutan; Sultanate of Kedah; Comtat Venaissin; Regency of Algiers; Beylik of Tunis; Kingdom of Champasak; Kingdom of Vientiane; Kingdom of Mysore; Kingdom of Lunda; Karamanli Dynasty; Trịnh lords; Principality of Moldavia; Papal States; Kingdom of Imereti; Principality of Svaneti; Principality of Liechtenstein; Principality of Mingrelia; Principality of Abkhazia; Sultanate of Terengganu; Principality of Guria; Qasimids; Duchy of Courland; Sultanate of Kutai Kartanegara; Kalmyk Khanate; Thanjavur Maratha Kingdom; Crimean Khanate; Kingdom of Luang Phrabang; Carnatic Sultanate; Sharifian Empire; Principality of Wallachia; Sultanate of Selangor; Sultan of Yogyakarta; Surakarta Sunanate; Denmark-Norway; Kingdom of Sardinia; Swiss Confederation; Sultanate of Sulu; Republic of Venice; Sultanate of Brunei; Zaporozhian Cossacks; Khanate of Khiva; Sloboda Ukraine; Duchy of Bavaria; Corsican Republic; Khanate of Kokand; Sultanate of Oman; Cambodia; Greenland; Emirate of Kuwait; Bani Khalid Emirate; Khanate of Bukhara; Jesuit Reducciones; Nguyễn lords; Republic of Genoa; Ottoman Empire; Maratha Empire; Kelantan; Ashanti Empire; Oyo Empire; Nawab of Awadh; Tibet; Kingdom of Naples; Kingdom of Mrauk U; Hyderabad State; Sultanate of Johor; Konbaung Dynasty; Mughal Empire; Gorkha Kingdom; Holy Roman Empire Minor States; Kazakh Khanate; Duchy of Lorraine; Electorate of Hanover; Kingdom of Kartli-Kakheti; Kingdom of Sweden; Qing Dynasty; Emirate of Diriyah; Ayutthaya Kingdom; Khanates of the Caucasus; Haudenosaunee; Electorate of Saxony; Kingdom of Prussia; Habsburg Monarchy; Zand Dynasty; Russian Empire; Polish-Lithuanian Commonwealth; Durrani Empire."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Dutch Republic)' (aggregate parent, 4 records) shown with the same colour as CShapes gw-210 Netherlands."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Kingdom of Great Britain' (home record, 1 record) shown with the same colour as CShapes gw-200 United Kingdom."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(British Empire)' (aggregate parent, 2 records) shown with the same colour as CShapes gw-200 United Kingdom."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Kingdom of Portugal' (home record, 1 record) shown with the same colour as CShapes gw-235 Portugal."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Portuguese Empire)' (aggregate parent, 3 records) shown with the same colour as CShapes gw-235 Portugal."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Danish Gold Coast' (name, 1 record) shown with the same colour as CShapes gw-390 Denmark."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Denmark-Norway' (home record, 1 record) shown with the same colour as CShapes gw-390 Denmark."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Sultanate of Oman' is listed in the HOME table as gw-698 Oman, but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Ottoman Empire' is listed in the HOME table as gw-640 Turkey (Ottoman Empire), but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Kingdom of Spain' (home record, 1 record) shown with the same colour as CShapes gw-230 Spain."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Spanish Empire)' (aggregate parent, 2 records) shown with the same colour as CShapes gw-230 Spain."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Danish India' (name, 1 record) shown with the same colour as CShapes gw-390 Denmark."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Kingdom of Sweden' is listed in the HOME table as gw-380 Sweden, but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Qing Dynasty' is listed in the HOME table as gw-710 China, but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Kingdom of France' (home record, 1 record) shown with the same colour as CShapes gw-220 France."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Kingdom of France)' (aggregate parent, 2 records) shown with the same colour as CShapes gw-220 France."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Dutch East India Company' (company, 1 record) shown with the same colour as CShapes gw-210 Netherlands."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'British East India Company' (company, 1 record) shown with the same colour as CShapes gw-200 United Kingdom."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Habsburg Monarchy' is listed in the HOME table as gw-300 Austria-Hungary, but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'English Colonial Empire' (name, 1 record) shown with the same colour as CShapes gw-200 United Kingdom."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Russian Empire' is listed in the HOME table as gw-365 Russia, but that power administers nothing in this frame, so no homeOf or power colour is used. Check the identity if later frames rely on it."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'Dutch Republic' (home record, 1 record) shown with the same colour as CShapes gw-210 Netherlands."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria 'First French colonial empire' (name, 1 record) shown with the same colour as CShapes gw-220 France."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Habsburg Monarchy)' treated as a non-colonial grouping (PARENTS table): not drawn, no power colour, component status unchanged."
+    },
+    {
+      "type": "continuity-mapping",
+      "note": "Cliopatria '(Holy Roman Empire)' treated as a non-colonial grouping (PARENTS table): not drawn, no power colour, component status unchanged."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "clio-danish-india|clio-british-east-india-company",
+      "name": "Danish India / British East India Company",
+      "note": "\"Danish India\" and \"British East India Company\" overlap by about 219 km² (100.3% of the smaller record). Both are drawn; the smaller one is drawn on top."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "clio-duchy-of-lorraine|clio-kingdom-of-france",
+      "name": "Duchy of Lorraine / Kingdom of France",
+      "note": "\"Duchy of Lorraine\" and \"Kingdom of France\" overlap by about 13,383 km² (76.9% of the smaller record). Both are drawn; the smaller one is drawn on top."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "clio-dutch-east-india-company|clio-british-east-india-company",
+      "name": "Dutch East India Company / British East India Company",
+      "note": "\"Dutch East India Company\" and \"British East India Company\" overlap by about 273 km² (0.1% of the smaller record). Both are drawn; the smaller one is drawn on top."
+    },
+    {
+      "type": "disputed-boundary",
+      "id": "clio-british-east-india-company|clio-french-india",
+      "name": "British East India Company / French India",
+      "note": "\"British East India Company\" and \"French India\" overlap by about 328 km² (3.2% of the smaller record). Both are drawn; the smaller one is drawn on top."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "About 48.0% of Natural Earth land (excluding Antarctica, ≈64,475,767 km²) is not inside any Cliopatria record alive in 1763. Unassigned land is NOT empty land: it includes lands of peoples and polities the dataset does not map. The author decides how to show it (currently it shows as the plain base map). Areas are rough: coarse Cliopatria coastlines leave thin slivers along Natural Earth coasts, which inflates small percentages."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "North America · Northern America: ≈19,751,833 km² unassigned (92.0% of the region's land). Mostly unassigned present-day map units (location only): Canada, United States of America, Greenland."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Oceania · Australia and New Zealand: ≈7,972,937 km² unassigned (100.0% of the region's land). Mostly unassigned present-day map units (location only): Australia, New Zealand."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Africa · Eastern Africa: ≈6,337,577 km² unassigned (90.1% of the region's land). Mostly unassigned present-day map units (location only): Tanzania, Zambia, Mozambique, S. Sudan, Ethiopia, Madagascar, Kenya, Somalia."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Africa · Middle Africa: ≈5,994,221 km² unassigned (91.1% of the region's land). Mostly unassigned present-day map units (location only): Dem. Rep. Congo, Angola, Chad, Central African Rep., Cameroon, Congo, Gabon, Eq. Guinea."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Africa · Western Africa: ≈5,626,241 km² unassigned (92.9% of the region's land). Mostly unassigned present-day map units (location only): Mali, Niger, Mauritania, Nigeria, Côte d'Ivoire, Burkina Faso, Guinea, Senegal."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Africa · Northern Africa: ≈5,386,283 km² unassigned (70.4% of the region's land). Mostly unassigned present-day map units (location only): Algeria, Libya, Sudan, W. Sahara."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "South America · South America: ≈4,671,494 km² unassigned (26.3% of the region's land). Mostly unassigned present-day map units (location only): Guyana, Suriname, French Guiana."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Africa · Southern Africa: ≈2,625,849 km² unassigned (98.2% of the region's land). Mostly unassigned present-day map units (location only): South Africa, Namibia, Botswana, Lesotho."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Asia · Western Asia: ≈2,215,165 km² unassigned (49.0% of the region's land). Mostly unassigned present-day map units (location only): Saudi Arabia, Yemen, Oman, United Arab Emirates."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Asia · South-Eastern Asia: ≈1,405,210 km² unassigned (31.7% of the region's land). Mostly unassigned present-day map units (location only): Indonesia."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Europe · Eastern Europe: ≈754,223 km² unassigned (4.1% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Oceania · Melanesia: ≈538,395 km² unassigned (100.0% of the region's land). Mostly unassigned present-day map units (location only): Papua New Guinea, Solomon Is.."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Asia · Southern Asia: ≈520,818 km² unassigned (7.8% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Asia · Central Asia: ≈267,367 km² unassigned (6.7% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Asia · Eastern Asia: ≈122,204 km² unassigned (1.1% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "North America · Central America: ≈121,676 km² unassigned (4.9% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Europe · Northern Europe: ≈78,224 km² unassigned (4.4% of the region's land). Mostly unassigned present-day map units (location only): Svalbard Is.."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Seven seas (open ocean) · Seven seas (open ocean): ≈11,191 km² unassigned (100.0% of the region's land)."
+    },
+    {
+      "type": "coverage-gap",
+      "note": "Oceania · Polynesia: ≈6,312 km² unassigned (100.0% of the region's land)."
+    },
+    {
+      "type": "other",
+      "note": "Small-unit rule for this frame: small:true when the Cliopatria Area field is < 3,000 km². CShapes frames use < 10,000 km² and the Natural Earth Present frame < 2,500 km² or a tiny-countries point, so the same place can switch between dot and polygon at a source change. Display choice for the author."
+    },
+    {
+      "type": "other",
+      "note": "David Rumsey 1763 Andrew Dury \"South America\" raster (MapRefer/david-rumsey/1763 South America - Andrew Dury.jp2) is available for visual cross-checking. It is not georeferenced and is not used in this frame."
+    },
+    {
+      "type": "other",
+      "note": "David Rumsey 1826 Joseph E. Worcester \"South America\" raster (MapRefer/david-rumsey/1826 South America - Joseph E. Worcester.jp2) is available for visual cross-checking. It is not georeferenced and is not used in this frame."
+    },
+    {
+      "type": "other",
+      "note": "Cliopatria records are time slices with whole-year bounds (e.g. 1763–1768), so the frame shows the slice containing 1763, not a dated day. Borders come from a much coarser source than CShapes (mean vertex spacing ≈29 km vs ≈5.5 km), so the 1763/1826 frames look smoother than 1914–1991."
+    },
+    {
+      "type": "other",
+      "note": "Cliopatria has no status or ruler fields. Every status and administering power in this frame comes from the rule tables in Code/tools/act1/build-cliopatria.mjs (PARENTS, HOME, COMPANIES, NAME_HOLDINGS)."
+    }
+  ]
+}

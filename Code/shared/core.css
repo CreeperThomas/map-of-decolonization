@@ -137,7 +137,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-card.is-sheet { max-height: 52vh; border-radius: 14px 14px 0 0; transform: translateY(20px); }
 .mod-card.is-sheet.is-open { transform: none; }
 .mod-app.is-narrow .mod-legend { width: auto; right: 16px; bottom: 84px; }
-.mod-app.is-narrow.has-card .mod-legend, .mod-app.is-narrow.has-card .mod-timeline, .mod-app.is-narrow.has-card .mod-scene-note { opacity: 0; pointer-events: none; }
+/* Phone: an event card is a sheet standing on the timeline, so play, the track and the year stay visible. */
+.mod-app.is-narrow.has-card .mod-legend, .mod-app.is-narrow.has-card .mod-scene-note { opacity: 0; pointer-events: none; }
+.mod-app.is-narrow .mod-card-pos.is-sheet { bottom: 72px; }
 .mod-app.is-narrow .mod-tick-label { font-size: 9px; }
 .mod-app.is-narrow .mod-tick:not(.is-current):not(:first-child):not(:last-child) .mod-tick-label { display: none; }
 .mod-app.is-narrow .mod-play-text { display: none; }
@@ -160,7 +162,188 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-app.is-narrow .mod-region-name { font-size: 16px; }
 .mod-app.is-narrow .mod-back { top: auto; bottom: 84px; left: 12px; transform: none; }
 .mod-app.is-narrow .mod-legend { left: 12px; right: 12px; bottom: 84px; max-height: 26vh; overflow: auto; font-size: 11px; padding: 6px 8px; }
-.mod-app.is-narrow[data-view="region"] .mod-legend { opacity: 0; pointer-events: none; }
+.mod-app.is-narrow[data-view="region"]:not(.is-legend-open) .mod-legend { opacity: 0; pointer-events: none; }
+/* Legend toggle (phone only). It lives outside .mod-legend, so themes and the history layer
+   may rewrite the legend's content freely. Folded by default; .is-legend-open on .mod-app
+   unfolds it above the toggle. Timeline, Play and the year plate stay visible either way. */
+.mod-legend-toggle { display: none; }
+.mod-app.is-narrow .mod-legend-toggle {
+  position: absolute; right: 8px; bottom: 72px; z-index: 22; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 4px 12px 4px 10px; border: 1px solid var(--ink, #2a1f16);
+  background: var(--panel, #f7f1e1); color: var(--ink, #2a1f16); box-shadow: var(--rule, none);
+  font-family: var(--f-sc, Georgia, serif); font-size: var(--t-note, 12px); letter-spacing: .14em;
+}
+.mod-legend-toggle-icon { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: translateY(2px) rotate(-45deg); transition: transform .2s ease; }
+.mod-app.is-legend-open .mod-legend-toggle-icon { transform: translateY(-2px) rotate(135deg); }
+.mod-app.is-narrow .mod-legend-toggle:focus-visible { outline: 2px solid var(--carmine, #9b2d24); outline-offset: 2px; }
+.mod-app.is-narrow:not(.is-legend-open) > .mod-legend { display: none !important; }
+.mod-app[data-theme].is-narrow.is-legend-open .mod-legend { bottom: 112px; }
+.mod-app.is-narrow:is(.has-card, .has-history-details) .mod-legend-toggle { opacity: 0; pointer-events: none; }
 .mod-app.is-narrow .lg-list { grid-template-columns: 1fr 1fr 1fr; }
 .mod-app.is-narrow .mod-timeline { left: 8px; right: 8px; bottom: 10px; gap: 6px; }
 .mod-app.is-narrow .mod-scene-note { display: none; }
+/* Author-supplied Act I frames use their own boundaries and labels. */
+.mod-app[data-history] :is(.layer-land, .layer-settler, .mod-borders, .mod-coast, .layer-region,
+  .layer-labels, .layer-markers, .mod-region-banner,
+  .pl-shelf, .pl-frontier, .pl-light, .pl-rims, .pl-region-labels, .pl-tip) { display: none; }
+.mod-demo-badge[hidden] { display: none !important; }
+/* Under every source frame the modern land mask is drawn as neutral "no record"
+   land, so gaps in a source (Greenland, interior Arabia, most of 1763 Africa) never
+   read as sea. Pending/unavailable years show only this base, never demo colours. */
+.mod-app[data-history] .layer-land { display: inline; pointer-events: none; }
+.mod-app[data-history] .layer-land .country {
+  fill: var(--history-norecord, #dcd7c9) !important; stroke: none !important; opacity: 1 !important; filter: none !important;
+  transition: none !important;   /* the theme tweens fill; demo colours must never flash through */
+}
+.mod-app:is([data-history="pending"], [data-history="unavailable"]) .mod-coast { display: inline; }
+.history-norecord-key { fill: var(--history-norecord, #dcd7c9); }
+span.history-norecord-key { background: var(--history-norecord, #dcd7c9); }
+.mod-app:is([data-history="pending"], [data-history="unavailable"]) :is(.history-shapes, .history-labels) {
+  opacity: 0; pointer-events: none;
+}
+/* While the next year loads, the previous frame stays visible but inert and faded. */
+.mod-app[data-history="loading"] :is(.history-shapes, .history-labels) { opacity: .45; pointer-events: none; transition: opacity .2s; }
+.history-territory {
+  cursor: pointer; stroke: #544635; stroke-width: .65px; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; outline: none;
+}
+.history-territory:is(:hover, :focus-visible, .is-selected) { stroke: #912d47; stroke-width: 1.6px; }
+.history-territory:focus-visible { stroke-width: 2.4px; }
+.history-frame.is-outgoing .history-territory { stroke-width: .65px; stroke: #544635; }
+.history-overlay, .history-settler { pointer-events: none; }
+/* Occupied: sparse ink hatch (opposite angle to the carmine settler hatch) over the occupier's light wash. */
+.history-occupied-line { stroke: #2a1f16; stroke-width: .75; stroke-opacity: .72; }
+.history-occupied-key { background: repeating-linear-gradient(45deg, #e9e0cb 0 3.2px, #4a3a2b 3.2px 4.2px); }
+/* Disputed / indeterminate (source status): grey with a dashed ink edge. */
+.history-territory.is-disputed { stroke-dasharray: 3 2; stroke: #3d3022; stroke-width: .9px; }
+.history-disputed-key { fill: #c4c1b5; stroke: #3d3022; stroke-width: 1.4; stroke-dasharray: 3 2; }
+span.history-disputed-key { background: #c4c1b5; border: 1.4px dashed #3d3022; box-sizing: border-box; }
+/* Outline-only homeland mapping (FRG / GDR in Germany's charcoal): fine line, no fill. */
+.history-outline { fill: none; stroke: var(--history-outline, #3d3c3a); stroke-width: 1.35px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.history-outline-key rect { stroke: var(--history-outline, #3d3c3a); stroke-width: 2.6; }
+/* Change marks between two snapshots of one source: brief carmine outline on what changed,
+   dashed ink ghost of an old outline. Never interactive; removed by the next switch. */
+.history-marks { pointer-events: none; }
+.history-mark { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.history-change { stroke: #a3302a; stroke-width: 1.9px; }
+.history-ghost { stroke: #2a1f16; stroke-width: 1.3px; stroke-dasharray: 5 3; stroke-opacity: .9; }
+.history-ghost-halo { stroke: #f6efdc; stroke-width: 3px; stroke-opacity: .75; }
+span.history-changed-key { background: transparent; border: 2px solid #a3302a; box-sizing: border-box; }
+/* Chooser for coinciding small-unit dots. */
+.history-chooser {
+  position: absolute; z-index: 46; display: grid; gap: 3px; min-width: 9rem; max-width: 15rem; padding: 6px 8px 8px;
+  background: #fbf4e6; border: 1px solid #867662; box-shadow: 0 4px 14px #33251724; font: 13px/1.25 var(--f-std, serif); color: #302317;
+}
+.history-chooser p { margin: 0 0 2px; font-style: italic; font-size: 11.5px; color: #5a4a38; }
+.history-chooser button { text-align: left; padding: 5px 7px; border: 1px solid #b3a48d; background: #f6efdc; font: inherit; color: inherit; cursor: pointer; }
+.history-chooser button:is(:hover, :focus-visible) { border-color: #912d47; color: #912d47; }
+.history-label { cursor: pointer; }
+.history-label text {
+  text-anchor: middle; font: 11px var(--f-std, serif); fill: #292017;
+  paint-order: stroke; stroke: #f4eddd; stroke-width: 2.5px; stroke-linejoin: round;
+}
+.history-label .history-dot { fill: var(--history-dot, #462e20); stroke: #f4eddd; stroke-width: .7px; display: none; }
+/* A homeland shown as a dot keeps its deep wash, ringed in ink so it reads on paper and sea. */
+.history-label.is-home .history-dot { stroke: #2a1f16; stroke-width: .9px; }
+.history-label .history-hit { fill: transparent; stroke: none; display: none; pointer-events: all; }
+.history-label line { stroke: #544635; stroke-width: .7px; display: none; }
+.history-label.is-offscreen, .history-label.is-dot text { display: none; }
+.history-label.has-leader :is(line, .history-dot), .history-label.is-dot .history-dot,
+.history-label.is-tiny .history-dot, .history-label.is-nudged :is(line, .history-dot) { display: inline; }
+/* A name moved to the centre of its unit (is-alt) has no leader and no dot. */
+.history-label.is-alt :is(line, .history-dot) { display: none; }
+/* Generous invisible targets for dots and tiny islands (≥ 22 px across, 26 px on phone). */
+.history-label:is(.is-dot, .is-tiny) .history-hit { display: inline; }
+.history-label.is-selected .history-dot { fill: #912d47; }
+.history-label.is-selected text { fill: #912d47; }
+.mod-app[data-history="ready"] .history-labels .history-label:hover .history-dot { fill: #912d47; }
+.history-swatch { display: inline-block; width: 20px; height: 14px; flex: 0 0 20px; border: 1px solid #766655; }
+/* Core empires: one split swatch, Homeland (deep, left) | Territory (light, right), keyed by the header row. */
+.history-swatch.is-pair { width: 30px; flex-basis: 30px; }
+.history-swatch-split { stroke: #766655; stroke-width: 1; }
+.history-legend-list .history-row-name { min-width: 0; }
+.history-key-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: .86em; font-style: italic; color: var(--ink-2, #4e3d2c); }
+.history-key-cap.is-home { min-width: 0; }
+.history-key-sample { display: inline-flex; }
+.history-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.history-settler-key { background: repeating-linear-gradient(135deg, #f4eddd 0 3px, #9f4969 3px 4px); }
+.history-credit { margin-top: .55em; }
+.history-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3em; margin-top: .65em; min-width: 0; }
+/* Long option text (e.g. "New Guinea (German New Guinea) (Kaiser Wilhelmsland)") must not widen the select. */
+.history-picker select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; color: inherit; background: #f8f0e1; font: inherit; padding: .32em; }
+.history-pending-note, .history-legend-loading { margin: .5em 0 0; font-style: italic; line-height: 1.3; }
+/* The year box grows by the snapshot-date line, so the act switch moves down. */
+.mod-app[data-history] .mod-acts { top: max(146px, var(--history-acts-top, 146px)); }
+/* Snapshot date under the year: "Map date 1914-12-31 · CShapes 2.1 (GW)". */
+.history-date {
+  display: block; margin-top: 3px; max-width: 15rem; font: italic 11.5px/1.25 var(--f-std, serif);
+  color: var(--ink-2, #4e3d2c); text-align: center; font-variant-numeric: tabular-nums;
+}
+.history-date[hidden] { display: none; }
+.mod-app.is-narrow .history-date { font-size: 10.5px; margin-top: 1px; max-width: 9.5rem; }
+.history-date-short { display: none; }
+.mod-app.is-narrow .history-date-source { display: none; }
+.mod-app.is-narrow .history-date-short { display: inline; }
+/* Phone: one line only, so the year box never grows over the act switch (full text in the title, legend and card). */
+.mod-app.is-narrow .history-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-app.is-narrow .history-date-prefix { display: none; }
+/* Phone: the picker comes first so it is reachable without scrolling the legend. */
+.mod-app.is-narrow .mod-legend:has(.history-picker) { display: flex; flex-direction: column; }
+.mod-app.is-narrow .mod-legend .history-picker { order: -1; margin: 0 0 6px; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5em; white-space: nowrap; }
+.mod-app.is-narrow .mod-legend .history-picker select { min-width: 0; width: 100%; }
+.mod-app.is-narrow .mod-legend:has(.history-picker) .lg-head { display: none; }
+.mod-app.is-narrow .history-legend-list { grid-template-columns: 1fr 1fr; gap: 3px 10px !important; margin-top: 2px !important; }
+.mod-app[data-transition] .history-date { color: var(--carmine, #9b2d24); }
+.history-details {
+  position: absolute; z-index: 41; right: 16px; bottom: 116px; width: min(20rem, calc(100% - 32px));
+  max-height: calc(100% - 300px); overflow: auto;
+  padding: 15px 36px 15px 15px; border: 1px solid #867662; background: #fbf4e6; color: #302317;
+  font-family: var(--f-std, serif); box-shadow: 0 5px 18px #33251724;
+}
+.history-details h2 { margin: .16em 0 .3em; font: 400 22px var(--f-fell, serif); }
+.history-details p { margin: .3em 0; font-size: 14px; }
+.history-details :is(.history-when, .history-source, .history-record, .history-review-flag) { font-size: 12px; }
+.history-details .history-record { color: #5a4a38; overflow-wrap: anywhere; }
+.history-details .history-notes { margin: .3em 0; padding-left: 1.1em; font-size: 12px; color: #5a4a38; }
+.history-details .history-review-flag { font-style: italic; color: #7b3a2c; }
+.history-details :is(.history-power, .history-home, .history-delta, .history-source-name, .history-source, .history-record, .history-notes):empty { display: none; }
+.history-details .history-delta { font-size: 12px; color: #7b3a2c; }
+.history-details .history-source-name { font-size: 12px; color: #5a4a38; }
+.history-close {
+  position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: none;
+  color: inherit; background: transparent; font-size: 22px; cursor: pointer;
+}
+.mod-app.is-narrow .history-details { right: 8px; bottom: 72px; width: calc(100% - 16px); max-height: 38vh; padding: 10px 40px 10px 12px; }
+.mod-app.is-narrow .history-details h2 { font-size: 19px; }
+.mod-app.is-narrow .history-details p { font-size: 13px; }
+/* Phone: the details sheet covers the legend, and Back moves above the sheet. */
+.mod-app.is-narrow.has-history-details .mod-legend { opacity: 0; pointer-events: none; }
+.mod-app[data-theme].is-narrow.has-history-details .mod-back { top: auto; bottom: calc(80px + var(--history-details-h, 0px)); }
+.mod-app[data-history] .mod-legend:has(.history-picker) { max-height: 48vh; overflow: auto; }
+.mod-app.is-narrow[data-history] .mod-legend:has(.history-picker) { max-height: 27vh; }
+/* Lab panel (?lab=1 or the L key). A territory card (z 41) stays above it: the Lab is a dev tool. */
+.history-lab {
+  position: absolute; z-index: 39; right: 16px; top: 214px; width: 15.5rem; padding: 8px 10px 10px;
+  background: #fbf4e6; border: 1px solid #867662; box-shadow: 0 4px 14px #33251720;
+  font: 12px/1.3 var(--f-std, serif); color: #302317;
+}
+.history-lab[hidden] { display: none; }
+.history-lab-head { display: flex; align-items: baseline; gap: .5em; margin-bottom: 6px; padding-right: 24px; }
+.history-lab-head strong { font: 400 13px var(--f-sc, serif); letter-spacing: .14em; color: var(--carmine, #9b2d24); }
+.history-lab-head span { font-style: italic; }
+.history-lab-close { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; border: none; background: none; font-size: 18px; }
+.history-lab-buttons { display: grid; gap: 4px; }
+.history-lab-buttons button {
+  padding: 5px 8px; border: 1px solid #867662; background: #f6efdc; text-align: left; font: inherit;
+}
+.history-lab-buttons button.is-on { background: #2a1f16; color: #f6efdc; }
+.history-lab-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.history-lab-status { margin: 6px 0 0; min-height: 2.6em; font-size: 11px; color: #5a4a38; }
+.mod-app.is-narrow .history-lab { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(80px + 27vh + 8px); padding: 6px 8px; }
+.mod-app.is-narrow .history-lab-buttons { grid-template-columns: 1fr 1fr; }
+.mod-app.is-narrow .history-lab-status { min-height: 0; }
+/* Phone: the Lab keeps only its buttons and switches, so it covers less of the map. */
+.mod-app.is-narrow .history-lab-status, .mod-app.is-narrow .history-lab-head span { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-app[data-history="loading"] :is(.history-shapes, .history-labels) { transition: none; }
+}

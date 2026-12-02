@@ -1,0 +1,364 @@
+{
+  "_note": "Act I source-review catalog. frames: display year -> GeoJSON under data/ (or {\"pending\": \"reason\"}). powers: display palette. Only the twelve \"core\" empires (author decision 2026-12-02) get their own wash: color = territory wash, home = deeper wash of the same hue, and the homeland is drawn in every frame where one of its \"homes\" units exists ({id, from, to} limits a unit to a period, dates as YYYY-MM-DD; year-only snapshots count as YYYY-07-01). \"periods\" changes a core power's legend name or wash for a date range (Russia: Russian Empire / Soviet Union in red / Russia). A period \"displayName\" (or the power-level \"displayName\" outside every period) also renames the homeland unit on the map, picker and card (gw-365 only, for review; see \"displayNames\"). All other administering powers share the \"other\" wash and their homelands stay uncoloured. Colours and the homeland mappings (e.g. Prussia -> Germany, Sardinia -> Italy, Tokugawa -> Japan, unified Germany gw-260 from 1990-10-03) are design choices for the author to review, not historical claims; ids follow Gleditsch-Ward codes as used by CShapes 2.1. Palette check 2026-12-02: every pair of territory washes, and every pair of homeland washes, differs by CIEDE2000 >= 10.",
+  "powers": [
+    {
+      "id": "gw-200",
+      "name": "United Kingdom",
+      "core": true,
+      "wash": "rose madder",
+      "color": "#e6b0a0",
+      "home": "#c97a66",
+      "homes": [
+        "gw-200"
+      ]
+    },
+    {
+      "id": "gw-220",
+      "name": "France",
+      "core": true,
+      "wash": "Prussian blue",
+      "color": "#a9bfce",
+      "home": "#7393ab",
+      "homes": [
+        "gw-220"
+      ]
+    },
+    {
+      "id": "gw-235",
+      "name": "Portugal",
+      "core": true,
+      "wash": "viridian (swapped with Spain at the author's request)",
+      "color": "#85ccc0",
+      "home": "#26a393",
+      "homes": [
+        "gw-235"
+      ]
+    },
+    {
+      "id": "gw-211",
+      "name": "Belgium",
+      "core": true,
+      "wash": "sap green",
+      "color": "#b4c697",
+      "home": "#86a06b",
+      "homes": [
+        "gw-211"
+      ]
+    },
+    {
+      "id": "gw-210",
+      "name": "Netherlands",
+      "core": true,
+      "wash": "mauve",
+      "color": "#c6afcb",
+      "home": "#9a7fa5",
+      "homes": [
+        "gw-210"
+      ]
+    },
+    {
+      "id": "gw-230",
+      "name": "Spain",
+      "core": true,
+      "wash": "gamboge (swapped with Portugal at the author's request)",
+      "color": "#e8cd85",
+      "home": "#cda44f",
+      "homes": [
+        "gw-230"
+      ]
+    },
+    {
+      "id": "gw-2",
+      "name": "United States",
+      "core": true,
+      "wash": "ultramarine",
+      "color": "#b8bfe2",
+      "home": "#8590c4",
+      "homes": [
+        "gw-2",
+        "clio-united-states-of-america"
+      ]
+    },
+    {
+      "id": "gw-365",
+      "name": "Russia",
+      "core": true,
+      "wash": "raw umber",
+      "color": "#beaaa0",
+      "home": "#9a7b6b",
+      "homes": [
+        "gw-365",
+        "clio-russian-empire"
+      ],
+      "periods": [
+        {
+          "to": "1917-11-06",
+          "name": "Russian Empire",
+          "displayName": "Russian Empire",
+          "review": true
+        },
+        {
+          "from": "1922-12-30",
+          "to": "1991-12-26",
+          "key": "gw-365-ussr",
+          "name": "Soviet Union",
+          "wash": "vermilion (author's request)",
+          "color": "#de8681",
+          "home": "#c04c4c",
+          "displayName": "Soviet Union",
+          "review": true
+        }
+      ],
+      "displayName": "Russia",
+      "displayNameReview": true,
+      "displayNameNote": "Territory label for the gw-365 / clio-russian-empire homeland unit when no period below applies (1991-12-31 snapshot, Present). Display copy for the author to confirm; the source name (CShapes \"Russia (Soviet Union)\") stays in the details card."
+    },
+    {
+      "id": "gw-640",
+      "name": "Turkey (Ottoman Empire)",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-390",
+      "name": "Denmark",
+      "core": true,
+      "wash": "cerulean",
+      "color": "#a1d9e5",
+      "home": "#4eaec0",
+      "homes": [
+        "gw-390"
+      ]
+    },
+    {
+      "id": "gw-325",
+      "name": "Italy",
+      "core": true,
+      "wash": "terre verte",
+      "color": "#b7ab76",
+      "home": "#8b7f34",
+      "homes": [
+        "gw-325",
+        "clio-kingdom-of-sardinia"
+      ]
+    },
+    {
+      "id": "gw-255",
+      "name": "Germany",
+      "core": true,
+      "wash": "charcoal (author's request)",
+      "color": "#8b8a86",
+      "home": "#3d3c3a",
+      "homes": [
+        "gw-255",
+        "clio-kingdom-of-prussia",
+        {
+          "id": "gw-260",
+          "from": "1990-10-03"
+        }
+      ],
+      "outlineHomes": [
+        {
+          "id": "gw-260",
+          "from": "1949-09-21",
+          "to": "1990-10-02",
+          "review": true,
+          "note": "German Federal Republic drawn with a fine outline in Germany's homeland charcoal (no fill: the author decided West/East Germany 1945-1975 are not filled). Dates are the CShapes 2.1 gw-260 record 1949-09-21→1990-10-02; the 1945 snapshot (occupied, record from 1945-05-08) is not outlined."
+        },
+        {
+          "id": "gw-265",
+          "from": "1949-10-05",
+          "to": "1990-10-02",
+          "review": true,
+          "note": "German Democratic Republic, same rule. Dates are the CShapes 2.1 gw-265 record 1949-10-05→1990-10-02."
+        }
+      ],
+      "outlineLegend": "Germany (outlined)",
+      "outlineLegendReview": true
+    },
+    {
+      "id": "other",
+      "name": "Other administrator",
+      "color": "#ddd0b1",
+      "wash": "Atlas Plate buff",
+      "note": "Shared wash for every administering power outside the twelve core empires."
+    },
+    {
+      "id": "gw-740",
+      "name": "Japan",
+      "core": true,
+      "wash": "alizarin",
+      "color": "#db99b2",
+      "home": "#bd6288",
+      "homes": [
+        "gw-740",
+        "clio-tokugawa-shogunate"
+      ]
+    },
+    {
+      "id": "gw-300",
+      "name": "Austria-Hungary",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-380",
+      "name": "Sweden",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-710",
+      "name": "China",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-900",
+      "name": "Australia",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-560",
+      "name": "South Africa",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-920",
+      "name": "New Zealand",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-651",
+      "name": "Egypt",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-663",
+      "name": "Jordan",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-698",
+      "name": "Oman",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-375",
+      "name": "Finland",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    },
+    {
+      "id": "gw-0",
+      "name": "Unspecified (CShapes ruledby 0)",
+      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+    }
+  ],
+  "displayNames": {
+    "_note": "Display names per feature id: [{ \"name\", \"from\"?, \"to\"?, \"review\": true, \"note\"? }], dates YYYY-MM-DD compared with the frame snapshot (year-only snapshots count as YYYY-07-01). The first matching rule wins over a core power period displayName; the source name stays in the details card. Russian Empire / Soviet Union / Russia come from powers[gw-365].periods[].displayName and powers[gw-365].displayName. Every entry is display copy for the author to confirm. Optional \"short\": a shorter map label used only when the full name has no room on the map (titles, aria, picker and card keep the full name).",
+    "gw-260": [
+      {
+        "name": "Germany (occupied, western part)",
+        "short": "Germany (occ.)",
+        "from": "1945-05-08",
+        "to": "1949-09-20",
+        "review": true,
+        "note": "CShapes 2.1 gw-260 record 1945-05-08→1949-09-20 is coded occupied, ruledby 2 (one unit for the western zones; the source has no separate zones). The source name \"German Federal Republic\" is anachronistic before 1949 and stays in the details card. \"short\" is the map label used only when the full name has no room (phone Europe view)."
+      },
+      {
+        "name": "German Federal Republic",
+        "short": "FRG",
+        "from": "1949-09-21",
+        "to": "1990-10-02",
+        "review": true,
+        "note": "Source name unchanged; only adds the short map label \"FRG\" for crowded views (CShapes record 1949-09-21→1990-10-02)."
+      },
+      {
+        "name": "Germany",
+        "from": "1990-10-03",
+        "review": true,
+        "note": "Unified Germany: CShapes 2.1 keeps the source name \"German Federal Republic\" for the gw-260 record starting 1990-10-03 (it stays in the details card). Matches the legend row \"Germany\" and the homes rule that counts gw-260 as Germany from 1990-10-03; Natural Earth (Present) already says \"Germany\". Display name for the author to confirm."
+      }
+    ],
+    "gw-265": [
+      {
+        "name": "Germany (occupied, eastern part)",
+        "short": "Germany (occ.)",
+        "from": "1945-05-08",
+        "to": "1949-10-04",
+        "review": true,
+        "note": "CShapes 2.1 gw-265 record 1945-05-08→1949-10-04 is coded occupied, ruledby 365. The source name \"German Democratic Republic\" stays in the details card."
+      },
+      {
+        "name": "German Democratic Republic",
+        "short": "GDR",
+        "from": "1949-10-05",
+        "to": "1990-10-02",
+        "review": true,
+        "note": "Source name unchanged; only adds the short map label \"GDR\" for crowded views (CShapes record 1949-10-05→1990-10-02)."
+      }
+    ]
+  },
+  "labelPoints": {
+    "_note": "Display-only label points: featureId -> [{ \"at\": [lon, lat], \"from\"?, \"to\"?, \"review\": true, \"note\" }], dates compared with the frame snapshot like displayNames. Moves the map name and homeland dot only; geometry, status, fill and the source's own label property are unchanged. Every entry is for the author to confirm.",
+    "clio-dutch-republic": [
+      {
+        "at": [5.3, 52.2],
+        "review": true,
+        "note": "Cliopatria v0.2.2 groups the Dutch Republic's European territory with Suriname and the Caribbean islands in one unit whose label point is in Suriname [-57.58, 5.89], so the Netherlands homeland name and dot appeared in South America. This places them on the European part (near Utrecht). The unit is still filled as one homeland, as in the source grouping; whether the overseas parts should be drawn as Dutch territory instead is an author decision."
+      }
+    ]
+  },
+  "recordLabels": {
+    "_note": "Word shown in the details card before a source record's start date when that record began between the previous keyframe and this one: \"<label> from <record start> (CShapes record start)\". [{ label, from?, to?, review }], dates compared with the frame snapshot. Without an entry the card says the new status (e.g. \"independent from 1960-08-07\") or \"these borders from …\".",
+    "gw-260": [
+      {
+        "label": "unified",
+        "from": "1990-10-03",
+        "review": true,
+        "note": "CShapes 2.1 gw-260 record 1990-10-03→2023-12-31 starts the day after gw-265 (GDR) ends (1990-10-02). Card: \"Map date 1991-12-31 · unified from 1990-10-03 (CShapes record start)\"."
+      }
+    ]
+  },
+  "settler": [
+    {
+      "id": "gw-2",
+      "name": "United States of America (CShapes 1914-1991, Natural Earth Present)",
+      "review": true,
+      "note": "PROJECT_PLAN names these four; author to confirm years"
+    },
+    {
+      "id": "clio-united-states-of-america",
+      "name": "United States of America (Cliopatria 1826)",
+      "review": true,
+      "note": "PROJECT_PLAN names these four; author to confirm years"
+    },
+    {
+      "id": "gw-20",
+      "name": "Canada",
+      "review": true,
+      "note": "PROJECT_PLAN names these four; author to confirm years"
+    },
+    {
+      "id": "gw-900",
+      "name": "Australia",
+      "review": true,
+      "note": "PROJECT_PLAN names these four; author to confirm years"
+    },
+    {
+      "id": "gw-920",
+      "name": "New Zealand",
+      "review": true,
+      "note": "PROJECT_PLAN names these four; author to confirm years. The Natural Earth Present unit gw-920 merges map units NZL and TKL (Tokelau), so the hatch also covers Tokelau."
+    }
+  ],
+  "_settlerNote": "Settler-colonial hatch (the same url(#pat-settler) as Act II). Drawn only where a frame has one of these ids with source status \"independent\", so colonies before statehood are never marked: 1763 has none, 1826 only the USA; CShapes 2.1 already lists Canada, Australia (record from 1901-01-01) and New Zealand (record from 1907-09-01) as independent in the 1914 snapshot. Optional from/to (YYYY-MM-DD) limit an entry. review: true = for the author to confirm; no other state is marked.",
+  "frames": {
+    "1763": "act1/1763-cliopatria-review.geojson",
+    "1826": "act1/1826-cliopatria-review.geojson",
+    "1914": "act1/1914-cshapes-review.geojson",
+    "1923": "act1/1923-cshapes-review.geojson",
+    "1945": "act1/1945-cshapes-review.geojson",
+    "1950": "act1/1950-cshapes-review.geojson",
+    "1960": "act1/1960-cshapes-review.geojson",
+    "1975": "act1/1975-cshapes-review.geojson",
+    "1991": "act1/1991-cshapes-review.geojson",
+    "Present": "act1/present-naturalearth-review.geojson"
+  }
+}

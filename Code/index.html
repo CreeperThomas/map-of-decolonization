@@ -3,11 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Map of Decolonization · design prototype</title>
+  <title>Map of Decolonization</title>
   <link rel="icon" href="data:,">
+  <script>
+    // Share entry: a plain link (no ?dev=1) opens the map itself, full page, with the same
+    // query string (theme, year, act, region, fly … keep working). location.replace keeps the
+    // back button clean and gives the map its own keyboard focus (no iframe). ?dev=1 shows the
+    // design hub below (style switcher, Fly to, Replay fly-in, Phone frame).
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.get('dev') === '1') return;
+      document.documentElement.className = 'is-share';
+      location.replace('proto.html' + location.search + location.hash);
+    })();
+  </script>
   <link rel="stylesheet" href="vendor/fonts/inter/400.css">
   <link rel="stylesheet" href="vendor/fonts/inter/600.css">
   <style>
+    html.is-share body { display: none; }
     :root { --bg: #15171a; --panel: #1d2024; --line: #2e3238; --fg: #e9e6df; --mute: #9a9da3; --accent: #e8b34b; }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.35 Inter, system-ui, sans-serif; }
@@ -40,7 +53,7 @@
 </head>
 <body>
   <header class="top">
-    <h1>Map of Decolonization — <span id="title">design prototype</span></h1>
+    <h1>Map of Decolonization — <span id="title">design prototype</span> <small style="color:var(--accent);font-weight:400">dev preview</small></h1>
     <span class="sub" id="sub"></span>
   </header>
   <nav class="themes" aria-label="Choose a style"></nav>
@@ -64,14 +77,19 @@
     const regionSel = document.getElementById('region');
     const stateEl = document.getElementById('state');
     const q = new URLSearchParams(location.search);
+    if (q.get('dev') !== '1') await new Promise(() => {});   // share entry: leaving for proto.html
     let current = THEMES.some(t => t.id === q.get('theme')) ? q.get('theme') : THEMES[0].id;
-    let place = { act: 1, year: 1960, region: null };
+    // "Keep my place" starts from the hub's own deep link (or nothing: the map opens at 1763)
+    // and afterwards follows what the framed map reports.
+    let place = { act: q.get('act') === '2' ? 2 : 1, year: q.get('year') || null, region: q.get('region') || null };
 
     const single = THEMES.length === 1;
     document.body.classList.toggle('single', single);
     document.getElementById('kmax').textContent = THEMES.length;
     document.getElementById('title').textContent = single ? THEMES[0].name : 'style prototypes';
-    document.getElementById('sub').textContent = single ? `${THEMES[0].tagline} All data is demo data.` : `Same 1960 demo scene, same places, ${THEMES.length} visual directions. All data is demo data.`;
+    const dataNote = 'Act I: source-review historical frames (Cliopatria, CShapes, Natural Earth), not yet checked by the author. Act II: demo trade data, invented values.';
+    document.getElementById('sub').textContent = single ? `${THEMES[0].tagline} · ${dataNote}` : `${THEMES.length} visual directions. ${dataNote}`;
+    document.title = `Map of Decolonization · ${single ? THEMES[0].name : 'style prototypes'} · dev preview`;
     nav.innerHTML = THEMES.map(t => `<button data-id="${t.id}"><span class="n">${t.n}</span><span class="name">${t.name}</span><span class="tag">${t.tagline}</span></button>`).join('');
     regionSel.innerHTML += REGIONS.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
 
@@ -91,12 +109,13 @@
       const u = url(id, opts);
       view.src = u;
       document.getElementById('open').href = u;
-      history.replaceState(null, '', `?theme=${id}`);
+      // The hub's own address keeps the place too, so a reload returns to the same act / year / region.
+      history.replaceState(null, '', `?dev=1&${u.slice(u.indexOf('?') + 1).replace(/&?fly=1/, '')}`);
     }
     function label() {
       const y = KEYFRAMES.find(k => k.year === +place.year);
       const r = REGIONS.find(r => r.id === place.region);
-      stateEl.textContent = `Act ${place.act === 2 ? 'II' : 'I'} · ${y ? y.label : place.year} · ${r ? r.name : 'World'}`;
+      stateEl.textContent = `Act ${place.act === 2 ? 'II' : 'I'} · ${y ? y.label : (place.year || '…')} · ${r ? r.name : 'World'}`;
       regionSel.value = place.region || '';
     }
     nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.id); });
@@ -111,6 +130,7 @@
       const s = e.data.state;
       place = { act: s.act, year: s.year, region: s.view === 'region' ? s.region : null };
       label();
+      if (keep.checked) history.replaceState(null, '', `?dev=1&${url(current).split('?')[1]}`);
     });
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'SELECT') return;

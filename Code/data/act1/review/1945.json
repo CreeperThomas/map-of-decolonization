@@ -1,0 +1,1414 @@
+{
+ "year": "1945",
+ "snapshotDate": "1945-12-31",
+ "frameFile": "Code/data/act1/1945-cshapes-review.geojson",
+ "source": {
+  "label": "CShapes 2.1 (GW)",
+  "file": "MapRefer/map-sources/cshapes/CShapes-2.1.zip",
+  "version": "2.1",
+  "url": "https://icr.ethz.ch/data/cshapes/beta.html",
+  "license": "CC BY-NC-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "crossCheck": "Natural Earth 5.1.1 50m admin-0 map units and tiny countries (MapRefer/map-sources/natural-earth-50m/ne_50m_admin_0_map_units.zip, MapRefer/map-sources/natural-earth-50m/ne_50m_admin_0_tiny_countries.zip)"
+ },
+ "generatedBy": "Code/tools/act1/build-cshapes.mjs",
+ "counts": {
+  "features": 169,
+  "byStatus": {
+   "independent": 68,
+   "colony": 65,
+   "occupied": 7,
+   "mandate": 11,
+   "protectorate": 18
+  },
+  "small": 15,
+  "powers": 10
+ },
+ "itemCounts": {
+  "other": 13,
+  "change-within-year": 14,
+  "cross-period-name": 90,
+  "disputed-boundary": 16,
+  "small-territory": 15,
+  "coverage-gap": 72,
+  "status-inference": 1
+ },
+ "transitions": {
+  "from": "1923",
+  "sameGeomKey": 126,
+  "sameGeometryNewRecord": [
+   "gw-41",
+   "gw-395",
+   "gw-404",
+   "gw-531",
+   "gw-645",
+   "gw-660",
+   "gw-663",
+   "gw-678",
+   "gw-850",
+   "gw-900"
+  ],
+  "geometryChanged": [
+   "gw-120",
+   "gw-130",
+   "gw-135",
+   "gw-145",
+   "gw-150",
+   "gw-290",
+   "gw-310",
+   "gw-315",
+   "gw-355",
+   "gw-360",
+   "gw-365",
+   "gw-375",
+   "gw-432",
+   "gw-435",
+   "gw-436",
+   "gw-437",
+   "gw-500",
+   "gw-501",
+   "gw-620",
+   "gw-625",
+   "gw-651",
+   "gw-710",
+   "gw-750",
+   "gw-5200"
+  ],
+  "added": [
+   "gw-260",
+   "gw-265",
+   "gw-670",
+   "gw-681",
+   "gw-731",
+   "gw-732",
+   "gw-775",
+   "gw-1201",
+   "gw-6812"
+  ],
+  "removed": [
+   "gw-255",
+   "gw-291",
+   "gw-366",
+   "gw-367",
+   "gw-368",
+   "gw-439",
+   "gw-713",
+   "gw-730",
+   "gw-7351"
+  ]
+ },
+ "items": [
+  {
+   "type": "other",
+   "note": "Snapshot rule: a CShapes record is shown when gwsdate ≤ 1945-12-31 ≤ gwedate (both inclusive). Records starting or ending exactly on the snapshot day: gw-652 Syria (1922-12-02→1945-12-31)."
+  },
+  {
+   "type": "other",
+   "note": "CShapes codebook 2.0 §3: only de jure changes are coded (treaty/declaration dates); changes below 10,000 km² are not coded; wartime changes reversed after the war are not coded; where borders were undefined or maps disagreed, CShapes backdated borders closest to the present ones. Borders in this frame may therefore look more modern than period maps."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-255",
+   "name": "Germany (Prussia)",
+   "note": "Records in 1945: 1938-09-30→1945-05-07 independent ruledby 255, area 496,652 km², capital Berlin. Record ends 1945-05-07; no CShapes record for this gwcode covers 1945-12-31, so the unit is absent at the snapshot. There is no later CShapes record for this gwcode."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-260",
+   "name": "German Federal Republic",
+   "note": "Records in 1945: 1945-05-08→1949-09-20 occupied ruledby 2, area 247,663 km², capital Bonn. First CShapes record for this gwcode starts 1945-05-08. Snapshot 1945-12-31 shows the 1945-05-08→1949-09-20 record (occupied, ruledby 2)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-265",
+   "name": "German Democratic Republic",
+   "note": "Records in 1945: 1945-05-08→1949-10-04 occupied ruledby 365, area 109,255 km², capital East Berlin. First CShapes record for this gwcode starts 1945-05-08. Snapshot 1945-12-31 shows the 1945-05-08→1949-10-04 record (occupied, ruledby 365)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-290",
+   "name": "Poland",
+   "note": "Records in 1945: 1921-03-18→1945-05-07 independent ruledby 290, area 388,378 km², capital Warsaw | 1945-05-08→2023-12-31 independent ruledby 290, area 311,677 km², capital Warsaw. Changes: 1945-05-08: area 388,378→311,677 km². Snapshot 1945-12-31 shows the 1945-05-08→2023-12-31 record (independent, ruledby 290)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-315",
+   "name": "Czechoslovakia",
+   "note": "Records in 1945: 1938-11-02→1945-05-07 independent ruledby 315, area 100,821 km², capital Prague | 1945-05-08→1947-02-09 independent ruledby 315, area 111,885 km², capital Prague. Changes: 1945-05-08: area 100,821→111,885 km². Snapshot 1945-12-31 shows the 1945-05-08→1947-02-09 record (independent, ruledby 315)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-365",
+   "name": "Russia (Soviet Union)",
+   "note": "Records in 1945: 1940-06-28→1945-05-07 independent ruledby 365, area 21,828,477 km², capital Moscow | 1945-05-08→1945-08-14 independent ruledby 365, area 22,033,849 km², capital Moscow | 1945-08-15→1991-08-24 independent ruledby 365, area 22,065,955 km², capital Moscow. Changes: 1945-05-08: area 21,828,477→22,033,849 km²; 1945-08-15: area 22,033,849→22,065,955 km². Snapshot 1945-12-31 shows the 1945-08-15→1991-08-24 record (independent, ruledby 365)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-652",
+   "name": "Syria",
+   "note": "Records in 1945: 1922-12-02→1945-12-31 mandate ruledby 220, area 187,993 km², capital Damascus. Snapshot 1945-12-31 shows the 1922-12-02→1945-12-31 record (mandate, ruledby 220)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-710",
+   "name": "China",
+   "note": "Records in 1945: 1921-03-13→1945-08-14 independent ruledby 710, area 7,496,584 km², capital Beijing | 1945-08-15→1947-08-14 independent ruledby 710, area 7,532,574 km², capital Beijing. Changes: 1945-08-15: area 7,496,584→7,532,574 km². Snapshot 1945-12-31 shows the 1945-08-15→1947-08-14 record (independent, ruledby 710)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-713",
+   "name": "Taiwan",
+   "note": "Records in 1945: 1895-04-17→1945-08-14 colony ruledby 740, area 35,990 km², capital Taipei. Record ends 1945-08-14; no CShapes record for this gwcode covers 1945-12-31, so the unit is absent at the snapshot. The next record for this gwcode starts 1949-12-08."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-730",
+   "name": "Korea",
+   "note": "Records in 1945: 1910-08-23→1945-08-14 colony ruledby 740, area 219,399 km², capital Seoul. Record ends 1945-08-14; no CShapes record for this gwcode covers 1945-12-31, so the unit is absent at the snapshot. There is no later CShapes record for this gwcode."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-731",
+   "name": "Korea, People's Republic of",
+   "note": "Records in 1945: 1945-08-15→1948-09-08 occupied ruledby 365, area 122,204 km², capital Pyongyang. First CShapes record for this gwcode starts 1945-08-15. Snapshot 1945-12-31 shows the 1945-08-15→1948-09-08 record (occupied, ruledby 365)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-732",
+   "name": "Korea, Republic of",
+   "note": "Records in 1945: 1945-08-15→1948-08-14 occupied ruledby 2, area 97,196 km², capital Seoul. First CShapes record for this gwcode starts 1945-08-15. Snapshot 1945-12-31 shows the 1945-08-15→1948-08-14 record (occupied, ruledby 2)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-850",
+   "name": "Indonesia",
+   "note": "Records in 1945: 1889-06-20→1945-08-16 colony ruledby 210, area 1,877,244 km², capital Jakarta | 1945-08-17→1949-12-28 independent ruledby 850, area 1,877,244 km², capital Jakarta. Changes: 1945-08-17: status colony→independent, ruledby 210→850. Snapshot 1945-12-31 shows the 1945-08-17→1949-12-28 record (independent, ruledby 850)."
+  },
+  {
+   "type": "change-within-year",
+   "id": "gw-7351",
+   "name": "Southern Sakhalin Island",
+   "note": "Records in 1945: 1905-09-05→1945-08-14 colony ruledby 740, area 32,106 km², capital Toyohara. Record ends 1945-08-14; no CShapes record for this gwcode covers 1945-12-31, so the unit is absent at the snapshot. There is no later CShapes record for this gwcode."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-31",
+   "name": "Bahamas",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 31 independent from 1973-07-10). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-51",
+   "name": "Jamaica",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 51 independent from 1962-08-06). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-52",
+   "name": "Trinidad and Tobago",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 52 independent from 1962-08-31). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-53",
+   "name": "Barbados",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 53 independent from 1966-11-30). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-80",
+   "name": "Belize",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 80 independent from 1981-09-21). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-110",
+   "name": "Guyana",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 110 independent from 1966-05-26). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-115",
+   "name": "Surinam",
+   "note": "Shown as colony ruled by gw-210, but CShapes uses the same name for the later independent state (gwcode 115 independent from 1975-11-25). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-260",
+   "name": "German Federal Republic",
+   "note": "Shown as occupied ruled by gw-2, but CShapes uses the same name for the later independent state (gwcode 260 independent from 1949-09-21). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-265",
+   "name": "German Democratic Republic",
+   "note": "Shown as occupied ruled by gw-365, but CShapes uses the same name for the later independent state (gwcode 265 independent from 1949-10-05). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-325",
+   "name": "Italy/Sardinia",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 325 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-338",
+   "name": "Malta",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 338 independent from 1964-09-21). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-352",
+   "name": "Cyprus",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 352 independent from 1960-08-16). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-365",
+   "name": "Russia (Soviet Union)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 365 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-402",
+   "name": "Cape Verde",
+   "note": "Shown as colony ruled by gw-235, but CShapes uses the same name for the later independent state (gwcode 402 independent from 1975-07-05). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-404",
+   "name": "Guinea-Bissau",
+   "note": "Shown as colony ruled by gw-235, but CShapes uses the same name for the later independent state (gwcode 404 independent from 1974-09-10). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-411",
+   "name": "Equatorial Guinea",
+   "note": "Shown as colony ruled by gw-230, but CShapes uses the same name for the later independent state (gwcode 411 independent from 1968-10-12). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-420",
+   "name": "Gambia",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 420 independent from 1965-02-18). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-432",
+   "name": "Mali",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 432 independent from 1960-09-22). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-433",
+   "name": "Senegal",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 433 independent from 1960-06-21). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-434",
+   "name": "Benin",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 434 independent from 1960-08-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-435",
+   "name": "Mauritania",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 435 independent from 1960-11-28). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-436",
+   "name": "Niger",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 436 independent from 1960-08-03). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-437",
+   "name": "Cote D'Ivoire",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 437 independent from 1960-08-07). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-438",
+   "name": "Guinea",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 438 independent from 1958-10-02). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-451",
+   "name": "Sierra Leone",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 451 independent from 1961-04-27). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-452",
+   "name": "Ghana",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 452 independent from 1957-03-06). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-461",
+   "name": "Togo",
+   "note": "Shown as mandate ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 461 independent from 1960-04-27). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-471",
+   "name": "Cameroon",
+   "note": "Shown as mandate ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 471 independent from 1960-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-475",
+   "name": "Nigeria",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 475 independent from 1960-10-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-481",
+   "name": "Gabon",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 481 independent from 1960-08-17). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-482",
+   "name": "Central African Republic",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 482 independent from 1960-08-13). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-483",
+   "name": "Chad",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 483 independent from 1960-08-11). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-484",
+   "name": "Congo",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 484 independent from 1960-08-15). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-490",
+   "name": "Congo, Democratic Republic of (Zaire)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 490 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-490",
+   "name": "Congo, Democratic Republic of (Zaire)",
+   "note": "Shown as colony ruled by gw-211, but CShapes uses the same name for the later independent state (gwcode 490 independent from 1960-06-30). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-500",
+   "name": "Uganda",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 500 independent from 1962-10-09). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-501",
+   "name": "Kenya",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 501 independent from 1963-12-12). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-510",
+   "name": "Tanzania (Tanganyika)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 510 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-510",
+   "name": "Tanzania (Tanganyika)",
+   "note": "Shown as mandate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 510 independent from 1961-12-09). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-511",
+   "name": "Zanzibar",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 511 independent from 1963-12-19). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-521",
+   "name": "British Somaliland (Somaliland Republic)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 521 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-522",
+   "name": "Djibouti",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 522 independent from 1977-06-27). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-531",
+   "name": "Eritrea",
+   "note": "Shown as occupied ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 531 independent from 1993-05-24). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-540",
+   "name": "Angola",
+   "note": "Shown as colony ruled by gw-235, but CShapes uses the same name for the later independent state (gwcode 540 independent from 1975-11-11). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-541",
+   "name": "Mozambique",
+   "note": "Shown as colony ruled by gw-235, but CShapes uses the same name for the later independent state (gwcode 541 independent from 1975-06-25). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-551",
+   "name": "Zambia",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 551 independent from 1964-01-22). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-552",
+   "name": "Zimbabwe (Rhodesia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 552 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-552",
+   "name": "Zimbabwe (Rhodesia)",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 552 independent from 1965-11-11). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-553",
+   "name": "Malawi",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 553 independent from 1964-07-06). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-565",
+   "name": "Namibia",
+   "note": "Shown as mandate ruled by gw-560, but CShapes uses the same name for the later independent state (gwcode 565 independent from 1990-03-21). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-570",
+   "name": "Lesotho",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 570 independent from 1966-10-04). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-571",
+   "name": "Botswana",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 571 independent from 1966-09-30). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-572",
+   "name": "Swaziland (Eswatini)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 572 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-572",
+   "name": "Swaziland (Eswatini)",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 572 independent from 1968-09-06). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-580",
+   "name": "Madagascar (Malagasy)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 580 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-580",
+   "name": "Madagascar (Malagasy)",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 580 independent from 1960-06-26). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-590",
+   "name": "Mauritius",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 590 independent from 1968-03-12). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-600",
+   "name": "Morocco",
+   "note": "Shown as protectorate ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 600 independent from 1956-03-02). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-615",
+   "name": "Algeria",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 615 independent from 1962-07-05). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-616",
+   "name": "Tunisia",
+   "note": "Shown as protectorate ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 616 independent from 1956-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-620",
+   "name": "Libya",
+   "note": "Shown as occupied ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 620 independent from 1951-12-24). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-625",
+   "name": "Sudan",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 625 independent from 1956-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-630",
+   "name": "Iran (Persia)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 630 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-640",
+   "name": "Turkey (Ottoman Empire)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 640 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-652",
+   "name": "Syria",
+   "note": "Shown as mandate ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 652 independent from 1946-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-663",
+   "name": "Jordan",
+   "note": "Shown as mandate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 663 independent from 1946-05-25). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-678",
+   "name": "Yemen (Arab Republic of Yemen)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 678 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-694",
+   "name": "Qatar",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 694 independent from 1971-09-03). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-696",
+   "name": "United Arab Emirates",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 696 independent from 1971-12-02). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-731",
+   "name": "Korea, People's Republic of",
+   "note": "Shown as occupied ruled by gw-365, but CShapes uses the same name for the later independent state (gwcode 731 independent from 1948-09-09). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-732",
+   "name": "Korea, Republic of",
+   "note": "Shown as occupied ruled by gw-2, but CShapes uses the same name for the later independent state (gwcode 732 independent from 1948-08-15). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-750",
+   "name": "India",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 750 independent from 1947-08-15). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-760",
+   "name": "Bhutan",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 760 independent from 1949-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-775",
+   "name": "Myanmar (Burma)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 775 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-775",
+   "name": "Myanmar (Burma)",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 775 independent from 1948-01-04). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-780",
+   "name": "Sri Lanka (Ceylon)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 780 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-780",
+   "name": "Sri Lanka (Ceylon)",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 780 independent from 1948-02-04). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-781",
+   "name": "Maldives",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 781 independent from 1965-05-26). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-811",
+   "name": "Cambodia (Kampuchea)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 811 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-811",
+   "name": "Cambodia (Kampuchea)",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 811 independent from 1953-11-09). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-812",
+   "name": "Laos",
+   "note": "Shown as colony ruled by gw-220, but CShapes uses the same name for the later independent state (gwcode 812 independent from 1954-05-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-815",
+   "name": "Vietnam (Annam/Cochin China/Tonkin)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 815 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-823",
+   "name": "Sabah (North Borneo)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 823 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-835",
+   "name": "Brunei",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 835 independent from 1984-01-01). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-840",
+   "name": "Philippines",
+   "note": "Shown as colony ruled by gw-2, but CShapes uses the same name for the later independent state (gwcode 840 independent from 1946-07-04). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-860",
+   "name": "East Timor",
+   "note": "Shown as colony ruled by gw-235, but CShapes uses the same name for the later independent state (gwcode 860 independent from 2002-05-20). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-912",
+   "name": "New Guinea (German New Guinea) (Kaiser Wilhelmsland)",
+   "note": "CShapes puts aliases in brackets (codebook: \"statename (aliases)\") and uses this one name for gwcode 912 in every period. The string mixes names from different periods; the author decides which part applies on 1945-12-31."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-940",
+   "name": "Solomon Islands",
+   "note": "Shown as protectorate ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 940 independent from 1978-07-07). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "id": "gw-950",
+   "name": "Fiji",
+   "note": "Shown as colony ruled by gw-200, but CShapes uses the same name for the later independent state (gwcode 950 independent from 1970-10-10). The name may be the post-independence name; the period name is for the author to supply."
+  },
+  {
+   "type": "cross-period-name",
+   "note": "CShapes 2.1 gives each gwcode a single cntry_name across all periods (0 of 252 gwcodes have more than one name). Names of independent states without a bracketed alias (63 units in this frame) were not checked against period usage."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-260",
+   "name": "German Federal Republic",
+   "note": "Status \"occupied\", ruledby 2 (United States of America). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1945-05-08→1949-09-20."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-265",
+   "name": "German Democratic Republic",
+   "note": "Status \"occupied\", ruledby 365 (Russia (Soviet Union)). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1945-05-08→1949-10-04."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-531",
+   "name": "Eritrea",
+   "note": "Status \"occupied\", ruledby 200 (United Kingdom). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1941-05-19→1952-09-14."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-620",
+   "name": "Libya",
+   "note": "Status \"occupied\", ruledby 200 (United Kingdom). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1943-05-13→1949-11-20."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-731",
+   "name": "Korea, People's Republic of",
+   "note": "Status \"occupied\", ruledby 365 (Russia (Soviet Union)). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1945-08-15→1948-09-08."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-732",
+   "name": "Korea, Republic of",
+   "note": "Status \"occupied\", ruledby 2 (United States of America). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1945-08-15→1948-08-14."
+  },
+  {
+   "type": "disputed-boundary",
+   "id": "gw-5200",
+   "name": "Italian Somaliland",
+   "note": "Status \"occupied\", ruledby 200 (United Kingdom). The map colours it as administered by the occupier. ruledby holds a single code, so a joint or contested occupation cannot be expressed. Record 1941-03-20→1950-03-31."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-6",
+   "name": "Puerto Rico",
+   "note": "CShapes area 9,147 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-52",
+   "name": "Trinidad and Tobago",
+   "note": "CShapes area 4,996 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-53",
+   "name": "Barbados",
+   "note": "CShapes area 442 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-65",
+   "name": "Guadeloupe",
+   "note": "CShapes area 1,652 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-66",
+   "name": "Martinique",
+   "note": "CShapes area 1,148 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-212",
+   "name": "Luxembourg",
+   "note": "CShapes area 2,582 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-338",
+   "name": "Malta",
+   "note": "CShapes area 292 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-352",
+   "name": "Cyprus",
+   "note": "CShapes area 9,128 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-402",
+   "name": "Cape Verde",
+   "note": "CShapes area 3,997 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-511",
+   "name": "Zanzibar",
+   "note": "CShapes area 2,591 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-585",
+   "name": "Reunion",
+   "note": "CShapes area 2,642 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-590",
+   "name": "Mauritius",
+   "note": "CShapes area 2,133 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-781",
+   "name": "Maldives",
+   "note": "CShapes area 34 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-827",
+   "name": "Straits Settlements",
+   "note": "CShapes area 3,601 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "small-territory",
+   "id": "gw-835",
+   "name": "Brunei",
+   "note": "CShapes area 5,729 km² (< 10,000 km²); marked small:true, shown as a dot at world scale."
+  },
+  {
+   "type": "other",
+   "note": "Small-unit rule for this frame: small:true when the CShapes area field is < 10,000 km² (CShapes' own coding threshold). Other sources use other thresholds (Cliopatria frames < 3,000 km²; Natural Earth Present < 2,500 km² or a tiny-countries point), so the same territory can switch between dot and polygon at a source change (e.g. Cyprus, Lebanon). Display choice for the author."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Vatican",
+   "ref": "NE GU_A3 VAT",
+   "note": "Natural Earth Vatican (Sovereign country, sovereign Vatican, GU_A3 VAT), 1 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Vanuatu",
+   "ref": "NE GU_A3 VUT",
+   "note": "Natural Earth Vanuatu (Sovereign country, sovereign Vanuatu, GU_A3 VUT), 9,215 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Micronesia",
+   "ref": "NE GU_A3 FSM",
+   "note": "Natural Earth Micronesia (Sovereign country, sovereign Federated States of Micronesia, GU_A3 FSM), 255 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Marshall Is.",
+   "ref": "NE GU_A3 MHL",
+   "note": "Natural Earth Marshall Is. (Sovereign country, sovereign Marshall Islands, GU_A3 MHL), 38 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "N. Mariana Is.",
+   "ref": "NE GU_A3 MNP",
+   "note": "Natural Earth N. Mariana Is. (Dependency, sovereign United States of America, GU_A3 MNP), 60 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "U.S. Virgin Is.",
+   "ref": "NE GU_A3 VIR",
+   "note": "Natural Earth U.S. Virgin Is. (Dependency, sovereign United States of America, GU_A3 VIR), 156 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Guam",
+   "ref": "NE GU_A3 GUM",
+   "note": "Natural Earth Guam (Dependency, sovereign United States of America, GU_A3 GUM), 198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "American Samoa",
+   "ref": "NE GU_A3 ASM",
+   "note": "Natural Earth American Samoa (Dependency, sovereign United States of America, GU_A3 ASM), 62 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "United States of America",
+   "ref": "NE GU_A3 USA",
+   "note": "Natural Earth United States of America (Country, sovereign United States of America, GU_A3 USA): about 21,301 km² (0.2%) not inside any CShapes unit of this frame (covered by gw-2, gw-3, gw-4, gw-20, gw-70). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "S. Geo. and the Is.",
+   "ref": "NE GU_A3 SGS",
+   "note": "Natural Earth S. Geo. and the Is. (Dependency, sovereign United Kingdom, GU_A3 SGS), 3,444 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Br. Indian Ocean Ter.",
+   "ref": "NE GU_A3 IOT",
+   "note": "Natural Earth Br. Indian Ocean Ter. (Disputed, sovereign United Kingdom, GU_A3 IOT), 42 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Saint Helena",
+   "ref": "NE GU_A3 SHN",
+   "note": "Natural Earth Saint Helena (Dependency, sovereign United Kingdom, GU_A3 SHN), 41 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Pitcairn Is.",
+   "ref": "NE GU_A3 PCN",
+   "note": "Natural Earth Pitcairn Is. (Dependency, sovereign United Kingdom, GU_A3 PCN), 28 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Anguilla",
+   "ref": "NE GU_A3 AIA",
+   "note": "Natural Earth Anguilla (Dependency, sovereign United Kingdom, GU_A3 AIA), 46 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Falkland Is.",
+   "ref": "NE GU_A3 FLK",
+   "note": "Natural Earth Falkland Is. (Disputed, sovereign United Kingdom, GU_A3 FLK), 10,729 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cayman Is.",
+   "ref": "NE GU_A3 CYM",
+   "note": "Natural Earth Cayman Is. (Dependency, sovereign United Kingdom, GU_A3 CYM), 127 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Bermuda",
+   "ref": "NE GU_A3 BMU",
+   "note": "Natural Earth Bermuda (Dependency, sovereign United Kingdom, GU_A3 BMU), 38 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "British Virgin Is.",
+   "ref": "NE GU_A3 VGB",
+   "note": "Natural Earth British Virgin Is. (Dependency, sovereign United Kingdom, GU_A3 VGB), 30 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Turks and Caicos Is.",
+   "ref": "NE GU_A3 TCA",
+   "note": "Natural Earth Turks and Caicos Is. (Dependency, sovereign United Kingdom, GU_A3 TCA), 116 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Montserrat",
+   "ref": "NE GU_A3 MSR",
+   "note": "Natural Earth Montserrat (Dependency, sovereign United Kingdom, GU_A3 MSR), 47 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Jersey",
+   "ref": "NE GU_A3 JEY",
+   "note": "Natural Earth Jersey (Country, sovereign United Kingdom, GU_A3 JEY), 75 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Guernsey",
+   "ref": "NE GU_A3 GGY",
+   "note": "Natural Earth Guernsey (Country, sovereign United Kingdom, GU_A3 GGY), 32 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Isle of Man",
+   "ref": "NE GU_A3 IMN",
+   "note": "Natural Earth Isle of Man (Country, sovereign United Kingdom, GU_A3 IMN), 439 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tonga",
+   "ref": "NE GU_A3 TON",
+   "note": "Natural Earth Tonga (Sovereign country, sovereign Tonga, GU_A3 TON), 140 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Taiwan",
+   "ref": "NE GU_A3 TWN",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Taiwan): Taiwan is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-710 China 99%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Somaliland",
+   "ref": "NE GU_A3 SOL",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Somaliland): Somaliland is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-521 British Somaliland (Somaliland Republic) 99%; gw-522 Djibouti 0%; gw-530 Ethiopia 1%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Seychelles",
+   "ref": "NE GU_A3 SYC",
+   "note": "Natural Earth Seychelles (Sovereign country, sovereign Seychelles, GU_A3 SYC), 86 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "São Tomé and Principe",
+   "ref": "NE GU_A3 STP",
+   "note": "Natural Earth São Tomé and Principe (Sovereign country, sovereign São Tomé and Principe, GU_A3 STP), 740 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Samoa",
+   "ref": "NE GU_A3 WSM",
+   "note": "Natural Earth Samoa (Sovereign country, sovereign Samoa, GU_A3 WSM), 2,593 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Vin. and Gren.",
+   "ref": "NE GU_A3 VCT",
+   "note": "Natural Earth St. Vin. and Gren. (Sovereign country, sovereign Saint Vincent and the Grenadines, GU_A3 VCT), 186 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Saint Lucia",
+   "ref": "NE GU_A3 LCA",
+   "note": "Natural Earth Saint Lucia (Sovereign country, sovereign Saint Lucia, GU_A3 LCA), 328 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Kitts and Nevis",
+   "ref": "NE GU_A3 KNA",
+   "note": "Natural Earth St. Kitts and Nevis (Sovereign country, sovereign Saint Kitts and Nevis, GU_A3 KNA), 134 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Russia",
+   "ref": "NE GU_A3 RUS",
+   "note": "Natural Earth Russia (Sovereign country, sovereign Russia, GU_A3 RUS): about 95,363 km² (0.6%) not inside any CShapes unit of this frame (covered by gw-290, gw-365, gw-375, gw-385, gw-710, gw-712, gw-731). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Palau",
+   "ref": "NE GU_A3 PLW",
+   "note": "Natural Earth Palau (Sovereign country, sovereign Palau, GU_A3 PLW), 254 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Jan Mayen I.",
+   "ref": "NE GU_A3 NJM",
+   "note": "Natural Earth Jan Mayen I. (Dependency, sovereign Norway, GU_A3 NJM), 308 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Svalbard Is.",
+   "ref": "NE GU_A3 NSV",
+   "note": "Natural Earth Svalbard Is. (Dependency, sovereign Norway, GU_A3 NSV), 60,073 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Niue",
+   "ref": "NE GU_A3 NIU",
+   "note": "Natural Earth Niue (Dependency, sovereign New Zealand, GU_A3 NIU), 150 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tokelau",
+   "ref": "NE GU_A3 TKL",
+   "note": "Natural Earth Tokelau (Geo unit, sovereign New Zealand, GU_A3 TKL), 2 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cook Is.",
+   "ref": "NE GU_A3 COK",
+   "note": "Natural Earth Cook Is. (Dependency, sovereign New Zealand, GU_A3 COK), 46 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Aruba",
+   "ref": "NE GU_A3 ABW",
+   "note": "Natural Earth Aruba (Country, sovereign Netherlands, GU_A3 ABW), 112 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Caribbean Netherlands",
+   "ref": "NE GU_A3 NLY",
+   "note": "Natural Earth Caribbean Netherlands (Geo unit, sovereign Netherlands, GU_A3 NLY), 147 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Curaçao",
+   "ref": "NE GU_A3 CUW",
+   "note": "Natural Earth Curaçao (Country, sovereign Netherlands, GU_A3 CUW), 384 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Nauru",
+   "ref": "NE GU_A3 NRU",
+   "note": "Natural Earth Nauru (Sovereign country, sovereign Nauru, GU_A3 NRU), 13 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "W. Sahara",
+   "ref": "NE GU_A3 SAH",
+   "note": "Natural Earth classes W. Sahara as \"Indeterminate\" today (sovereign Western Sahara). In this frame it falls inside: gw-435 Mauritania 1%; gw-610 Spanish West Africa 99%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Maldives",
+   "ref": "NE GU_A3 MDV",
+   "note": "Natural Earth Maldives (Sovereign country, sovereign Maldives, GU_A3 MDV), 28 km²: only 0% inside CShapes units of this frame. Probably a geometry mismatch, not a missing record: CShapes unit(s) gw-781 Maldives with the same name lie within ~0.5° of it but the two datasets' polygons do not intersect at this scale."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Kuwait",
+   "ref": "NE GU_A3 KWT",
+   "note": "Natural Earth Kuwait (Sovereign country, sovereign Kuwait, GU_A3 KWT), 17,234 km²: only 2% inside CShapes units of this frame (gw-645, gw-670). No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Kosovo",
+   "ref": "NE GU_A3 KOS",
+   "note": "Natural Earth classes Kosovo as \"Disputed\" today (sovereign Kosovo). In this frame it falls inside: gw-339 Albania 2%; gw-345 Yugoslavia 98%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Kiribati",
+   "ref": "NE GU_A3 KIR",
+   "note": "Natural Earth Kiribati (Sovereign country, sovereign Kiribati, GU_A3 KIR), 100 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Israel",
+   "ref": "NE GU_A3 ISR",
+   "note": "Natural Earth classes Israel as \"Disputed\" today (sovereign Israel). In this frame it falls inside: gw-651 Egypt 2%; gw-652 Syria 5%; gw-660 Lebanon 1%; gw-663 Jordan 0%; gw-665 Palestine 91%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Gaza",
+   "ref": "NE GU_A3 GAZ",
+   "note": "Build-script watch list (NE type \"Geo unit\", sovereign Israel): Gaza is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-651 Egypt 6%; gw-665 Palestine 84%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "West Bank",
+   "ref": "NE GU_A3 WEB",
+   "note": "Build-script watch list (NE type \"Geo unit\", sovereign Israel): West Bank is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-663 Jordan 1%; gw-665 Palestine 99%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Indonesia",
+   "ref": "NE GU_A3 IDN",
+   "note": "Natural Earth Indonesia (Sovereign country, sovereign Indonesia, GU_A3 IDN): about 29,322 km² (1.6%) not inside any CShapes unit of this frame (covered by gw-823, gw-824, gw-850, gw-860, gw-911). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Grenada",
+   "ref": "NE GU_A3 GRD",
+   "note": "Natural Earth Grenada (Sovereign country, sovereign Grenada, GU_A3 GRD), 198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Mayotte",
+   "ref": "NE GU_A3 MYT",
+   "note": "Natural Earth Mayotte (Disputed, sovereign France, GU_A3 MYT), 287 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St. Pierre and Miquelon",
+   "ref": "NE GU_A3 SPM",
+   "note": "Natural Earth St. Pierre and Miquelon (Dependency, sovereign France, GU_A3 SPM), 61 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Wallis and Futuna Is.",
+   "ref": "NE GU_A3 WLF",
+   "note": "Natural Earth Wallis and Futuna Is. (Dependency, sovereign France, GU_A3 WLF), 47 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St-Martin",
+   "ref": "NE GU_A3 MAF",
+   "note": "Natural Earth St-Martin (Dependency, sovereign France, GU_A3 MAF), 30 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "St-Barthélemy",
+   "ref": "NE GU_A3 BLM",
+   "note": "Natural Earth St-Barthélemy (Dependency, sovereign France, GU_A3 BLM), 14 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Fr. S. Antarctic Lands",
+   "ref": "NE GU_A3 ATF",
+   "note": "Natural Earth Fr. S. Antarctic Lands (Dependency, sovereign France, GU_A3 ATF), 6,198 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Åland",
+   "ref": "NE GU_A3 ALD",
+   "note": "Natural Earth Åland (Country, sovereign Finland, GU_A3 ALD), 447 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Dominica",
+   "ref": "NE GU_A3 DMA",
+   "note": "Natural Earth Dominica (Sovereign country, sovereign Dominica, GU_A3 DMA), 606 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Greenland",
+   "ref": "NE GU_A3 GRL",
+   "note": "Natural Earth Greenland (Country, sovereign Denmark, GU_A3 GRL), 2,160,264 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Faeroe Is.",
+   "ref": "NE GU_A3 FRO",
+   "note": "Natural Earth Faeroe Is. (Dependency, sovereign Denmark, GU_A3 FRO), 494 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "N. Cyprus",
+   "ref": "NE GU_A3 CYN",
+   "note": "Build-script watch list (NE type \"Sovereign country\", sovereign Northern Cyprus): N. Cyprus is a present-day NE unit whose status is contested or unrecognised today. In this frame it falls inside: gw-352 Cyprus 91%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Chile",
+   "ref": "NE GU_A3 CHL",
+   "note": "Natural Earth Chile (Sovereign country, sovereign Chile, GU_A3 CHL): about 27,354 km² (3.7%) not inside any CShapes unit of this frame (covered by gw-135, gw-145, gw-155, gw-160). Large share: possibly land with no CShapes record on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Canada",
+   "ref": "NE GU_A3 CAN",
+   "note": "Natural Earth Canada (Sovereign country, sovereign Canada, GU_A3 CAN): about 65,121 km² (0.7%) not inside any CShapes unit of this frame (covered by gw-2, gw-3, gw-20, gw-21). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Bahrain",
+   "ref": "NE GU_A3 BHR",
+   "note": "Natural Earth Bahrain (Sovereign country, sovereign Bahrain, GU_A3 BHR), 382 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Australia",
+   "ref": "NE GU_A3 AUS",
+   "note": "Natural Earth Australia (Country, sovereign Australia, GU_A3 AUS): about 23,138 km² (0.3%) not inside any CShapes unit of this frame (covered by gw-900). Small share: probably coastline or island detail that differs between the two datasets."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Christmas I.",
+   "ref": "NE GU_A3 CXR",
+   "note": "Natural Earth Christmas I. (Geo unit, sovereign Australia, GU_A3 CXR), 114 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Cocos Is.",
+   "ref": "NE GU_A3 CCK",
+   "note": "Natural Earth Cocos Is. (Geo unit, sovereign Australia, GU_A3 CCK), 5 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Heard I. and McDonald Is.",
+   "ref": "NE GU_A3 HMD",
+   "note": "Natural Earth Heard I. and McDonald Is. (Dependency, sovereign Australia, GU_A3 HMD), 264 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Norfolk Island",
+   "ref": "NE GU_A3 NFK",
+   "note": "Natural Earth Norfolk Island (Dependency, sovereign Australia, GU_A3 NFK), 20 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Ashmore and Cartier Is.",
+   "ref": "NE GU_A3 ATC",
+   "note": "Natural Earth Ashmore and Cartier Is. (Dependency, sovereign Australia, GU_A3 ATC), 3 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Antigua",
+   "ref": "NE GU_A3 ACA",
+   "note": "Natural Earth Antigua (Geo unit, sovereign Antigua and Barbuda, GU_A3 ACA), 126 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Barbuda",
+   "ref": "NE GU_A3 ACB",
+   "note": "Natural Earth Barbuda (Geo unit, sovereign Antigua and Barbuda, GU_A3 ACB), 118 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Andorra",
+   "ref": "NE GU_A3 AND",
+   "note": "Natural Earth Andorra (Sovereign country, sovereign Andorra, GU_A3 AND), 309 km²: only 11% inside CShapes units of this frame (gw-230). No CShapes record covers it on this date."
+  },
+  {
+   "type": "disputed-boundary",
+   "name": "Siachen Glacier",
+   "ref": "NE GU_A3 KAS",
+   "note": "Natural Earth classes Siachen Glacier as \"Indeterminate\" today (sovereign Kashmir). In this frame it falls inside: gw-750 India 100%. The present-day classification is only a pointer; the author decides how to show it on 1945-12-31."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Antarctica",
+   "ref": "NE GU_A3 ATA",
+   "note": "Natural Earth Antarctica (Indeterminate, sovereign Antarctica, GU_A3 ATA), 12,243,136 km²: only 0% inside CShapes units of this frame. Antarctica is outside CShapes and is also dropped from the base map."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Sint Maarten",
+   "ref": "NE GU_A3 SXM",
+   "note": "Natural Earth Sint Maarten (Country, sovereign Netherlands, GU_A3 SXM), 33 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "name": "Tuvalu",
+   "ref": "NE GU_A3 TUV",
+   "note": "Natural Earth Tuvalu (Sovereign country, sovereign Tuvalu, GU_A3 TUV), 5 km²: only 0% inside CShapes units of this frame. No CShapes record covers it on this date."
+  },
+  {
+   "type": "coverage-gap",
+   "note": "CShapes omits many small dependencies. 50 of 76 Natural Earth tiny-country points are not inside or within ~0.15° of any unit in this frame: British Virgin Is. (United Kingdom); Turks and Caicos Is. (United Kingdom); Curaçao (Netherlands); Aruba (Netherlands); Cayman Is. (United Kingdom); Cook Is. (New Zealand); Samoa (Samoa); American Samoa (United States of America); Niue (New Zealand); Tokelau (New Zealand); Wallis and Futuna Is. (France); Tonga (Tonga); Pitcairn Is. (United Kingdom); Antigua and Barb. (Antigua and Barbuda); St. Kitts and Nevis (Saint Kitts and Nevis); St-Martin (France); Anguilla (United Kingdom); Dominica (Dominica); Saint Lucia (Saint Lucia); St. Vin. and Gren. (Saint Vincent and the Grenadines); Grenada (Grenada); São Tomé and Principe (São Tomé and Principe); Ascension (United Kingdom); Saint Helena (United Kingdom); Bahrain (Bahrain); Br. Indian Ocean Ter. (United Kingdom); Palau (Palau); N. Mariana Is. (United States of America); Guam (United States of America); Micronesia (Federated States of Micronesia); Marshall Is. (Marshall Islands); Kiribati (Kiribati); Nauru (Nauru); Tuvalu (Tuvalu); Vanuatu (Vanuatu); Fr. S. Antarctic Lands (France); Seychelles (Seychelles); Faeroe Is. (Denmark); Jan Mayen I. (Norway); St. Pierre and Miquelon (France); Bermuda (United Kingdom); Guernsey (United Kingdom); Jersey (United Kingdom); Isle of Man (United Kingdom); San Marino (San Marino); U.S. Virgin Is. (United States of America); St-Barthélemy (France); Sint Maarten (Netherlands); S. Geo. and the Is. (United Kingdom); Caribbean Netherlands (Netherlands). Today's names and sovereigns from Natural Earth are listed only to identify the place, not as 1945 status."
+  },
+  {
+   "type": "status-inference",
+   "note": "homeOf is derived by rule: a unit gets homeOf when its gwcode is the ruledby of another unit in this frame. gw-2 United States of America; gw-200 United Kingdom; gw-210 Netherlands; gw-211 Belgium; gw-220 France; gw-230 Spain; gw-235 Portugal; gw-365 Russia (Soviet Union); gw-560 South Africa; gw-900 Australia. Metropolitan extent (e.g. whether overseas départements count as home) is not decided here."
+  },
+  {
+   "type": "other",
+   "note": "Powers in this frame (GW codes straight from ruledby, names = that frame's cntry_name): gw-900 Australia; gw-211 Belgium; gw-220 France; gw-210 Netherlands; gw-235 Portugal; gw-365 Russia (Soviet Union); gw-560 South Africa; gw-230 Spain; gw-200 United Kingdom; gw-2 United States of America. The same id keeps the same colour across frames; successor states with new GW codes (e.g. gw-255 vs gw-260) get different colours unless the author maps them."
+  },
+  {
+   "type": "other",
+   "id": "gw-255",
+   "name": "Germany (Prussia)",
+   "note": "In the 1923 frame (independent) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-260 German Federal Republic 53%; gw-265 German Democratic Republic 23%; gw-290 Poland 21%; gw-365 Russia (Soviet Union) 3%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-291",
+   "name": "Danzig",
+   "note": "In the 1923 frame (mandate, gw-0) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-290 Poland 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-366",
+   "name": "Estonia",
+   "note": "In the 1923 frame (independent) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-365 Russia (Soviet Union) 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-367",
+   "name": "Latvia",
+   "note": "In the 1923 frame (independent) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-365 Russia (Soviet Union) 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-368",
+   "name": "Lithuania",
+   "note": "In the 1923 frame (independent) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-365 Russia (Soviet Union) 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-439",
+   "name": "Burkina Faso (Upper Volta)",
+   "note": "In the 1923 frame (colony, gw-220) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-432 Mali 18%; gw-436 Niger 28%; gw-437 Cote D'Ivoire 54%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-713",
+   "name": "Taiwan",
+   "note": "In the 1923 frame (colony, gw-740) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-710 China 100%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-730",
+   "name": "Korea",
+   "note": "In the 1923 frame (colony, gw-740) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-731 Korea, People's Republic of 56%; gw-732 Korea, Republic of 44%. Check the transition and whether the merge/split matches the author's reading."
+  },
+  {
+   "type": "other",
+   "id": "gw-7351",
+   "name": "Southern Sakhalin Island",
+   "note": "In the 1923 frame (colony, gw-740) but has no CShapes record on 1945-12-31. Its 1923 area now lies in: gw-365 Russia (Soviet Union) 100%. Check the transition and whether the merge/split matches the author's reading."
+  }
+ ]
+}

@@ -41,12 +41,44 @@ const RAMP = d3.scaleLinear().domain([0, 0.25, 0.5, 0.75, 1])
   .range(['#e5c992', '#d4ab74', '#b08354', '#764b2c', '#3b2414']).interpolate(d3.interpolateLab).clamp(true);
 const HATCH_BANDS = [0.25, 0.5, 0.75];
 
+// Act II: the former colonial power's fixed colour. It is never a fill (fills are the
+// export-share ink): it is a thin band just inside the power's homeland outline, and a
+// small chip beside the country name. Each demo power takes the Act I colour of the core
+// empire whose homeland outline it sits on (Code/data/act1-frames.json powers[], core),
+// so one colour names the same homeland in both acts. Values are read from the catalog
+// at run time when it is loaded; these copies are the fallback (identical on 2026-12-02).
+// The colour follows the homeland, not the demo power: Power E sits on NLD + ESP in the
+// demo data, so the Netherlands keeps its Act I mauve and Spain its Act I gamboge.
+const HOME_INK = {
+  GBR: { gw: 'gw-200', color: '#e6b0a0', home: '#c97a66' },   // United Kingdom
+  FRA: { gw: 'gw-220', color: '#a9bfce', home: '#7393ab' },   // France
+  PRT: { gw: 'gw-235', color: '#85ccc0', home: '#26a393' },   // Portugal
+  BEL: { gw: 'gw-211', color: '#b4c697', home: '#86a06b' },   // Belgium
+  NLD: { gw: 'gw-210', color: '#c6afcb', home: '#9a7fa5' },   // Netherlands
+  ESP: { gw: 'gw-230', color: '#e8cd85', home: '#cda44f' },   // Spain
+};
+// Demo power → its homelands (as in demo-data.js POWERS); a power is marked only if every
+// homeland has an Act I core colour.
+const FORMER = { A: ['GBR'], B: ['FRA'], C: ['PRT'], D: ['BEL'], E: ['NLD', 'ESP'] };
+function formerInk(pid, app, homeId) {
+  const homes = FORMER[pid]; if (!homes) return null;
+  const f = HOME_INK[homeId && homes.includes(homeId) ? homeId : homes[0]]; if (!f) return null;
+  const reg = app && app.history && app.history.registry && app.history.registry.get(f.gw);
+  return { color: (reg && reg.color) || f.color, home: (reg && reg.home) || f.home };
+}
+
 // ── Sea by year ──────────────────────────────────────────────────────────────
 // Three radial stops (centre, middle, rim) interpolated in Lab between style 2's
-// pale grey-green sea (1763) and style 1's deep blue sea (Present = 2025).
+// pale grey-green sea (1763) and a quiet grey-blue for the present (2025).
+// The range is deliberately narrow (about 12 L* from 1763 to today, at most ~4 ΔE
+// between neighbouring keyframes): the sea darkens gently as a background and never
+// competes with the land. Dark sea names hold ≥ 4.5:1 on the bare sea at every
+// year, so the names keep one style (dark ink on a pale halo) through all frames.
+// (Before 2026-12-02 the sea ran to #5f8496 and names flipped to light ink on a dark
+// halo from 1960 on, which made the 1960 names look different from other years.)
 const SEA_Y0 = 1763, SEA_Y1 = 2025;
 const SEA_FROM = ['#dbe3d9', '#d4ddd3', '#c9d4c9'];
-const SEA_TO = ['#7fa1ad', '#5f8496', '#3f6175'];
+const SEA_TO = ['#bccbcc', '#aabdc1', '#97adb4'];
 const SEA_DARK_INK = '#1f3138', SEA_LIGHT_INK = '#f6f2e6', SEA_SHALLOW = '#f2f4ec';
 
 // Monotone cubic (Fritsch–Carlson) through control points: a slow start (1763–1826
@@ -213,14 +245,20 @@ const theme = {
 
   // Phone: the plate is drawn wider than the screen. The crop falls on the open
   // Pacific (and Alaska's tip), so Africa–Eurasia–Oceania fill the width and the map
-  // is about twice the area of a fitted strip; it sits centred between the chrome.
+  // is about twice the area of a fitted strip. The phone legend is folded by default (one
+  // toggle above the timeline), so the map is centred between the world hint and that
+  // toggle instead of leaving the legend's space empty; an opened legend lies over it.
   worldInsets(w, h, narrow) {
     if (!narrow) return { top: 96, right: 40, bottom: 120, left: 40 };
     const Wm = w * 360 / 268, Hm = Wm / 2.0536;
-    const top = 168, legendTop = h - 80 - 214;     // under the world hint, above the legend
-    const yc = Math.round(Math.max(top + Hm / 2 + 8, (top + legendTop) / 2));
+    const top = 168, toggleTop = h - 112;          // under the world hint, above the legend toggle
+    const yc = Math.round(Math.max(top + Hm / 2 + 8, (top + toggleTop) / 2));
     return { left: -Wm * (180 - 112) / 360, right: -Wm * (180 - 156) / 360, top: yc - Hm / 2 - 4, bottom: h - yc - Hm / 2 - 4 };
   },
+  // Phone camera frames [west, south, east, north]. Europe: the whole region at 390 px left
+  // Germany about 40 px wide; this frame holds every core homeland in Europe (Portugal to
+  // Denmark and Italy) with Germany near the centre. Pan or pinch for the rest.
+  narrowRegionBBox: { europe: [-10.5, 36, 24.5, 58.5] },
   regionInsets: (w, h, narrow) => narrow ? { top: 170, right: 24, bottom: 150, left: 24 } : { top: 144, right: 64, bottom: 128, left: 64 },
   cardInsets: (w, h, narrow) => narrow ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: 136, right: 24, bottom: 104, left: 24 },
 
@@ -268,6 +306,7 @@ const theme = {
       frontier: el('g', { class: 'pl-frontier' }),
       light: el('g', { class: 'pl-light', 'aria-hidden': 'true' }), rims: el('g', { class: 'pl-rims', 'aria-hidden': 'true' }),
       regionLabels: el('g', { class: 'pl-region-labels' }),
+      former: el('g', { class: 'pl-former', 'aria-hidden': 'true' }),
     };
     vp.insertBefore(this.g.sea, before('.layer-land'));
     app.layers.settler.node().insertBefore(this.g.hatch, app.layers.settler.node().firstChild);
@@ -275,6 +314,9 @@ const theme = {
     vp.insertBefore(this.g.regionLabels, before('.layer-maplabels'));   // under the veil: dimmed with the rest
     vp.insertBefore(this.g.light, before('.layer-maplabels'));
     vp.insertBefore(this.g.rims, before('.layer-maplabels'));
+    // Act II former-power bands sit over the spotlight rim, so a coastline band is not
+    // hidden under the rim's glow in a region view.
+    vp.insertBefore(this.g.former, before('.layer-maplabels'));
     const hover = el('g', { class: 'pl-hover' }, this.g.rims);
     const rim = el('g', { class: 'pl-rim' }, this.g.rims);
     this.p = {
@@ -311,6 +353,36 @@ const theme = {
       return [r.id, ctx.topojson.merge(ctx.topo, geoms.geometries.filter(g => ids.has(g.properties.id)))];
     }));
     this.hatchRows = ctx.countries.map(c => ({ c, st: statusFor(c, 2) })).filter(r => r.st.kind === 'share' && r.st.value >= HATCH_BANDS[0]);
+    // Act II former-power marks: the demo powers' homelands, plus any country whose Act II
+    // status names its former power (st.former; the demo data has none yet, see report).
+    this.formerRows = ctx.countries.map(c => {
+      const home = ctx.powers.find(p => p.homes.includes(c.id));
+      const pid = home ? home.id : statusFor(c, 2).former;
+      return pid && FORMER[pid] ? { c, pid, home: !!home, homeId: home ? c.id : FORMER[pid][0] } : null;
+    }).filter(Boolean);
+    this.formerById = new Map(this.formerRows.map(r => [r.c.id, r]));
+    const powerName = id => (ctx.powers.find(p => p.id === id) || {}).name || id;
+    app.labelSel.filter(d => d.kind === 'country' && this.formerById.has(d.id)).each(function (d) {
+      const r = theme.formerById.get(d.id);
+      // The basemap's label point for a dissolved country can fall on an outlying island
+      // (PRT's is on Madeira); a chip there would sit far from the homeland. Move these
+      // few names to the centre of their largest polygon. Geometry and data are unchanged.
+      const g = d.c && d.c.feature && d.c.feature.geometry;
+      if (g && d.lonlat && /Polygon$/.test(g.type)) {
+        const polys = g.type === 'Polygon' ? [g] : g.coordinates.map(cs => ({ type: 'Polygon', coordinates: cs }));
+        const big = polys.reduce((a, b) => d3.geoArea(b) > d3.geoArea(a) ? b : a);
+        if (!d3.geoContains(big, d.lonlat)) d.lonlat = d3.geoCentroid(big);
+      }
+      this.dataset.former = r.pid;
+      const chip = document.createElementNS(SVGNS, 'rect');
+      chip.setAttribute('class', 'pl-chip'); chip.setAttribute('width', 8); chip.setAttribute('height', 8); chip.setAttribute('y', -4.5);
+      chip.dataset.former = r.pid;
+      chip.dataset.home = r.homeId;
+      this.insertBefore(chip, this.firstChild);
+      const t = document.createElementNS(SVGNS, 'title');
+      t.textContent = r.home ? `Homeland of ${powerName(r.pid)}, a former colonial power (demo)` : `Former colonial power: ${powerName(r.pid)} (demo)`;
+      chip.appendChild(t);
+    });
 
     // Chrome.
     root.querySelector('.mod-back-icon').innerHTML = BACK_ICON;
@@ -546,12 +618,42 @@ const theme = {
     d3.select(this.g.hatch).selectAll('path').data(this.hatchRows, r => r.c.id).join('path')
       .attr('d', r => path(r.c.feature))
       .attr('fill', r => `url(#pl-hatch-${HATCH_BANDS.filter(t => r.st.value >= t).length})`);
+    this.drawFormer(ctx);
     const [[sx0], [sx1]] = path.bounds({ type: 'Sphere' });
     this.mapScale = Math.min(1, (sx1 - sx0) / 1360);
     this.drawLabels(ctx);
     this.drawDegrees(ctx);
     this.setLight(ctx, app.state.view === 'region' ? app.state.regionId : this._lightId);
     if (this._hoverId) { const d = this.rimD.get(this._hoverId) || ''; P.hover.setAttribute('d', d); P.hoverHalo.setAttribute('d', d); }
+  },
+
+  // Act II: a band of the former power's colour just inside each marked outline (the
+  // stroke is clipped to its own shape, so it never spills onto a neighbour's share
+  // ink), and the chip beside the country's name.
+  drawFormer(ctx) {
+    const { path, app } = ctx;
+    if (!this.formerRows) return;
+    const defs = ctx.defs;
+    defs.selectAll('clipPath.pl-former-clip').data(this.formerRows, r => r.c.id).join(enter => enter.append('clipPath').attr('class', 'pl-former-clip')
+      .attr('id', r => `pl-fclip-${r.c.id}`).call(cp => cp.append('path')))
+      .select('path').attr('d', r => path(r.c.feature));
+    d3.select(this.g.former).selectAll('path').data(this.formerRows, r => r.c.id).join('path')
+      .attr('class', r => `pl-former-band${r.home ? ' is-home' : ''}`)
+      .attr('data-former', r => r.pid).attr('data-id', r => r.c.id)
+      .attr('clip-path', r => `url(#pl-fclip-${r.c.id})`)
+      .attr('d', r => path(r.c.feature))
+      .style('stroke', r => formerInk(r.pid, app, r.homeId).home);
+    this.placeChips(ctx);
+  },
+  placeChips(ctx) {
+    const app = ctx.app;
+    app.labelSel.filter(function () { return !!this.dataset.former; }).each(function () {
+      const chip = this.querySelector('.pl-chip'), text = this.querySelector('text');
+      let w = 0; try { w = text.getComputedTextLength(); } catch (_) { /* not laid out */ }
+      if (!w) w = (text.textContent || '').length * 6;
+      chip.setAttribute('x', (-w / 2 - 12).toFixed(1));
+      chip.style.fill = formerInk(chip.dataset.former, app, chip.dataset.home).home;
+    });
   },
 
   drawLabels(ctx) {
@@ -606,7 +708,7 @@ const theme = {
   // at world view, drop the few numbers that would sit under a panel
   cullDegrees(app) {
     if (!this.degSel || app.state.view !== 'world') return;
-    const boxes = ['.mod-header', '.mod-year', '.mod-acts', '.mod-legend', '.mod-scene-note', '.mod-world-hint', '.mod-timeline']
+    const boxes = ['.mod-header', '.mod-year', '.mod-acts', '.mod-legend', '.mod-legend-toggle', '.mod-scene-note', '.mod-world-hint', '.mod-timeline']
       .map(s => app.root.querySelector(s)).filter(Boolean).map(n => n.getBoundingClientRect()).filter(r => r.width);
     this.degSel.each(function () {
       this.classList.remove('is-covered');
@@ -746,7 +848,19 @@ const theme = {
         <li class="lg-row lg-settler">${swatch(P.na, SETTLER_LINES)}<span>Settler-colonial state</span></li>
       </ul>
       <div class="lg-lines"><span><svg viewBox="0 0 26 8"><path d="M1 4H25" stroke="#6e2418" stroke-width="2.2" stroke-dasharray="5 2.6"/></svg>Former imperial frontier</span></div>
-      <div class="lg-foot">Demo data · invented shares</div>`;
+      <section class="pl-former-key" aria-label="Former colonial power, demo">
+        <div class="pl-former-head"><span>Former colonial power</span><em>outline &amp; name chip · demo</em></div>
+        <ul class="pl-former-list">${ctx.powers.filter(p => FORMER[p.id]).map(p => {
+          // One outlined swatch per homeland (Power E: Netherlands mauve and Spain gamboge).
+          const sws = FORMER[p.id].map(h => {
+            const ink = formerInk(p.id, ctx.app, h);
+            return `<span class="lg-swatch" data-home="${h}"><svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="14" fill="${P.na}"/><rect x="1.6" y="1.6" width="18.8" height="10.8" fill="none" stroke="${ink.home}" stroke-width="2.2"/><rect x=".5" y=".5" width="21" height="13" class="pl-sw-rule"/></svg></span>`;
+          }).join('');
+          return `<li data-former="${p.id}">${sws}<span>${ctx.esc(p.name)}</span></li>`;
+        }).join('')}</ul>
+        <div class="pl-former-note">Each homeland keeps its Act I colour · not a trade value</div>
+      </section>
+      <div class="lg-foot">Demo data · invented shares and powers</div>`;
   },
 
   renderCard(ev, region, ctx) {
