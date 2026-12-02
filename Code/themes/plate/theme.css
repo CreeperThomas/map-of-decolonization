@@ -120,6 +120,12 @@
 [data-theme="plate"] .pl-rim-line { stroke: var(--carmine); stroke-width: calc(var(--inv-k, 1) * 2px); }
 .mod-app[data-theme="plate"].pl-lit .pl-rim path { opacity: 1; stroke-dashoffset: 0; transition: opacity .15s ease, stroke-dashoffset .5s cubic-bezier(.45,0,.2,1); }
 .mod-app[data-theme="plate"].pl-rim-reset .pl-rim path { transition: none !important; opacity: 0; stroke-dashoffset: 1; }
+/* Act I source layer (2026-12-02, after the archived Lantern style): a darker veil, a lighter
+   region and a warm glow on the rim once landed. */
+.mod-app[data-theme="plate"][data-history].pl-veil .pl-hole { fill-opacity: .5; }
+.mod-app[data-theme="plate"][data-history].pl-lit .pl-wash { fill-opacity: .22; }
+.mod-app[data-theme="plate"][data-history].pl-lit:not(.is-flying) .pl-rims { filter: drop-shadow(0 0 3px rgba(255, 170, 80, .85)); }
+[data-theme="plate"] .pl-light, [data-theme="plate"] .pl-rims { pointer-events: none; }
 /* world hover: a thin rim previews the region */
 [data-theme="plate"] .pl-hover path { fill: none; stroke-linejoin: round; opacity: 0; transition: opacity .15s ease; }
 [data-theme="plate"] .pl-hover-halo { stroke: var(--light); stroke-opacity: .6; stroke-width: 4px; }

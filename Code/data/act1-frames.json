@@ -133,9 +133,9 @@
       "id": "gw-325",
       "name": "Italy",
       "core": true,
-      "wash": "terre verte",
-      "color": "#b7ab76",
-      "home": "#8b7f34",
+      "wash": "Italian green (author's request 2026-12-02; CIEDE2000 >= 10 to every other wash)",
+      "color": "#88d38d",
+      "home": "#317247",
       "homes": [
         "gw-325",
         "clio-kingdom-of-sardinia"
@@ -297,6 +297,15 @@
   },
   "labelPoints": {
     "_note": "Display-only label points: featureId -> [{ \"at\": [lon, lat], \"from\"?, \"to\"?, \"review\": true, \"note\" }], dates compared with the frame snapshot like displayNames. Moves the map name and homeland dot only; geometry, status, fill and the source's own label property are unchanged. Every entry is for the author to confirm.",
+    "gw-365": [
+      {
+        "at": [90, 56],
+        "from": "1922-12-30",
+        "to": "1991-12-26",
+        "review": true,
+        "note": "Author 2026-12-02: the Soviet Union's name sits in the middle of the country (the CShapes label point is near Moscow); the faded flag sits to the west instead."
+      }
+    ],
     "clio-dutch-republic": [
       {
         "at": [5.3, 52.2],

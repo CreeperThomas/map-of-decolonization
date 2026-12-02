@@ -11,6 +11,10 @@
 //   · split / merge / reshaped / removed units → old shapes fade out locally, new
 //     shapes fade in (old first);
 //   · different source families or no correspondence → snapshot crossfade.
+//   · local switches spread rather than fade (2026-12-02): up to SPREAD.max changed units are
+//     revealed by a growing soft-edged mask, from the unit's old outline when its geometry
+//     changed (the border pushes outward), else from its label point; a kept outline whose
+//     wash changes gets the new colour spreading from the label point. The rest fade as before.
 // Scrubbing the timeline switches instantly (latest year wins); reduced motion too.
 //
 // Contracts (2026-12-02, history-a):
@@ -39,7 +43,8 @@
 // Change marks (2026-12-02, history-b). Only between two snapshots of the same source family
 // (never on a source crossfade such as 1826 → 1914 or 1991 → Present):
 //   · g.history-marks (map space, above the washes) holds path.history-mark.history-change
-//     [data-id]: a carmine outline on every unit of the new frame whose status, administering
+//     [data-id]: a glowing outline (deeper tone of the new wash, filter #history-glow; carmine
+//     before 2026-12-02) on every unit of the new frame whose status, administering
 //     power, display name, wash or geometry differs from the previous snapshot (or that is new).
 //     It rises with the incoming shapes and fades out by ≈1.8 × cfg.timing.transition.
 //   · path.history-mark.history-ghost[data-id]: the previous snapshot's outline of a unit
@@ -58,7 +63,15 @@
 //   · Catalog powers[].outlineHomes = [{ id, from?, to? }]: units drawn with an outline in the
 //     power's homeland colour instead of a fill (FRG / GDR for Germany), as
 //     path.history-overlay.history-outline[data-power][data-id] inside the frame group.
+//
+// Flag watermarks (history-flags.js; every flag entry review: true). Inside each frame group, above
+// washes and overlays, below labels and marks: g.history-flags (pointer-events none) holds, per core
+// power with a coloured homeland, a faint blurred glow in the homeland colour and its flag (clipped to
+// the homeland units, opacity .3, multiply, radial-gradient feather). It fades with the frame's own
+// transition and is redrawn on resize. ?flags=0 turns it off.
 // ─────────────────────────────────────────────────────────────────────────────
+import { drawFlagLayer } from './history-flags.js';
+
 const POWER_COLORS = [
   '#c98270', '#84a7bd', '#d5af61', '#92a876', '#ae91b4', '#78aaa3',
   '#cc91a4', '#a79d84', '#8f9ac4', '#bf9a72', '#b7af7b', '#89a188',
@@ -85,6 +98,9 @@ const OTHER_STATUSES = new Set(['disputed', 'indeterminate']);
 // is visible from the start and gone by 1.5 ×.
 const MARKS = { changeIn: 0.3, changeRise: 0.25, changeHold: 0.55, changeFade: 0.7, ghostHold: 0.6, ghostFade: 0.9 };
 const RECORD_START = /(\d{4}-\d{2}-\d{2})→/;
+// Spreading washes in a local switch: at most `max` units get a growing mask (the rest fade as
+// before); `soft` is the blur (map units) of the mask's edge.
+const SPREAD = { max: 80, soft: 6 };
 
 // FNV-1a over rounded coordinates: identical source geometry → identical signature.
 function geometrySignature(g) {
@@ -177,6 +193,7 @@ export class HistoricalMap {
       .filter(([id, rules]) => !id.startsWith('_') && Array.isArray(rules)));
     this.changeInfo = null;
     this.transitionHooks = [];
+    this.flagsOn = new URLSearchParams(location.search).get('flags') !== '0';
     this.settledRevision = -1;        // sync revision whose 'history-frame' was emitted
     this.parsed = new Map();          // file → parsed frame (LRU, CACHE_FRAMES)
     this.loading = new Map();         // file → in-flight promise
@@ -191,6 +208,27 @@ export class HistoricalMap {
     this.shapes = app.viewport.insert('g', '.layer-maplabels').attr('class', 'history-shapes');
     // Change outlines and ghosts of old outlines, above the washes, below the place names.
     this.marks = app.viewport.insert('g', '.layer-maplabels').attr('class', 'history-marks').attr('aria-hidden', 'true');
+    // A theme's region spotlight (Atlas Plate: veil, rim, then the Act II former-power bands) must
+    // cover the Act I washes too: lift those groups above the layers inserted here, same order.
+    const vp = app.viewport.node();
+    for (const sel of ['.pl-light', '.pl-rims', '.pl-former']) {
+      const node = vp.querySelector(`:scope > ${sel}`);
+      if (node) vp.insertBefore(node, vp.querySelector(':scope > .layer-maplabels'));
+    }
+    this.spreadSerial = 0;
+    // Shared filters: the soft edge of a spreading mask, and the glow of a change outline (a halo
+    // of the stroke colour plus a light core line).
+    if (!app.svg.select('#history-spread-soft').node()) {
+      const defs = app.svg.select('defs');
+      defs.append('filter').attr('id', 'history-spread-soft')
+        .attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%')
+        .append('feGaussianBlur').attr('stdDeviation', SPREAD.soft);
+      defs.append('filter').attr('id', 'history-glow')
+        .attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%')
+        .html('<feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="halo"></feGaussianBlur>'
+          + '<feColorMatrix in="SourceGraphic" type="matrix" values=".3 0 0 0 .7  0 .3 0 0 .7  0 0 .3 0 .7  0 0 0 1 0" result="core"></feColorMatrix>'
+          + '<feMerge><feMergeNode in="halo"></feMergeNode><feMergeNode in="halo"></feMergeNode><feMergeNode in="core"></feMergeNode></feMerge>');
+    }
     // Engraved hatch for "Status unverified" (grey + fine diagonal ink), distinct from no-record land.
     if (!app.svg.select('#history-unverified').node()) {
       app.svg.select('defs').append('pattern').attr('id', 'history-unverified')
@@ -544,7 +582,8 @@ export class HistoricalMap {
     const draw = (list, cls) => this.marks.selectAll(`path.${cls}`).data(list, d => d.properties.id)
       .join('path').attr('class', `history-mark ${cls}`).attr('data-id', d => d.properties.id)
       .attr('d', d => this.pathFor(d).d);
-    const change = draw(delta.changed, 'history-change');
+    const change = draw(delta.changed, 'history-change')
+      .style('stroke', d => this.glowColour(d)).attr('filter', 'url(#history-glow)');
     if (staticMarks) { change.classed('is-static', true); return true; }
     const T = this.motion(scale).fill;          // = cfg.timing.transition × scale
     change.style('opacity', 0)
@@ -889,6 +928,83 @@ export class HistoricalMap {
     return entry;
   }
 
+  // Which changed units get a spreading wash in this switch (local mode only): new shapes and
+  // kept outlines whose plain colour changes, largest first, at most SPREAD.max. Per unit:
+  // origin (label point, map space), radius that covers its bounds from there, and the old
+  // outline of the same id when its geometry changed (the spread then starts from that border).
+  spreadPlan(features, kept, startFill, oldNodes) {
+    const plan = new Map();
+    const { path, projection } = this.app;
+    const list = features.filter(d => {
+      const id = d.properties.id;
+      if (!kept.has(id)) return true;
+      const a = startFill.get(id), b = d.fillTarget;
+      return a !== b && !isPaint(a) && !isPaint(b);
+    }).sort((a, b) => this.pathFor(b).area - this.pathFor(a).area).slice(0, SPREAD.max);
+    for (const d of list) {
+      const [[x0, y0], [x1, y1]] = path.bounds(d);
+      if (![x0, y0, x1, y1].every(Number.isFinite)) continue;
+      const at = this.labelAt(d);
+      let origin = Array.isArray(at) && at.length === 2 && at.every(Number.isFinite) ? projection(at) : null;
+      if (!origin?.every(Number.isFinite)) origin = path.centroid(d);
+      if (!origin?.every(Number.isFinite)) continue;
+      const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) + 4;
+      const id = d.properties.id;
+      const oldD = !kept.has(id) && oldNodes.get(id)?.getAttribute('d') || null;
+      plan.set(id, { origin, R, box: [x0 - R, y0 - R, x1 - x0 + 2 * R, y1 - y0 + 2 * R], oldD });
+    }
+    return plan;
+  }
+
+  spreadMask(defs, plan) {
+    const id = `history-spread-${++this.spreadSerial}`;
+    const [x, y, w, h] = plan.box;
+    const g = defs.append('mask').attr('id', id).attr('maskUnits', 'userSpaceOnUse')
+      .attr('x', x).attr('y', y).attr('width', w).attr('height', h)
+      .append('g').attr('filter', 'url(#history-spread-soft)');
+    return { id, g };
+  }
+
+  // A new shape revealed by a growing soft mask: from its old outline (same id, the border pushes
+  // outward) or, for a unit that had none, a disc growing from its label point.
+  spreadShape(defs, node, d, plan, duration) {
+    const { id, g } = this.spreadMask(defs, plan);
+    const grow = plan.oldD
+      ? g.append('path').attr('d', plan.oldD).attr('fill', '#fff').attr('stroke', '#fff')
+        .attr('stroke-linejoin', 'round').attr('stroke-width', 0).transition('frame').attr('stroke-width', plan.R * 2)
+      : g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', '#fff')
+        .transition('frame').attr('r', plan.R * 1.15);
+    grow.duration(duration).ease(this.d3.easeCubicOut);
+    node.setAttribute('mask', `url(#${id})`);
+  }
+
+  // A kept outline whose wash changes: the new colour spreads from the label point over the old
+  // one (a transient copy of the shape above it, masked by a growing disc).
+  spreadWash(defs, node, d, plan, duration) {
+    const { id, g } = this.spreadMask(defs, plan);
+    g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', '#fff')
+      .transition('frame').duration(duration).ease(this.d3.easeCubicOut).attr('r', plan.R * 1.15);
+    const copy = document.createElementNS(SVG, 'path');
+    copy.setAttribute('class', 'history-spread history-transient');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('d', node.getAttribute('d'));
+    copy.setAttribute('fill', d.fillTarget);
+    copy.setAttribute('mask', `url(#${id})`);
+    node.after(copy);
+  }
+
+  // The change outline's colour: a deeper, more saturated version of the unit's new wash; the
+  // glow filter adds a soft halo of it and a light core line (a lit front on the paper map).
+  glowColour(d) {
+    const fill = this.fill(d.properties);
+    if (isPaint(fill)) return '#8a6a4a';
+    const c = this.d3.hcl(fill);
+    if (!Number.isFinite(c.h)) return this.d3.hcl(c.l - 25, 0, 0).formatHex();
+    c.c = Math.max(c.c, 28) + 14;
+    c.l = Math.max(c.l - 20, 30);
+    return c.formatHex();
+  }
+
   // Width of a unit's projected bounds (map space, cached with its path).
   pathWidth(feature) {
     const entry = this.pathFor(feature);
@@ -921,9 +1037,10 @@ export class HistoricalMap {
     });
     if (this.group) {
       this.group.interrupt('frame').style('opacity', 1);
+      this.group.selectAll('g.history-flags').interrupt('frame').style('opacity', null);
       // Overlays (settler / occupied hatches) keep their pattern fill; only washes have a target.
       this.group.selectAll('path').interrupt('frame').style('opacity', null)
-        .filter('.history-territory').attr('fill', d => d.fillTarget);
+        .filter('.history-territory').attr('fill', d => d.fillTarget).attr('mask', null);
     }
     // Hooks may add transient marks anywhere in the map (class history-transient, e.g. a ghost
     // outline or a change stroke); they never outlive a switch.
@@ -1025,6 +1142,7 @@ export class HistoricalMap {
         .attr('data-power', d => this.outlineOf(d.properties))
         .style('--history-outline', d => this.display(this.outlineOf(d.properties)).home),
     ];
+    const flagLayer = this.drawFlags(group, features);
     // Units whose shown state changes in this switch: new geometry, or a different wash.
     const changed = new Set(features.filter(d => !kept.has(d.properties.id)
       || startFill.get(d.properties.id) !== d.fillTarget).map(d => d.properties.id));
@@ -1057,10 +1175,20 @@ export class HistoricalMap {
       old.transition('frame').duration(M.snapshot).ease(d3.easeCubicInOut).style('opacity', 0);
       total = M.snapshot;
     } else {
-      // Kept outlines: the wash changes inside the same border.
+      // Spreading washes (2026-12-02, author's request: ink spreading / a front line moving):
+      // up to SPREAD.max changed units get a soft-edged mask that grows instead of a fade.
+      const spread = this.spreadPlan(features, kept, startFill, oldNodes);
+      const defs = spread.size ? group.insert('defs', ':first-child').attr('class', 'history-transient') : null;
+      // Kept outlines: the wash changes inside the same border (spreading from the label point
+      // when the unit has a spread slot, else a plain colour tween).
       paths.filter(d => kept.has(d.properties.id))
         .attr('fill', d => startFill.get(d.properties.id))
         .filter(d => startFill.get(d.properties.id) !== d.fillTarget)
+        .each((d, i, nodes) => {
+          const plan = spread.get(d.properties.id);
+          if (plan) this.spreadWash(defs, nodes[i], d, plan, M.fill);
+        })
+        .filter(d => !spread.has(d.properties.id))
         .transition('frame').duration(M.fill).ease(d3.easeCubicInOut)
         .attrTween('fill', d => {
           const a = startFill.get(d.properties.id), b = d.fillTarget;
@@ -1068,9 +1196,14 @@ export class HistoricalMap {
           if (isPaint(a) || isPaint(b)) return t => (t < 0.5 ? a : b);
           return d3.interpolateLab(a, b);
         });
-      // Old shapes leave first, then the new ones arrive in the same place.
+      // Old shapes leave first, then the new ones arrive in the same place. New shapes with a
+      // spread slot are revealed by their growing mask (from the old outline of the same unit
+      // when there was one, so an expansion pushes out from its old border).
       old.selectAll('path').transition('frame').duration(M.out).ease(d3.easeCubicIn).style('opacity', 0);
-      paths.filter(d => !kept.has(d.properties.id)).attr('fill', d => d.fillTarget).style('opacity', 0)
+      const added = paths.filter(d => !kept.has(d.properties.id)).attr('fill', d => d.fillTarget);
+      added.filter(d => spread.has(d.properties.id))
+        .each((d, i, nodes) => this.spreadShape(defs, nodes[i], d, spread.get(d.properties.id), M.inDelay + M.in));
+      added.filter(d => !spread.has(d.properties.id)).style('opacity', 0)
         .transition('frame').delay(M.inDelay).duration(M.in).ease(d3.easeCubicOut).style('opacity', 1);
       // A hatch that was already there on the same outline stays; new hatches arrive with the new shapes.
       for (const sel of overlays) {
@@ -1078,6 +1211,8 @@ export class HistoricalMap {
           .style('opacity', 0)
           .transition('frame').delay(M.inDelay).duration(M.in).style('opacity', 1);
       }
+      old.selectAll('g.history-flags').transition('frame').duration(M.out).ease(d3.easeCubicIn).style('opacity', 0);
+      flagLayer?.style('opacity', 0).transition('frame').delay(M.inDelay).duration(M.in).style('opacity', 1);
       total = Math.max(M.fill, M.inDelay + M.in, M.out);
     }
     // Extension point (history-b): hooks may draw transient marks and extend the switch.
@@ -1266,9 +1401,6 @@ export class HistoricalMap {
     this.positionLabels();
   }
 
-  // Second-choice label points (map space) for a big unit: the centre of its largest polygon,
-  // and points a quarter of that polygon's width to either side, each kept only when it lies
-  // inside the polygon. Display only; computed once per projection.
   // The label point for a unit in this frame: a catalog labelPoints rule, else the source's.
   labelAt(feature) {
     const rules = this.labelPoints[feature.properties.id];
@@ -1280,6 +1412,8 @@ export class HistoricalMap {
     return feature.properties.label;
   }
 
+  // Second-choice label point (map space) for a big unit: the centre of its largest polygon,
+  // kept only when it lies inside that polygon. Display only; computed once per projection.
   altLabelPoints(feature) {
     const key = `${this.app.width}x${this.app.height}`;
     if (feature.altPointsFor === key) return feature.altPoints;
@@ -1290,20 +1424,23 @@ export class HistoricalMap {
       const area = poly => this.app.path.area(poly);
       let big = polys[0], bigArea = area(big);
       for (const poly of polys.slice(1)) { const a = area(poly); if (a > bigArea) { big = poly; bigArea = a; } }
+      // One fixed second spot: the centre of the largest polygon (same geometry → same point).
       const c = d3.geoCentroid(big);
-      if (c?.every(Number.isFinite)) {
-        const [[w], [e]] = d3.geoBounds(big);
-        const q = e > w ? (e - w) / 4 : 0;
-        for (const ll of [c, [c[0] + q, c[1]], [c[0] - q, c[1]]]) {
-          if (!d3.geoContains(big, ll)) continue;
-          const xy = this.app.projection(ll);
-          if (xy?.every(Number.isFinite)) points.push(xy);
-        }
+      if (c?.every(Number.isFinite) && d3.geoContains(big, c)) {
+        const xy = this.app.projection(c);
+        if (xy?.every(Number.isFinite)) points.push(xy);
       }
     }
     feature.altPointsFor = key;
     feature.altPoints = points;
     return points;
+  }
+
+  // Flag watermark layer of a frame group (see the header); null when off or on failure.
+  drawFlags(group, features) {
+    group?.selectAll('g.history-flags').remove();
+    if (!this.flagsOn || !group) return null;
+    try { return drawFlagLayer(this, group, features); } catch (error) { console.warn('History flags failed', error); return null; }
   }
 
   redraw() {
@@ -1312,6 +1449,7 @@ export class HistoricalMap {
     this.clearMarks();
     this.dCache.clear();
     this.shapes.selectAll('path').attr('d', d => this.pathFor(d).d);
+    if (this.group) this.drawFlags(this.group, this.frame.features);
     this.measureLabels();
     this.chromeAt = 0;
     this.layoutLabels();
@@ -1358,6 +1496,16 @@ export class HistoricalMap {
       const back = projection(ll);
       return !!back && Math.abs(back[0] - p[0]) + Math.abs(back[1] - p[1]) < 1;
     };
+    // Region view: names outside the active region are dimmed (by bbox of the label point).
+    const region = this.app.state.view === 'region' && this.app.regionById?.get(this.app.state.regionId);
+    const box = region?.bbox;
+    const outside = f => {
+      if (!box) return false;
+      const ll = this.labelAt(f);
+      if (!Array.isArray(ll) || !ll.every(Number.isFinite)) return false;
+      return ll[0] < box[0] || ll[0] > box[2] || ll[1] < box[1] || ll[1] > box[3];
+    };
+    for (const node of this.labelOrder) node.classList.toggle('is-outside-region', outside(node.__data__));
     const placed = [];
     // Dots of small units are fixed points: text placed later must not cover them. Homeland
     // dots too, once the homelands have been laid out (below): no other unit's name may
@@ -1397,11 +1545,14 @@ export class HistoricalMap {
       // Tiny units stay dots at world view; their names unfold once zoomed in.
       let useShort = false;
       if (!f.tiny || zoomed) {
+        // Names sit centred on their point (dy 3) and never slide up or down to dodge a
+        // neighbour: a name that does not fit becomes a dot instead, so the same country's name
+        // is in the same place in every frame. Only tiny units (drawn as a dot) put their name
+        // just below or above the dot once zoomed in.
         const fit = (textWidth, px, py, alt) => {
           const w = textWidth + 5;
-          const outside = !alt && (f.tiny || f.area * t.k * t.k < w * 12);
-          const offsets = alt ? [3, -10, 13] : outside ? [13, -10] : [3, 13, -10];
-          if (!alt && !f.dx && offsets.includes(f.dy)) offsets.unshift(f.dy);   // hysteresis: keep the last spot
+          const offsets = !alt && f.tiny ? [13, -10] : [3];
+          if (!alt && f.tiny && offsets.includes(f.dy)) offsets.unshift(f.dy);   // hysteresis: keep the last spot
           return offsets.find(offset => {
             const box = [px - w / 2, py + offset - 10, px + w / 2, py + offset + 3];
             if (box[0] < 2 || box[2] > width - 2 || box[1] < 2 || box[3] > height - 2) return false;
@@ -1412,9 +1563,9 @@ export class HistoricalMap {
             return true;
           });
         };
-        // Where the name may go: the source label point, then (big units only) the centre of
-        // the unit's largest polygon, e.g. a vast homeland whose label point sits in a crowd.
-        // (computed only when the label point has failed: the centre is costly for big units).
+        // Where the name may go: the source label point, then (big units only) one fixed second
+        // spot, the centre of the unit's largest polygon, e.g. a vast homeland whose label point
+        // sits in a crowd (computed only when the label point has failed: costly for big units).
         const big = f.area * t.k * t.k > 1500;
         const altsOf = () => big ? this.altLabelPoints(f).map(p => t.apply(p)) : [];
         // A catalog short label (displayNames[].short) is tried when the full name has no

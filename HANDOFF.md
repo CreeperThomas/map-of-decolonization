@@ -7,6 +7,7 @@
 
 - 第一轮设计探索做完了。八套风格里，作者选了一个方向，合并成 **Atlas Plate**（`Code/themes/plate/`）。说明见 [Code/COMPARISON.md](Code/COMPARISON.md)。
 - 第一次观看的节奏、名称和局部动画见 1.2 节（2026-12-02 下午）。
+- 最新一轮（地名居中、扩张晕染、按时期的本土旗帜、第一幕区域聚焦）见 1.3 节，含待作者决定的事项。
 - 两幕的交互已经能跑通，用的是虚构的 Demo data，包括：世界视图点击飞入区域、点标记开卡、关卡后留在局部视角、返回世界、时间轴播放和拖动、切换幕次、“Is it over?” 倒带到 1960、两幕图例、定居殖民纹理，以及手机上的底部卡片。
 - 第一幕十个关键帧都已接入**来源核对版**（页面标为 `Source preview`）：1763、1826 用 Cliopatria v0.2.2，1914–1991 用 CShapes 2.1，Present 用 Natural Earth 5.1.1。每帧只显示来源本身给出的边界、名称、状态和归属，逐项待核清单在 `Code/data/act1/review/<year>.json`。见下面 1.1 节。
 - 事件卡和第二幕贸易仍显示演示内容。
@@ -21,7 +22,7 @@ python3 Code/tools/serve.py
 
 - 逐帧查看：http://127.0.0.1:5173/proto.html?theme=plate&year=1763 ，拖动或点击时间轴、方向键或 Play。年份下方是“Map date 快照日期 · 来源”。单独打开某年：把 `year=` 换成 1826、1914、1923、1945、1950、1960、1975、1991，或 2025（Present）。
 - 两组切帧动画：http://127.0.0.1:5173/proto.html?theme=plate&year=1950&lab=1 （或任何页面按 L 键）打开 Lab 面板，点 “Preview 1763 ⇄ 1826”、“Preview 1950 ⇄ 1960”、“Preview 1975 ⇄ 1991”，或欧洲视图的 “Preview Europe 1945 ⇄ 1950” / “Preview Europe 1975 ⇄ 1991”，A→B→A 循环，再点一次停止。勾 “Slow ×3” 看慢放。切换时日期行显示两端快照日期（如 `1950-12-31 → 1960-12-31`）。镜头不动；同一 id、同一几何的单位在原轮廓内渐变填色；分裂、合并、改形的单位局部淡出再淡入；不同来源之间（1826→1914、1991→Present）整幅快照淡化。不补中间帧。地名和图例随新图层一起出现。拖动时间轴和系统“减少动态效果”时直接切换，最新选中的年份优先。
-- 宗主国旗帜实验已在 2026-12-02 按作者要求整体移除（`shared/flag-experiment.js` / `.css`、`core.js` 里的加载、Lab 面板的开关位和对应测试都删了）。`act1-frames.json` 里也没有任何旗帜数据。
+- 旧的宗主国旗帜实验（`shared/flag-experiment.js` / `.css`）已在 2026-12-02 移除。同日傍晚按作者新要求改做本土淡化旗帜，代码在 `shared/history-flags.js`，见 1.3 节。`act1-frames.json` 里没有旗帜数据。
 - 重新生成数据（只读 `MapRefer/`，不改原始文件）：在 `Code/` 下运行 `node tools/act1/build-cshapes.mjs`（约 14 s，自动核对 1960 基准未变）、`node --max-old-space-size=8192 tools/act1/build-cliopatria.mjs`、`node tools/act1/build-present.mjs`。
 
 **十帧核对表**（条目数取自 `Code/data/act1/review/<year>.json`）：
@@ -108,6 +109,23 @@ python3 Code/tools/serve.py
 - 手机欧洲视图里，东德（以及 1945 年的东部占领区）有时只显示成一个点，名字被 Poland 挤掉。
 - 桌面 1950 年，西德的标签写全名，东德的标签写简称 GDR，因为是按空间自动选的。
 - 从 Present 倒带进入第二幕后，地址栏里还是原来的 `year=2025`。地址栏本来就不随播放更新。
+
+## 1.3 视觉四项（2026-12-02 傍晚，AI 协助）
+
+前端展示和动画为主；`data/act1-frames.json` 只动了意大利配色和一个苏联标签点。三套浏览器测试全过。
+
+- **地名固定居中：** 名字一律正中放在标签点上，不再上下挪 13 / -10 px。放不下就变成点。大单位只能换到最大那块领土的中心这一个固定点。（`layoutLabels`、`altLabelPoints`）
+- **扩张晕染：** 同来源切帧时，最多 80 个变化单位改成遮罩从旧边界（或标签点）向外晕开，不再淡入。颜色变了的单位，新色从标签点铺开。变化描边改成新底色的深色光边，叠一条亮芯（`#history-glow`）。（`spreadPlan` / `spreadShape` / `spreadWash`，常数 `SPREAD`）
+- **本土淡化国旗：** `shared/history-flags.js`，12 个帝国按时期画简化旗帜，每条 `review:true` 待核。旗帜放在本土最大那块领土的中心，透明度 .3、正片叠底、羽化边缘。每面旗按帧日期取当时的旗：英国 1801 前旧米字旗；法国 1830 前波旁白旗；西班牙 1785 前勃艮第十字、1931–39 共和三色；葡萄牙 1830 前白底、1910 前蓝白；德国 1871 前普鲁士黑白、1871–1918 黑白红、魏玛 1919–1933 黑红金（魏玛宪法第 3 条的国旗；黑白红只是带黑红金角的商船旗）、1933–1990 不画；意大利 1848 前萨伏依红底白十字、1946 前带萨伏依盾的三色旗；美国 1826 年 24 星、1912–59 年 48 星；日本 1870 前不画；苏联 1922–1991 红旗加镰刀锤子，放在西侧（`at`），不正片叠底。`?flags=0` 可以关掉。
+- **苏联标签与意大利配色：** 苏联时期名字固定在国土正中（`labelPoints.gw-365`，[90, 56]，`review:true`）。意大利底色改为绿色（作者要求），与其他底色 CIEDE2000 ≥ 10。
+- **第一幕区域聚焦：** Atlas Plate 原有的聚光（暗幕、区域形开口、光边）现在第一幕也显示，盖在历史底色之上。暗幕加深到 .5，落地后光边发暖光，区域外的地名降到 45%。
+
+**接手时待定 / 待核：**
+- 魏玛德国（1919–1933）现在用黑红金。作者曾说“魏玛不能用现在的国旗”；若仍希望和今天区分，可改成黑白红商船旗或这几年不画，改 `history-flags.js` 里 `gw-255` 的时期表即可。
+- 所有旗帜都是简化画法（盾徽、星数、苏联徽记都只是示意），每条 `review:true`，正式发布前要逐面核对。
+- 帝俄时期（1917 前）旗帜仍放在国土中心，会和 “Russian Empire” 地名叠在一起；苏联已移到西侧。如要一致，可给沙俄条目也加 `at`。
+- 晕染动画只在同来源相邻帧之间用（例如 1950→1960）；跨来源（1826→1914、1991→Present）仍是整幅淡化。
+- 曾试过用 Condenser 工坊的外部执行器分担这轮工作：只有旗帜初稿（job 4）可用，后来已大幅重写；其余几单因执行器进程被系统中止而失败，没有采用。
 
 ## 2. 第二幕数据源与时间轴
 
@@ -231,13 +249,15 @@ cd Code && node tests/flow.mjs --out /tmp/flow-out
 
 ## 8. Git
 
-- 仓库在项目根目录，于 2026-12-01 初始化。还没有远端，也没有推送。目前只有一次提交（`0c445d1` Round-1 frontend prototype）。
-- 之后的工作都还没有提交：第一幕十帧和历史图层（`Code/shared/historical-map.js`、`Code/data/act1-frames.json`、`Code/data/act1/`、`Code/tools/`、两份新测试），以及 1.2 节这一轮对引擎、主题、入口、测试和文档的修改。`documentation/ACTION_PLAN.md` 和 `outputs/act2-trade-20261201/Trading Data.xlsx` 也有未提交的改动，那是作者自己改的。提交前先用 `git status` 看一遍。
+- 仓库在项目根目录，于 2026-12-01 初始化。还没有远端，也没有推送。
+- 提交：`0c445d1` Round-1 prototype（`main`）；`4b4a6bc` 第一幕十帧、1.1/1.2 节的修改；之后一次提交是 1.3 节这一轮。后两次在分支 `claude/2026-12-02-act1-visual-pass` 上，尚未合并回 `main`。提交前先用 `git status` 看一遍。
 - 提交署名用 `Thomas Liu <93780481+CreeperThomas@users.noreply.github.com>`。
 - 不纳入版本库的内容：`Code/node_modules/`（`npm install` 可以恢复）、`Reading/`（课程 PDF 有版权，其中一份来自 Anna's Archive，不要放进可能公开的仓库）、`MapRefer/`（66 MB 第三方原始数据，含一个 47 MB 的 zip；需要时可以单独决定是否纳入）、Excel 锁文件 `~$*.xlsx`、`.DS_Store`。
 - 前端里的 `data/world.topo.json` 是从 `MapRefer/map-sources/natural-earth-50m` 生成的，命令是 mapshaper：dissolve2 ADM0_A3，simplify 14%，去掉南极洲。
 
 ## 9. 公网预览
+
+- 当前预览（2026-12-02）：https://thomass-mac-mini.tail00df1d.ts.net:8443/proto.html?theme=plate ，由作者 Mac mini 上的 Tailscale Funnel 转发到本机 `serve.py`（5173）。这台机器关机或 `serve.py` 停了就打不开；接手人换机器时用下面的 Cloudflare 办法或 GitHub Pages。
 
 - 之前的临时 Cloudflare 快速隧道（`directly-mike-img-limousines.trycloudflare.com`）已经停了，链接现在打不开（530）。快速隧道每次启动地址都会变。
 - 要重新开：先运行 `python3 Code/tools/serve.py`，再另开一个终端运行下面的命令，终端里会打出新的 `https://….trycloudflare.com` 地址。`~/.cloudflared/config.yml` 是另一个隧道的配置，会让快速隧道返回 404，所以要用一份空配置启动：

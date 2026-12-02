@@ -185,7 +185,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Author-supplied Act I frames use their own boundaries and labels. */
 .mod-app[data-history] :is(.layer-land, .layer-settler, .mod-borders, .mod-coast, .layer-region,
   .layer-labels, .layer-markers, .mod-region-banner,
-  .pl-shelf, .pl-frontier, .pl-light, .pl-rims, .pl-region-labels, .pl-tip) { display: none; }
+  .pl-shelf, .pl-frontier, .pl-region-labels, .pl-tip) { display: none; }
+/* Region view on Act I: names outside the lit region step back with the veil. */
+.mod-app[data-history][data-view="region"] .history-label.is-outside-region > * { opacity: .45; transition: opacity .6s ease; }
 .mod-demo-badge[hidden] { display: none !important; }
 /* Under every source frame the modern land mask is drawn as neutral "no record"
    land, so gaps in a source (Greenland, interior Arabia, most of 1763 Africa) never
@@ -211,6 +213,7 @@ span.history-norecord-key { background: var(--history-norecord, #dcd7c9); }
 .history-territory:focus-visible { stroke-width: 2.4px; }
 .history-frame.is-outgoing .history-territory { stroke-width: .65px; stroke: #544635; }
 .history-overlay, .history-settler { pointer-events: none; }
+.history-flags, .history-flags * { pointer-events: none; }
 /* Occupied: sparse ink hatch (opposite angle to the carmine settler hatch) over the occupier's light wash. */
 .history-occupied-line { stroke: #2a1f16; stroke-width: .75; stroke-opacity: .72; }
 .history-occupied-key { background: repeating-linear-gradient(45deg, #e9e0cb 0 3.2px, #4a3a2b 3.2px 4.2px); }
@@ -225,10 +228,12 @@ span.history-disputed-key { background: #c4c1b5; border: 1.4px dashed #3d3022; b
    dashed ink ghost of an old outline. Never interactive; removed by the next switch. */
 .history-marks { pointer-events: none; }
 .history-mark { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.history-change { stroke: #a3302a; stroke-width: 1.9px; }
+/* Change outline: a glowing front in a deeper tone of the new wash (stroke set per unit; filter #history-glow). */
+.history-change { stroke: #a3302a; stroke-width: 2.4px; }
+.history-spread { stroke: none; pointer-events: none; }
 .history-ghost { stroke: #2a1f16; stroke-width: 1.3px; stroke-dasharray: 5 3; stroke-opacity: .9; }
 .history-ghost-halo { stroke: #f6efdc; stroke-width: 3px; stroke-opacity: .75; }
-span.history-changed-key { background: transparent; border: 2px solid #a3302a; box-sizing: border-box; }
+span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-sizing: border-box; box-shadow: 0 0 4px 1px rgba(176, 105, 90, .55); }
 /* Chooser for coinciding small-unit dots. */
 .history-chooser {
   position: absolute; z-index: 46; display: grid; gap: 3px; min-width: 9rem; max-width: 15rem; padding: 6px 8px 8px;
