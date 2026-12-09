@@ -1,5 +1,5 @@
 {
-  "_note": "Act I source-review catalog. frames: display year -> GeoJSON under data/ (or {\"pending\": \"reason\"}). powers: display palette. Only the twelve \"core\" empires (author decision 2026-12-02) get their own wash: color = territory wash, home = deeper wash of the same hue, and the homeland is drawn in every frame where one of its \"homes\" units exists ({id, from, to} limits a unit to a period, dates as YYYY-MM-DD; year-only snapshots count as YYYY-07-01). \"periods\" changes a core power's legend name or wash for a date range (Russia: Russian Empire / Soviet Union in red / Russia). A period \"displayName\" (or the power-level \"displayName\" outside every period) also renames the homeland unit on the map, picker and card (gw-365 only, for review; see \"displayNames\"). All other administering powers share the \"other\" wash and their homelands stay uncoloured. Colours and the homeland mappings (e.g. Prussia -> Germany, Sardinia -> Italy, Tokugawa -> Japan, unified Germany gw-260 from 1990-10-03) are design choices for the author to review, not historical claims; ids follow Gleditsch-Ward codes as used by CShapes 2.1. Palette check 2026-12-02: every pair of territory washes, and every pair of homeland washes, differs by CIEDE2000 >= 10.",
+  "_note": "Act I source-review catalog. frames: display year -> GeoJSON under data/ (or {\"pending\": \"reason\"}). powers: display palette. Only the listed \"core\" powers (author decision 2026-12-02) get their own wash: color = territory wash, home = deeper wash of the same hue, and before 1914 the homeland is coloured only for an overseas administering power. A power with colonialOnly uses that rule in every frame. A homeland is identified where one of its \"homes\" units exists ({id, from, to} limits a unit to a period, dates as YYYY-MM-DD; year-only snapshots count as YYYY-07-01). \"periods\" changes a core power's legend name or wash for a date range (Russia: Russian Empire / Soviet Union in red / Russia). A period \"displayName\" (or the power-level \"displayName\" outside every period) also renames the homeland unit on the map, picker and card (gw-365 Russian Empire / Soviet Union / Russia, gw-640 Ottoman Empire to 1922-10-31, gw-325 Kingdom of Sardinia to 1861-03-16; for review; see \"displayNames\"). Administering powers without a dedicated registry colour share the \"other\" wash and their homelands stay uncoloured. Colours and the homeland mappings (e.g. Prussia -> Germany, Sardinia -> Italy, Tokugawa -> Japan, unified Germany gw-260 from 1990-10-03) are design choices for the author to review, not historical claims; ids follow Gleditsch-Ward codes as used by CShapes 2.1. Palette check 2026-12-02 covered the original twelve powers before Ottoman Empire was added.",
   "powers": [
     {
       "id": "gw-200",
@@ -106,6 +106,7 @@
           "color": "#de8681",
           "home": "#c04c4c",
           "displayName": "Soviet Union",
+          "relation": "union",
           "review": true
         }
       ],
@@ -115,8 +116,18 @@
     },
     {
       "id": "gw-640",
-      "name": "Turkey (Ottoman Empire)",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "name": "Ottoman Empire",
+      "core": true,
+      "color": "#dbb58d",
+      "home": "#aa754e",
+      "relation": "empire",
+      "homes": [
+        "clio-ottoman-empire",
+        { "id": "gw-640", "to": "1922-10-31" }
+      ],
+      "periods": [
+        { "to": "1922-10-31", "displayName": "Ottoman Empire", "review": true }
+      ]
     },
     {
       "id": "gw-390",
@@ -133,6 +144,10 @@
       "id": "gw-325",
       "name": "Italy",
       "core": true,
+      "displayName": "Italy",
+      "periods": [
+        { "to": "1861-03-16", "name": "Kingdom of Sardinia", "displayName": "Kingdom of Sardinia", "review": true }
+      ],
       "wash": "Italian green (author's request 2026-12-02; CIEDE2000 >= 10 to every other wash)",
       "color": "#88d38d",
       "home": "#317247",
@@ -145,6 +160,9 @@
       "id": "gw-255",
       "name": "Germany",
       "core": true,
+      "periods": [
+        { "to": "1870-12-31", "name": "Kingdom of Prussia", "displayName": "Kingdom of Prussia", "review": true }
+      ],
       "wash": "charcoal (author's request)",
       "color": "#8b8a86",
       "home": "#3d3c3a",
@@ -197,7 +215,14 @@
     {
       "id": "gw-300",
       "name": "Austria-Hungary",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "core": true,
+      "color": "#c6b0cd",
+      "home": "#73537d",
+      "relation": "empire",
+      "homes": [
+        { "id": "gw-300", "from": "1914-12-31", "to": "1914-12-31" }
+      ],
+      "note": "Dedicated homeland wash for the 1914 snapshot. Bosnia and the Tianjin concession are shown in the supplemental administration layer."
     },
     {
       "id": "gw-380",
@@ -212,17 +237,29 @@
     {
       "id": "gw-900",
       "name": "Australia",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "core": true,
+      "colonialOnly": true,
+      "color": "#a7a777",
+      "home": "#71743e",
+      "homes": ["gw-900"]
     },
     {
       "id": "gw-560",
       "name": "South Africa",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "core": true,
+      "colonialOnly": true,
+      "color": "#b9a0bd",
+      "home": "#855c8b",
+      "homes": ["gw-560"]
     },
     {
       "id": "gw-920",
       "name": "New Zealand",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "core": true,
+      "colonialOnly": true,
+      "color": "#8ebcb2",
+      "home": "#388478",
+      "homes": ["gw-920"]
     },
     {
       "id": "gw-651",
@@ -237,7 +274,11 @@
     {
       "id": "gw-698",
       "name": "Oman",
-      "note": "Not one of the twelve core empires: drawn with the shared \"Other administrator\" wash; homeland uncoloured."
+      "core": true,
+      "colonialOnly": true,
+      "color": "#dc9c8b",
+      "home": "#b25845",
+      "homes": ["gw-698", "clio-sultanate-of-oman"]
     },
     {
       "id": "gw-375",
@@ -251,6 +292,9 @@
     }
   ],
   "displayNames": {
+    "gw-640": [
+      { "from": "1923-10-29", "name": "Turkey", "review": true }
+    ],
     "_note": "Display names per feature id: [{ \"name\", \"from\"?, \"to\"?, \"review\": true, \"note\"? }], dates YYYY-MM-DD compared with the frame snapshot (year-only snapshots count as YYYY-07-01). The first matching rule wins over a core power period displayName; the source name stays in the details card. Russian Empire / Soviet Union / Russia come from powers[gw-365].periods[].displayName and powers[gw-365].displayName. Every entry is display copy for the author to confirm. Optional \"short\": a shorter map label used only when the full name has no room on the map (titles, aria, picker and card keep the full name).",
     "gw-260": [
       {
@@ -304,6 +348,14 @@
         "to": "1991-12-26",
         "review": true,
         "note": "Author 2026-12-02: the Soviet Union's name sits in the middle of the country (the CShapes label point is near Moscow); the faded flag sits to the west instead."
+      }
+    ],
+    "gw-640": [
+      {
+        "at": [33.5, 39.4],
+        "to": "1922-10-31",
+        "review": true,
+        "note": "Display only (fix 2026-12-02): the 1914 Ottoman unit's land centre falls in Syria beside the Cyprus dot, so its name never fitted and the homeland showed only as a dot. This writes the name in central Anatolia. Geometry and the CShapes label property are unchanged."
       }
     ],
     "clio-dutch-republic": [

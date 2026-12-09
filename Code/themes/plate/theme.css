@@ -49,7 +49,7 @@
 .mod-app[data-theme="plate"].pl-sea-instant, .mod-app[data-theme="plate"].is-scrubbing { transition: none; }
 @media (prefers-reduced-motion: reduce) { .mod-app[data-theme="plate"] { transition: none; } }
 [data-theme="plate"] button:focus { outline: none; }
-[data-theme="plate"] button:focus-visible { outline: 1.5px solid var(--carmine); outline-offset: 3px; }
+[data-theme="plate"] button:focus-visible:not(.is-pointer-focus) { outline: 1.5px solid var(--carmine); outline-offset: 3px; }
 
 /* ── map: sea ─────────────────────────────────────────────────────────────── */
 [data-theme="plate"] .pl-sea-stop-0 { stop-color: var(--pl-sea-0); }
@@ -122,9 +122,7 @@
 .mod-app[data-theme="plate"].pl-rim-reset .pl-rim path { transition: none !important; opacity: 0; stroke-dashoffset: 1; }
 /* Act I source layer (2026-12-02, after the archived Lantern style): a darker veil, a lighter
    region and a warm glow on the rim once landed. */
-.mod-app[data-theme="plate"][data-history].pl-veil .pl-hole { fill-opacity: .5; }
-.mod-app[data-theme="plate"][data-history].pl-lit .pl-wash { fill-opacity: .22; }
-.mod-app[data-theme="plate"][data-history].pl-lit:not(.is-flying) .pl-rims { filter: drop-shadow(0 0 3px rgba(255, 170, 80, .85)); }
+.mod-app[data-theme="plate"][data-history] :is(.pl-light, .pl-rims, .pl-hover) { visibility: hidden; }
 [data-theme="plate"] .pl-light, [data-theme="plate"] .pl-rims { pointer-events: none; }
 /* world hover: a thin rim previews the region */
 [data-theme="plate"] .pl-hover path { fill: none; stroke-linejoin: round; opacity: 0; transition: opacity .15s ease; }
@@ -194,7 +192,7 @@
 [data-theme="plate"] .marker.is-active .pl-mark { transform: scale(1.16) !important; }
 [data-theme="plate"] .marker.is-active .pl-mark-disc { fill: var(--ink); }
 [data-theme="plate"] .marker.is-active .pl-tag { opacity: 0 !important; }
-[data-theme="plate"] .marker:focus-visible .pl-mark-ring { stroke: var(--carmine); stroke-width: 2; }
+[data-theme="plate"] .marker:focus-visible:not(.is-pointer-focus) .pl-mark-ring { stroke: var(--carmine); stroke-width: 2; }
 
 /* ── connector: ink leader line on a paper underlay ───────────────────────── */
 [data-theme="plate"] .mod-connector-path { stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; transition: opacity .25s ease .05s; }
@@ -274,13 +272,14 @@
 [data-theme="plate"] .mod-timeline[data-count="10"] .mod-track-rail { background-image: repeating-linear-gradient(90deg, var(--ink) 0 calc(100% / 9), transparent calc(100% / 9) calc(200% / 9)); }
 [data-theme="plate"] .mod-timeline[data-count="4"] .mod-track-rail { background-image: repeating-linear-gradient(90deg, var(--ink) 0 calc(100% / 3), transparent calc(100% / 3) calc(200% / 3)); }
 [data-theme="plate"] .mod-track-fill { top: 20px; height: 2px; background: var(--carmine); transition: width .25s ease; }
+.mod-app[data-theme="plate"][data-history] .mod-track-fill { height: 3px; }
 [data-theme="plate"] .mod-tick { gap: 2px; height: 44px; }
 [data-theme="plate"] .mod-tick-mark { width: 1px; height: 13px; margin-top: 8px; background: var(--ink); opacity: 1; }
 [data-theme="plate"] .mod-tick-label { font-family: var(--f-std); font-size: var(--t-note); color: var(--ink-2); padding: 1px 2px; }
 [data-theme="plate"] .mod-tick.is-scene .mod-tick-label { font-style: italic; }
 [data-theme="plate"] .mod-tick.is-current .mod-tick-label { font-weight: 700; color: var(--carmine); }
 [data-theme="plate"] .mod-thumb { top: -1px; width: 0; height: 0; margin-left: -7px; border-radius: 0; background: none; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 11px solid var(--carmine); transition: left .25s ease; }
-[data-theme="plate"] .mod-track:focus-visible .mod-thumb { box-shadow: none; filter: drop-shadow(0 0 2px var(--carmine)); }
+[data-theme="plate"] .mod-track:focus-visible:not(.is-pointer-focus) .mod-thumb { box-shadow: none; filter: drop-shadow(0 0 2px var(--carmine)); }
 
 /* scene note, world hint */
 [data-theme="plate"] .mod-scene-note { right: 16px; bottom: 88px; font-family: var(--f-std); font-style: italic; font-size: var(--t-note); color: var(--ink-2); opacity: 1; padding: 2px 8px; background: var(--panel); border: .5px solid var(--ink-soft); }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Kingdom of France royal ensign, 1763</title>
+  <desc>Schematic based on Diderot and Bénard's 1762 flag plates. Project drawing, CC0.</desc>
+  <defs>
+    <path id="lily" d="M0-15C-8-8-7-2-3 5C-10-7-18-2-12 6C-9 9-5 6-3 7H-8V10H-4C-5 13-8 14-7 16C-4 17-1 14 0 19C1 14 4 17 7 16C8 14 5 13 4 10H8V7H3C5 6 9 9 12 6C18-2 10-7 3 5C7-2 8-8 0-15Z"/>
+    <pattern id="semis" width="80" height="72" patternUnits="userSpaceOnUse">
+      <g fill="#b68322">
+        <use href="#lily" transform="translate(20 20)"/>
+        <use href="#lily" transform="translate(60 55)"/>
+      </g>
+    </pattern>
+  </defs>
+  <path fill="#fffdf4" d="M0 0h600v400H0z"/>
+  <path fill="url(#semis)" d="M0 0h600v400H0z"/>
+  <path d="M242 144h116v70c0 37-27 57-58 71-31-14-58-34-58-71z" fill="#244a82" stroke="#b68322" stroke-width="7"/>
+  <path d="M252 122l-9-27 31 12 26-24 26 24 31-12-9 27z" fill="#c89933" stroke="#a57117" stroke-width="3"/>
+  <g fill="#f0cb59">
+    <use href="#lily" transform="translate(274 182)"/>
+    <use href="#lily" transform="translate(326 182)"/>
+    <use href="#lily" transform="translate(300 233)"/>
+  </g>
+</svg>

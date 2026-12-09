@@ -281,14 +281,15 @@ async function runEntry(browser, theme, vp, tag) {
       window.__mod.on('*', e => { if (['year', 'play-hold', 'history-frame', 'pause', 'play'].includes(e.type)) window.__log.push({ t: performance.now() - t0, type: e.type, year: e.type === 'history-frame' ? e.year : window.__mod.state.year, ms: e.ms }); });
     });
     const timing = await page.evaluate(() => ({ ...window.__mod.cfg.timing }));
-    check('timing: hold 4 s, key 6 s, key years, transition 1 s', timing.hold === 4000 && timing.keyHold === 6000 && JSON.stringify(timing.keyYears) === '[1763,1914,1960,1991]' && timing.transition === 1000, JSON.stringify(timing));
+    check('Act I starts with a 3.5 s reading hold, then uses 2.3 s for regular frames', timing.historyHold === 2300 && timing.historyKeyHold === 3500 && JSON.stringify(timing.keyYears) === '[1763,1914,1960,1991]', JSON.stringify(timing));
     await tapSel('.mod-play');
-    await sleep(3000);
+    await sleep(1200);
     s = await st();
-    check('after 3 s of play the first frame (1763) is still shown', s.playing && s.year === 1763, JSON.stringify(s));
+    const progress = await page.locator('.mod-track-fill').evaluate(n => parseFloat(n.style.width));
+    check('playhead advances while the first snapshot (1763) remains visible', s.playing && s.year === 1763 && progress > 0 && progress < 100 / 9, JSON.stringify({ s, progress }));
     await shot('3-playing-1763');
     await page.waitForFunction(() => window.__mod.state.year === 1826, null, { timeout: 12000 });
-    // mid-transition screenshot (1763 → 1826 switch takes ≈1 s)
+    // Capture the ink spread mid-transition.
     await sleep(350);
     await shot('4-mid-1763-1826');
     await page.waitForFunction(() => window.__log.some(l => l.type === 'play-hold' && l.year === 1826), null, { timeout: 20000 });
@@ -296,9 +297,9 @@ async function runEntry(browser, theme, vp, tag) {
     const log = await page.evaluate(() => window.__log);
     const at = (type, year) => log.find(l => l.type === type && l.year === year)?.t;
     const play0 = at('play', 1763), y1826 = at('year', 1826), f1826 = at('history-frame', 1826), h1826 = at('play-hold', 1826), y1914 = at('year', 1914);
-    check('1763 held ≥ 6 s before 1826', y1826 - play0 >= 5950 && y1826 - play0 < 8000, Math.round(y1826 - play0));
+    check('1763 held about 3.5 s before 1826', y1826 - play0 >= 3450 && y1826 - play0 < 5500, Math.round(y1826 - play0));
     check('1826 hold starts only after its frame settled', f1826 != null && h1826 >= f1826 && h1826 - y1826 >= 300, `year ${Math.round(y1826)} frame ${Math.round(f1826)} hold ${Math.round(h1826)}`);
-    check('1826 held ≥ 4 s after settling', y1914 - h1826 >= 3950 && y1914 - h1826 < 5500, Math.round(y1914 - h1826));
+    check('1826 held about 2.3 s after settling', y1914 - h1826 >= 2250 && y1914 - h1826 < 4000, Math.round(y1914 - h1826));
 
     // 4. A territory card pauses; closing it does not resume; Play continues from 1914.
     await settled();
@@ -356,7 +357,7 @@ async function runEntry(browser, theme, vp, tag) {
     await settled();
 
     // 6. Finale (timings shortened): Present → "Is it over?" → rewind → Act II 1960, still playing.
-    await page.evaluate(() => { const t = window.__mod.cfg.timing; Object.assign(t, { hold: 500, keyHold: 500, finaleHold: 900, rewind: 600, resumeAfterAct: 200 }); window.__mod.setYear(1991); window.__mod.play(); });
+    await page.evaluate(() => { const t = window.__mod.cfg.timing; Object.assign(t, { historyHold: 500, historyKeyHold: 500, finaleHold: 900, rewind: 600, resumeAfterAct: 200 }); window.__mod.setYear(1991); window.__mod.play(); });
     await page.waitForFunction(() => window.__mod.root.classList.contains('is-finale'), null, { timeout: 20000 });
     s = await st();
     check('finale plate after Present', s.year === 2025 && s.act === 1 && s.playing, JSON.stringify(s));
@@ -380,6 +381,46 @@ async function runEntry(browser, theme, vp, tag) {
     await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
     s = await st();
     check('deep link ?region= lands in the region at 1763', s.view === 'region' && s.regionId === 'west-africa' && s.year === 1763, JSON.stringify(s));
+
+    // 7b. Act II focus rings follow the input: a marker opened by a click or tap rings nothing;
+    // Escape (keyboard) closes the card and rings the marker. Act I-only regions name their countries.
+    await page.goto(`${base}/proto.html?theme=${theme}&act=2&year=1975&region=west-africa`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    await page.waitForFunction(() => !window.__mod.state.flying); await sleep(700);
+    const ringed = () => page.evaluate(() => { const a = document.activeElement; return { cls: a?.getAttribute('class') || a?.tagName, ring: !!a && a.matches(':focus-visible:not(.is-pointer-focus)') }; });
+    await tapSel('.marker.is-local .marker-hit');
+    await page.waitForSelector('.mod-card [data-close]', { timeout: 4000 }).catch(() => {});
+    await sleep(300);
+    const mr = await ringed();
+    check('Act II: a marker opened by a click shows no focus ring on the card', !!(await st()).cardId && !mr.ring, JSON.stringify(mr));
+    await page.keyboard.press('Escape'); await sleep(400);
+    const er = await ringed();
+    check('Act II: Escape returns focus to the marker with a ring', /marker/.test(er.cls) && er.ring, JSON.stringify(er));
+    await page.goto(`${base}/proto.html?theme=${theme}&act=2&region=north-africa`, { waitUntil: 'load' });
+    await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+    await page.waitForFunction(() => !window.__mod.state.flying); await sleep(700);
+    const na = await page.evaluate(() => [...document.querySelectorAll('.label-country.in-region')].map(n => n.textContent));
+    check('Act II North Africa marks its countries in-region (labels can show)', ['Algeria', 'Egypt', 'Libya'].every(n => na.includes(n)) && !na.includes('Iraq'), JSON.stringify(na));
+    // 7c. Phone, Act II in a region (author, 2026-12-09): opening the legend keeps every numbered
+    // mark clear of it; closing it returns to the reader's frame.
+    if (phone) {
+      for (const reg of ['west-africa', 'east-africa', 'caribbean']) {
+        await page.goto(`${base}/proto.html?theme=${theme}&act=2&year=1975&region=${reg}`, { waitUntil: 'load' });
+        await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
+        await page.waitForFunction(() => !window.__mod.state.flying); await sleep(900);
+        const before = await page.evaluate(() => ({ ...window.__mod.transform }));
+        await tapSel('.mod-legend-toggle'); await sleep(1000);
+        const cover = await page.evaluate(() => {
+          const a = window.__mod, L = document.querySelector('.mod-legend').getBoundingClientRect(), S = a.el.svgNode.getBoundingClientRect();
+          return a.events.filter(e => a.isLocalEvent(e)).map(e => { const [x, y] = a.markerScreen(e.id); return [e.id, S.x + x, S.y + y]; })
+            .filter(([, x, y]) => x > L.left - 12 && x < L.right + 12 && y > L.top - 12 && y < L.bottom + 12).map(m => m[0]);
+        });
+        check(`Act II phone ${reg}: the open legend covers no numbered mark`, cover.length === 0, JSON.stringify(cover));
+        await tapSel('.mod-legend-toggle'); await sleep(1000);
+        const after = await page.evaluate(() => ({ ...window.__mod.transform }));
+        check(`Act II phone ${reg}: closing the legend returns to the frame before it`, Math.abs(after.k - before.k) < 1e-3 && Math.abs(after.x - before.x) < 1.5 && Math.abs(after.y - before.y) < 1.5, JSON.stringify({ before, after }));
+      }
+    }
 
     // 8. ?dev=1 keeps the design hub, and its "keep my place" does not inject a year.
     await page.goto(`${base}/?dev=1&theme=${theme}`, { waitUntil: 'load' });

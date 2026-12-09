@@ -43,8 +43,8 @@
 // Change marks (2026-12-02, history-b). Only between two snapshots of the same source family
 // (never on a source crossfade such as 1826 → 1914 or 1991 → Present):
 //   · g.history-marks (map space, above the washes) holds path.history-mark.history-change
-//     [data-id]: a glowing outline (deeper tone of the new wash, filter #history-glow; carmine
-//     before 2026-12-02) on every unit of the new frame whose status, administering
+//     [data-id] (inside one g.history-change-group that carries filter #history-glow and the
+//     fade): a soft slate outline on each unit whose status, administering
 //     power, display name, wash or geometry differs from the previous snapshot (or that is new).
 //     It rises with the incoming shapes and fades out by ≈1.8 × cfg.timing.transition.
 //   · path.history-mark.history-ghost[data-id]: the previous snapshot's outline of a unit
@@ -64,13 +64,18 @@
 //     power's homeland colour instead of a fill (FRG / GDR for Germany), as
 //     path.history-overlay.history-outline[data-power][data-id] inside the frame group.
 //
-// Flag watermarks (history-flags.js; every flag entry review: true). Inside each frame group, above
-// washes and overlays, below labels and marks: g.history-flags (pointer-events none) holds, per core
-// power with a coloured homeland, a faint blurred glow in the homeland colour and its flag (clipped to
-// the homeland units, opacity .3, multiply, radial-gradient feather). It fades with the frame's own
-// transition and is redrawn on resize. ?flags=0 turns it off.
+// Homeland flags (history-flags.js; every flag entry review: true) fill each landmass.
+// The flag layer sits above the washes and below labels and marks, and has no pointer targets.
+// It fades with its frame and redraws on resize. ?flags=0 turns it off.
+//
+// Ottoman Administration (ottoman-admin.js, 2026-12-09; catalog data/act1-ottoman.json): the
+// Ottoman key's territory list gains a section .history-ottoman (relation type, snapshot date,
+// source, "Pending author review"), and g.history-ottoman-admin (map space, below the selection
+// outline) draws only author-approved outlines; the Lab adds the candidates. It is attached and
+// cleared by showPowerPreview, and its outlines are dropped at the start of every sync().
 // ─────────────────────────────────────────────────────────────────────────────
 import { drawFlagLayer } from './history-flags.js';
+import { OttomanAdmin } from './ottoman-admin.js';
 
 const POWER_COLORS = [
   '#c98270', '#84a7bd', '#d5af61', '#92a876', '#ae91b4', '#78aaa3',
@@ -87,20 +92,33 @@ const OCCUPIED = 'url(#history-occupied)';
 // Phases of one frame switch as shares of cfg.timing.transition (≈1 s in total):
 // fill tween inside kept outlines, local fade-out, local fade-in, whole-snapshot crossfade.
 // The incoming shapes start at 60 % of the outgoing fade, so there is no near-empty middle.
+const FLAG_OPACITY = 0.33;   // matches history-flags.js
 const MOTION = { fill: 1, out: 0.5, inDelay: 0.3, in: 0.7, snapshot: 1 };
 const DEFAULT_TRANSITION = 1000;
 // All ten Act I frames stay cached once loaded (≈66 MB heap with six); a smaller cache made the
 // ±2 prefetch evict frames that were just shown, so the return trip re-downloaded 4 MB files.
 const CACHE_FRAMES = 10;
 const OTHER_STATUSES = new Set(['disputed', 'indeterminate']);
+const COLONIAL_ADMINISTRATION = new Set(['colony', 'protectorate', 'mandate', 'dependency']);
+const POWER_RELATIONS = new Map([
+  ['colony', 'Colony'], ['protectorate', 'Protectorate'], ['mandate', 'Mandate'],
+  ['dependency', 'Dependency'], ['occupied', 'Occupation'],
+]);
 // Change marks as shares of cfg.timing.transition: the outline rises with the incoming shapes,
 // holds past the end of the switch and fades during the frame's hold; the ghost of an old outline
 // is visible from the start and gone by 1.5 ×.
-const MARKS = { changeIn: 0.3, changeRise: 0.25, changeHold: 0.55, changeFade: 0.7, ghostHold: 0.6, ghostFade: 0.9 };
+// The change outline peaks at (changeIn + changeRise) × T, before the new colour starts to spread
+// (SPREAD_LEAD × the spread's duration): outline first, then the spread from the old border.
+const SPREAD_LEAD = 0.28;
+const MARKS = { changeIn: 0.04, changeRise: 0.12, changeHold: 0.9, changeFade: 0.7, ghostHold: 0.6, ghostFade: 0.9 };
 const RECORD_START = /(\d{4}-\d{2}-\d{2})→/;
 // Spreading washes in a local switch: at most `max` units get a growing mask (the rest fade as
-// before); `soft` is the blur (map units) of the mask's edge.
-const SPREAD = { max: 80, soft: 6 };
+// before); `soft` is the blur (map units) of the edge of a mask grown from an old outline (only
+// for the `softMax` largest units; smaller ones keep a plain edge, too small to tell). A
+// disc mask gets its soft edge from a shared radial gradient (`disc`: share of the radius that
+// is fully opaque) instead of a blur filter, so the GPU does not re-filter dozens of masks on
+// every animation frame (perf, 2026-12-09; max was 80).
+const SPREAD = { max: 40, soft: 6, softMax: 12, disc: 0.87 };
 
 // FNV-1a over rounded coordinates: identical source geometry → identical signature.
 function geometrySignature(g) {
@@ -123,7 +141,30 @@ function parseFrame(data, d3) {
     throw new Error('Expected a FeatureCollection with features, snapshotDate and source.label');
   }
   const ids = new Set();
-  const features = data.features.map(feature => {
+  const features = data.features.flatMap(feature => {
+    // Cliopatria groups the Pacific outposts and the Russian mainland under one 1826 ID.
+    // Split only its existing disconnected polygons for display. No boundary is traced.
+    if (String(data.snapshotDate) !== '1826' || feature.properties?.id !== 'clio-russian-empire'
+      || feature.geometry?.type !== 'MultiPolygon') return [feature];
+    const pacific = [], mainland = [];
+    for (const polygon of feature.geometry.coordinates) {
+      const group = polygon[0].every(([longitude]) => longitude < -120) ? pacific : mainland;
+      group.push(polygon);
+    }
+    if (!pacific.length || !mainland.length) return [feature];
+    const properties = {
+      ...feature.properties,
+      id: 'clio-russian-america-outposts',
+      name: 'Russian America and Pacific outposts',
+      status: 'colony',
+      administeringPower: 'gw-365',
+      homeOf: null,
+      sourceRecord: 'Cliopatria v0.2.2 · Russian Empire · Pacific outposts shown separately from the source geometry',
+    };
+    const geometry = coordinates => ({ type: 'MultiPolygon', coordinates });
+    return [{ ...feature, geometry: geometry(mainland) },
+      { type: 'Feature', geometry: geometry(pacific), properties }];
+  }).map(feature => {
     const p = feature.properties;
     const g = feature.geometry;
     if (!p?.id || !p.name || ids.has(p.id) || !['Polygon', 'MultiPolygon'].includes(g?.type)) {
@@ -203,6 +244,7 @@ export class HistoricalMap {
     this.powers = new Map();          // id → { id, name, color, home } for the shown frame
     this.colouringPowers = new Set();
     this.homeIndex = new Map();
+    this.colonialAdministrators = new Set();
     this.revision = 0;
     this.slow = 1;
     this.shapes = app.viewport.insert('g', '.layer-maplabels').attr('class', 'history-shapes');
@@ -215,6 +257,37 @@ export class HistoricalMap {
       const node = vp.querySelector(`:scope > ${sel}`);
       if (node) vp.insertBefore(node, vp.querySelector(':scope > .layer-maplabels'));
     }
+    this.powerOverlay = app.viewport.insert('g', '.layer-maplabels').attr('class', 'history-power-overlay').attr('aria-hidden', 'true');
+    // The open card's territory: one thin outline drawn above every wash, power outline and
+    // neighbouring edge, so the whole border stays visible (disputed dashes included).
+    this.selectOverlay = app.viewport.insert('g', '.layer-maplabels').attr('class', 'history-select-overlay').attr('aria-hidden', 'true');
+    this.powerPreview = document.createElement('section');
+    this.powerPreview.className = 'history-power-preview';
+    this.powerPreview.setAttribute('aria-label', 'Power territories');
+    this.powerPreview.hidden = true;
+    // A pinned list is a tab stop (tabIndex 0, set in showPowerPreview) so keyboard users can
+    // scroll a long one; it sits right after the legend in the tab order. Escape closes it.
+    this.powerPreview.tabIndex = -1;
+    this.powerPreview.addEventListener('pointerenter', () => clearTimeout(this.powerPreviewTimer));
+    this.powerPreview.addEventListener('pointerleave', () => this.showPowerPreview(this.pinnedPowerKey));
+    this.powerPreview.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      // One Escape closes the list: focus goes back to its key without reopening the preview.
+      const key = this.pinnedPowerKey;
+      this.clearPowerPreview();
+      this.focusKey(key);
+    });
+    app.el.legend.after(this.powerPreview);
+    this.changeButton = document.createElement('button');
+    this.changeButton.type = 'button';
+    this.changeButton.className = 'history-changes-button';
+    this.changeButton.textContent = 'Show changes';
+    this.changeButton.setAttribute('aria-pressed', 'false');
+    this.changeButton.disabled = true;
+    this.changeButton.addEventListener('click', () => this.toggleChanges());
+    app.el.timeline.append(this.changeButton);
     this.spreadSerial = 0;
     // Shared filters: the soft edge of a spreading mask, and the glow of a change outline (a halo
     // of the stroke colour plus a light core line).
@@ -223,11 +296,14 @@ export class HistoricalMap {
       defs.append('filter').attr('id', 'history-spread-soft')
         .attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%')
         .append('feGaussianBlur').attr('stdDeviation', SPREAD.soft);
+      const disc = defs.append('radialGradient').attr('id', 'history-spread-disc');
+      disc.append('stop').attr('offset', SPREAD.disc).attr('stop-color', '#fff');
+      disc.append('stop').attr('offset', 1).attr('stop-color', '#fff').attr('stop-opacity', 0);
       defs.append('filter').attr('id', 'history-glow')
         .attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%')
-        .html('<feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="halo"></feGaussianBlur>'
-          + '<feColorMatrix in="SourceGraphic" type="matrix" values=".3 0 0 0 .7  0 .3 0 0 .7  0 0 .3 0 .7  0 0 0 1 0" result="core"></feColorMatrix>'
-          + '<feMerge><feMergeNode in="halo"></feMergeNode><feMergeNode in="halo"></feMergeNode><feMergeNode in="core"></feMergeNode></feMerge>');
+        .html('<feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="halo"></feGaussianBlur>'
+          + '<feColorMatrix in="SourceGraphic" type="matrix" values=".55 0 0 0 .45  0 .55 0 0 .45  0 0 .55 0 .45  0 0 0 .9 0" result="core"></feColorMatrix>'
+          + '<feMerge><feMergeNode in="halo"></feMergeNode><feMergeNode in="core"></feMergeNode></feMerge>');
     }
     // Engraved hatch for "Status unverified" (grey + fine diagonal ink), distinct from no-record land.
     if (!app.svg.select('#history-unverified').node()) {
@@ -266,6 +342,9 @@ export class HistoricalMap {
     for (const type of ['pointerdown', 'wheel', 'click']) this.details.addEventListener(type, e => e.stopPropagation());
     app.root.append(this.details);
     this.buildLab();
+    // Ottoman Administration layer (ottoman-admin.js): a section in the Ottoman key's list and
+    // g.history-ottoman-admin (above the power outlines, below the selection outline).
+    this.ottoman = new OttomanAdmin(this);
 
     app.listeners.push(({ type }) => {
       if (type === 'year' || type === 'act') {
@@ -273,6 +352,14 @@ export class HistoricalMap {
         this.sync();
       }
       if (type === 'world') { this.closeDetails(); this.closeChooser(); }
+      if (type === 'world' || type === 'region' || type === 'legend') this.clearPowerPreview();
+      // Pressing or dragging the timeline drops pinned Show changes outlines, even when the
+      // drag stays on (or returns to) the current year and no year event follows.
+      if (type === 'scrub-start' && this.changeButton.getAttribute('aria-pressed') === 'true') this.expireMarks();
+      if (type === 'play' || type === 'pause' || type === 'history-frame') {
+        if (type === 'play' && this.changeButton.getAttribute('aria-pressed') === 'true') this.expireMarks();
+        this.updateChangeButton();
+      }
       // The phone legend opened or folded: names re-check which chrome they must avoid.
       if (type === 'legend') { this.chromeAt = 0; requestAnimationFrame(() => this.layoutLabels()); }
     });
@@ -285,6 +372,10 @@ export class HistoricalMap {
       this.layoutLabels();
     });
     this.bindDotClicks();
+    // Region view: a click on open sea closes the open territory card (camera stays put).
+    app.layers.sphere?.on('click.history', () => {
+      if (app.state.act === 1 && app.state.view === 'region' && !this.details.hidden) this.closeDetails();
+    });
     this.sync();
   }
 
@@ -432,11 +523,10 @@ export class HistoricalMap {
   }
 
   // ── Display palette (design rule, author-approved 2026-12-02) ──────────────
-  // Only the registry powers marked "core" (the twelve empires) get their own wash.
-  // Their homeland is drawn in the deeper wash in every frame where the homeland
-  // exists, whether or not it administers anything that year. Every other
-  // administering power shares the neutral "Other administrator" wash, and its
-  // homeland stays uncoloured. A core power may change wash by period
+  // Registry powers marked "core" get their own wash.
+  // Before 1914 a homeland gets the deeper wash only while it administers overseas territories.
+  // Additional powers with colonialOnly use that condition in all frames. Unclassified
+  // administrators share the neutral wash. A core power may change wash by period
   // (Russia → Soviet Union → Russia). Source names stay in the details card.
   frameDate(frame = this.frame) {
     const d = String(frame?.snapshotDate || '');
@@ -450,7 +540,8 @@ export class HistoricalMap {
   // Map feature id → core power id for the homeland units of this frame.
   buildHomes(frame) {
     const date = this.frameDate(frame);
-    const ids = new Set(frame.features.map(f => f.properties.id));
+    const ids = new Set(frame.features.filter(({ properties }) => properties.status === 'independent')
+      .map(f => f.properties.id));
     const homes = new Map();
     for (const reg of this.configuredPowers) {
       if (!reg.core) continue;
@@ -460,7 +551,7 @@ export class HistoricalMap {
       }
     }
     for (const { properties: p } of frame.features) {
-      if (p.homeOf && this.registry.get(p.homeOf)?.core && !homes.has(p.id)) homes.set(p.id, p.homeOf);
+      if (ids.has(p.id) && p.homeOf && this.registry.get(p.homeOf)?.core && !homes.has(p.id)) homes.set(p.id, p.homeOf);
     }
     return homes;
   }
@@ -487,12 +578,12 @@ export class HistoricalMap {
   }
 
   // The one resolver for every visible territory name (see the contract at the top).
-  displayName(p, frame = this.frame) {
+  displayName(p, frame = this.frame, homes = frame === this.frame ? this.homeIndex : null) {
     if (!p) return '';
     const date = this.frameDate(frame);
     const rule = (this.displayNames[p.id] || []).find(r => r?.name && HistoricalMap.inPeriod(r, date));
     if (rule) return rule.name;
-    const home = frame === this.frame ? this.homeOf(p) : (frame ? this.buildHomes(frame).get(p.id) : null);
+    const home = (homes || (frame && this.buildHomes(frame)))?.get(p.id);
     const name = home && this.display(home, frame).displayName;
     return name || p.name;
   }
@@ -550,6 +641,7 @@ export class HistoricalMap {
   compareFrames(prev, frame) {
     if (!prev || !frame || prev === frame || prev.source?.label !== frame.source?.label) return null;
     const before = new Map(prev.features.map(f => [f.properties.id, f]));
+    const beforeHomes = this.buildHomes(prev);
     const changed = [];
     const ghosts = [];
     for (const f of frame.features) {
@@ -560,7 +652,7 @@ export class HistoricalMap {
       const moved = o.sig !== f.sig;
       if (moved) ghosts.push(o);
       if (moved || q.status !== p.status || !HistoricalMap.samePower(q.administeringPower, p.administeringPower)
-        || (o.displayName || q.name) !== (f.displayName || p.name)
+        || this.displayName(q, prev, beforeHomes) !== (f.displayName || p.name)
         || (o.fillTarget !== undefined && o.fillTarget !== f.fillTarget)) changed.push(f);
     }
     const [from, to] = [prev.snapshotDate, frame.snapshotDate].sort();
@@ -570,23 +662,35 @@ export class HistoricalMap {
   // Remove every change mark at once (next switch, scrub, act change, empty frame, resize).
   clearMarks() {
     clearTimeout(this.marksTimer);
+    this.changeButton.setAttribute('aria-pressed', 'false');
     this.marks?.selectAll('*').interrupt('mark').remove();
   }
 
   // scale: the switch's timing scale (0 = instant). Animated: rising/fading outline + ghost.
   // Reduced motion (instant, not scrubbing): static outlines only. Scrubbing: nothing.
-  drawMarks(delta, scale) {
+  drawMarks(delta, scale, pinned = false) {
     this.clearMarks();
-    const staticMarks = !scale && reducedMotion() && !this.app.scrub?.moved;
+    const staticMarks = pinned || !scale && reducedMotion() && !this.app.scrub?.moved;
     if (!delta || !delta.changed.length && !delta.ghosts.length || (!scale && !staticMarks)) return false;
-    const draw = (list, cls) => this.marks.selectAll(`path.${cls}`).data(list, d => d.properties.id)
+    const draw = (list, cls, parent = this.marks) => parent.selectAll(`path.${cls}`).data(list, d => d.properties.id)
       .join('path').attr('class', `history-mark ${cls}`).attr('data-id', d => d.properties.id)
       .attr('d', d => this.pathFor(d).d);
-    const change = draw(delta.changed, 'history-change')
-      .style('stroke', d => this.glowColour(d)).attr('filter', 'url(#history-glow)');
-    if (staticMarks) { change.classed('is-static', true); return true; }
+    // One glow filter on a wrapper group (not one per outline), faded as a whole: the GPU
+    // filters a single layer per frame instead of one region per changed unit (perf, 2026-12-09).
+    const wrap = this.marks.append('g').attr('class', 'history-change-group').attr('filter', 'url(#history-glow)');
+    const change = draw(delta.changed, 'history-change', wrap);
+    if (staticMarks) {
+      change.classed('is-static', true);
+      // Static outlines stay until cleared: the Show changes toggle reads pressed and clears them.
+      this.changeButton.setAttribute('aria-pressed', 'true');
+      if (pinned) {
+        draw(delta.ghosts, 'history-ghost-halo');
+        draw(delta.ghosts, 'history-ghost');
+      }
+      return true;
+    }
     const T = this.motion(scale).fill;          // = cfg.timing.transition × scale
-    change.style('opacity', 0)
+    wrap.style('opacity', 0)
       .transition('mark').delay(MARKS.changeIn * T).duration(MARKS.changeRise * T).style('opacity', 1)
       .transition('mark').delay(MARKS.changeHold * T).duration(MARKS.changeFade * T).style('opacity', 0)
       .remove();
@@ -606,8 +710,66 @@ export class HistoricalMap {
     this.clearMarks();
     if (!this.changeInfo) return;
     this.changeInfo = null;
-    this.app.el.legend.querySelector('.history-row-changed')?.remove();
+    // The row's place stays as a blank, hidden gap until the next legend rebuild: removing it would
+    // shrink the bottom-anchored legend and move every key above it under a resting pointer.
+    const changedRow = this.app.el.legend.querySelector('.history-row-changed');
+    if (changedRow) {
+      changedRow.className = 'lg-row history-row-gap';
+      changedRow.setAttribute('aria-hidden', 'true');
+      changedRow.style.visibility = 'hidden';
+    }
     if (this.app.state.act === 1 && this.app.root.dataset.history === 'ready') this.hint.textContent = HistoricalMap.SELECT_HINT;
+  }
+
+  updateChangeButton() {
+    const previous = this.previousKeyframe();
+    const ready = this.app.root.dataset.history === 'ready' && this.isSettled();
+    // The previous snapshot's source is known only once it is parsed: fetch it first, so a
+    // cross-source pair (1826/1914, 1991/Present) is never offered as a comparison.
+    if (ready && previous && !previous.frame && !this.app.state.playing) {
+      const revision = this.revision;
+      this.changeButton.disabled = true;
+      this.changeButton.title = 'Loading the previous snapshot…';
+      this.load(previous.file).then(() => { if (revision === this.revision) this.updateChangeButton(); }, () => {});
+      return;
+    }
+    this.changeButton.disabled = !ready || !previous || this.app.state.playing ||
+      !!previous.frame && previous.frame.source?.label !== this.frame?.source?.label;
+    this.changeButton.title = previous?.frame && previous.frame.source?.label !== this.frame?.source?.label
+      ? 'Compare snapshots from the same map source' : 'Compare this snapshot with the previous one';
+  }
+
+  async toggleChanges() {
+    if (this.changeButton.getAttribute('aria-pressed') === 'true') {
+      this.expireMarks();
+      return;
+    }
+    const previous = this.previousKeyframe(), frame = this.frame, revision = this.revision;
+    if (!previous || !frame || this.changeButton.disabled) return;
+    this.changeButton.disabled = true;
+    let before;
+    try {
+      before = previous.frame || await this.load(previous.file);
+    } catch {
+      if (revision === this.revision) this.hint.textContent = 'The previous snapshot could not be loaded.';
+      return;
+    } finally {
+      if (revision === this.revision) this.updateChangeButton();
+    }
+    if (revision !== this.revision || this.app.state.playing) return;
+    const delta = this.compareFrames(before, frame);
+    if (!delta || !this.drawMarks(delta, 0, true)) {
+      this.hint.textContent = delta ? 'No mapped changes from the previous snapshot.' : 'This comparison uses two map sources.';
+      return;
+    }
+    this.changeInfo = { from: delta.from, to: delta.to, count: delta.changed.length };
+    this.changeButton.setAttribute('aria-pressed', 'true');
+    // The change outlines are hidden while a territory list is open: pressing Show changes
+    // closes the list so the outlines it asked for are seen.
+    this.carriedPower = null;
+    this.clearPowerPreview();
+    this.hint.textContent = `Outlined: what changed between the ${delta.from} and ${delta.to} snapshots.`;
+    this.renderLegend();
   }
 
   // The start date of a unit's source record, when the record text carries one.
@@ -663,13 +825,19 @@ export class HistoricalMap {
     return this.frame ? this.frame.features.filter(f => this.homeOf(f.properties) === powerId) : [];
   }
 
+  paintsHomeland(id) {
+    const reg = this.registry.get(id);
+    return !!reg?.core && (this.colonialAdministrators.has(id)
+      || (this.frameDate() >= '1914-01-01' && !reg.colonialOnly));
+  }
+
   isColouredHome(p) {
-    return !!this.homeOf(p);
+    return this.paintsHomeland(this.homeOf(p));
   }
 
   fill(p) {
     const home = this.homeOf(p);
-    if (home) return this.display(home).home;
+    if (this.paintsHomeland(home)) return this.display(home).home;
     if (p.status === 'independent') return this.app.theme.palette.independent;
     if (!p.status || p.status === 'unknown') return UNVERIFIED;
     if (OTHER_STATUSES.has(p.status)) return UNKNOWN;
@@ -683,11 +851,30 @@ export class HistoricalMap {
     const revision = ++this.revision;
     // Keyboard focus on a territory (or in its open details card) survives a year change:
     // the same id is refocused in the new frame, otherwise focus goes to the timeline.
+    // A card opened by a pointer click left no keyboard place: focus leaves the card (as on its
+    // close), so the arrow keys keep stepping years instead of roving between territories.
     const active = document.activeElement;
+    const inCard = !this.details.hidden && this.details.contains(active);
     const focus = active?.classList?.contains('history-territory') ? active.dataset.id
-      : !this.details.hidden && this.details.contains(active) ? (this.origin?.dataset?.id || '#track') : null;
+      : inCard && !this.originPointer ? (this.origin?.dataset?.id || '#track') : null;
+    if (inCard && this.originPointer) active.blur();
+    // A focused legend key whose list is closed: renderLegend refocuses it even if the
+    // loading note's rebuild drops focus in between.
+    const legendKey = state.act === 1 && this.app.el.legend.contains(active) && active.matches('.history-power-key') ? active : null;
+    this.legendFocus = legendKey ? { id: legendKey.dataset.power, quiet: legendKey.classList.contains('is-pointer-focus') } : null;
     this.closeDetails();
     this.closeChooser();
+    // The Ottoman Administration outlines belong to the frame being left; the carried list
+    // redraws them for the new frame.
+    this.ottoman?.clearLayer();
+    // A pinned or shown territory list is carried to the new frame by renderLegend. Until the
+    // new legend replaces it, the open list stays up (no half-second gap where the list, its
+    // outlines and the chrome around it jump); a pending or unavailable year closes it.
+    this.carriedPower = state.act === 1 ? this.powerCarry() || this.carriedPower : null;
+    const nextEntry = state.act === 1 && this.entryFor(state.year);
+    if (!nextEntry || nextEntry.pending) this.clearPowerPreview();
+    this.changeButton.disabled = true;
+    this.changeButton.removeAttribute('title');
     if (state.act !== 1) {
       clearTimeout(this.prefetchTimer);
       if (!root.hasAttribute('data-history')) return;
@@ -695,6 +882,7 @@ export class HistoricalMap {
       this.clearMarks();
       this.changeInfo = null;
       delete root.dataset.history;
+      this.app.landSel.select('title').text(d => d.name);
       delete root.dataset.transition;
       this.frame = null;
       this.group = null;
@@ -711,6 +899,7 @@ export class HistoricalMap {
       this.app.renderLegend();
       return;
     }
+    if (!root.hasAttribute('data-history')) this.app.landSel.select('title').text('No record in this source · focus the region');
     if (state.cardId) this.app.closeCard({ silent: true });
     el.svgNode.setAttribute('aria-label', 'Interactive historical world map');
     // Children of role=img are presentational, so the territory buttons would not be announced.
@@ -719,6 +908,10 @@ export class HistoricalMap {
     if (!entry || entry.pending) {
       this.showEmpty('pending', entry?.pending || 'No source layer is registered for this year yet.');
       return;
+    }
+    if (String(state.year) === '1914' && !this.ottoman.habsburgCatalog) {
+      await this.ottoman.habsburgReady;
+      if (revision !== this.revision) return;
     }
     const scrubbing = !!this.app.scrub?.moved;
     const cached = this.parsed.get(entry.file);
@@ -773,6 +966,9 @@ export class HistoricalMap {
     this.frame = frame;
     this.powers = this.buildPowers(frame);
     this.homeIndex = this.buildHomes(frame);
+    this.colonialAdministrators = new Set(frame.features.filter(({ properties }) =>
+      properties.administeringPower && COLONIAL_ADMINISTRATION.has(properties.status))
+      .map(({ properties }) => properties.administeringPower));
     this.outlineIndex = this.buildOutlines(frame);
     // Resolved once per shown frame; every label, title, picker and card reads f.displayName.
     for (const f of frame.features) {
@@ -797,8 +993,9 @@ export class HistoricalMap {
     this.badge.textContent = 'Source preview';
     this.badge.hidden = !frame.review;
     this.note.textContent = `${frame.review ? 'Source review' : 'Map date'} · ${frame.snapshotDate}`;
+    const staticMarks = this.changeButton.getAttribute('aria-pressed') === 'true';
     this.hint.textContent = this.changeInfo
-      ? `Outlined briefly: what changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots. Select a territory for its record.`
+      ? `${staticMarks ? 'Outlined' : 'Outlined briefly'}: what changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots. Select a territory for its record.`
       : HistoricalMap.SELECT_HINT;
     this.layoutLabels();
     const renderMs = Math.round(performance.now() - t0);
@@ -859,16 +1056,46 @@ export class HistoricalMap {
     this.rovingId = node.dataset.id;
   }
 
-  moveRoving(from, step) {
+  // Territory buttons in A→Z order; in region view only those on screen, so the focus ring
+  // never lands on (and Enter never opens) a territory the camera does not show.
+  rovingNodes() {
     const nodes = [...this.group.node().querySelectorAll('path.history-territory')]
       .sort((a, b) => this.nameOf(a.__data__).localeCompare(this.nameOf(b.__data__)));
+    if (this.app.state.view !== 'region') return nodes;
+    const box = this.app.el.svgNode.getBoundingClientRect();
+    const seen = nodes.filter(n => {
+      const r = n.getBoundingClientRect();
+      return r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+    });
+    return seen.length ? seen : nodes;
+  }
+
+  // Tabbing into the map in region view: an off-screen roving stop hands focus to the first
+  // territory on screen.
+  onTerritoryFocus(node) {
+    if (this.app.state.view === 'region' && !this.focusRedirect) {
+      const nodes = this.rovingNodes();
+      if (!nodes.includes(node) && nodes[0]) {
+        this.focusRedirect = true;
+        this.setRoving(nodes[0]);
+        nodes[0].focus({ preventScroll: true });
+        this.focusRedirect = false;
+        return;
+      }
+    }
+    this.setRoving(node);
+  }
+
+  moveRoving(from, step) {
+    const nodes = this.rovingNodes();
     const i = nodes.indexOf(from);
-    const next = nodes[(i + step + nodes.length) % nodes.length];
+    const next = nodes[i < 0 ? (step > 0 ? 0 : nodes.length - 1) : (i + step + nodes.length) % nodes.length];
     if (next) { this.setRoving(next); next.focus({ preventScroll: true }); }
   }
 
   showEmpty(kind, reason) {
     const { root, el, state } = this.app;
+    this.clearPowerPreview();
     this.finishTransition();
     this.clearMarks();
     this.changeInfo = null;
@@ -913,7 +1140,7 @@ export class HistoricalMap {
 
   // Phase durations (ms) for one switch: MOTION shares × cfg.timing.transition × scale.
   motion(scale = this.timing()) {
-    const total = Number(this.app.cfg?.timing?.transition);
+    const total = Number(this.app.playSegment?.changing ? this.app.playSegment.transition : this.app.cfg?.timing?.transition);
     const ms = (Number.isFinite(total) && total > 0 ? total : DEFAULT_TRANSITION) * scale;
     return Object.fromEntries(Object.entries(MOTION).map(([k, v]) => [k, v * ms]));
   }
@@ -941,7 +1168,7 @@ export class HistoricalMap {
       const a = startFill.get(id), b = d.fillTarget;
       return a !== b && !isPaint(a) && !isPaint(b);
     }).sort((a, b) => this.pathFor(b).area - this.pathFor(a).area).slice(0, SPREAD.max);
-    for (const d of list) {
+    for (const [rank, d] of list.entries()) {
       const [[x0, y0], [x1, y1]] = path.bounds(d);
       if (![x0, y0, x1, y1].every(Number.isFinite)) continue;
       const at = this.labelAt(d);
@@ -951,30 +1178,38 @@ export class HistoricalMap {
       const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) + 4;
       const id = d.properties.id;
       const oldD = !kept.has(id) && oldNodes.get(id)?.getAttribute('d') || null;
-      plan.set(id, { origin, R, box: [x0 - R, y0 - R, x1 - x0 + 2 * R, y1 - y0 + 2 * R], oldD });
+      // The mask region hugs the masked shape (bounds + the soft edge): the growing disc or old
+      // outline reaches far beyond it, but nothing outside the shape is drawn, and a box padded
+      // by R on every side (about 9x the unit's area) made every masked frame much dearer.
+      const pad = 2 * SPREAD.soft;
+      plan.set(id, { origin, R, box: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad], oldD, soft: !!oldD && rank < SPREAD.softMax });
     }
     return plan;
   }
 
-  spreadMask(defs, plan) {
+  // soft: blur the mask's edge (only for a mask grown from an old outline; a disc carries its
+  // own soft edge in the #history-spread-disc gradient).
+  spreadMask(defs, plan, soft = false) {
     const id = `history-spread-${++this.spreadSerial}`;
     const [x, y, w, h] = plan.box;
     const g = defs.append('mask').attr('id', id).attr('maskUnits', 'userSpaceOnUse')
       .attr('x', x).attr('y', y).attr('width', w).attr('height', h)
-      .append('g').attr('filter', 'url(#history-spread-soft)');
+      .append('g');
+    if (soft) g.attr('filter', 'url(#history-spread-soft)');
     return { id, g };
   }
 
   // A new shape revealed by a growing soft mask: from its old outline (same id, the border pushes
   // outward) or, for a unit that had none, a disc growing from its label point.
   spreadShape(defs, node, d, plan, duration) {
-    const { id, g } = this.spreadMask(defs, plan);
+    const { id, g } = this.spreadMask(defs, plan, plan.soft);
     const grow = plan.oldD
       ? g.append('path').attr('d', plan.oldD).attr('fill', '#fff').attr('stroke', '#fff')
         .attr('stroke-linejoin', 'round').attr('stroke-width', 0).transition('frame').attr('stroke-width', plan.R * 2)
-      : g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', '#fff')
+      : g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
         .transition('frame').attr('r', plan.R * 1.15);
-    grow.duration(duration).ease(this.d3.easeCubicOut);
+    const lead = duration * SPREAD_LEAD;
+    grow.delay(lead).duration(duration - lead).ease(this.d3.easeCubicOut);
     node.setAttribute('mask', `url(#${id})`);
   }
 
@@ -982,8 +1217,8 @@ export class HistoricalMap {
   // one (a transient copy of the shape above it, masked by a growing disc).
   spreadWash(defs, node, d, plan, duration) {
     const { id, g } = this.spreadMask(defs, plan);
-    g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', '#fff')
-      .transition('frame').duration(duration).ease(this.d3.easeCubicOut).attr('r', plan.R * 1.15);
+    g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
+      .transition('frame').delay(duration * SPREAD_LEAD).duration(duration * (1 - SPREAD_LEAD)).ease(this.d3.easeCubicOut).attr('r', plan.R * 1.15);
     const copy = document.createElementNS(SVG, 'path');
     copy.setAttribute('class', 'history-spread history-transient');
     copy.setAttribute('aria-hidden', 'true');
@@ -991,18 +1226,6 @@ export class HistoricalMap {
     copy.setAttribute('fill', d.fillTarget);
     copy.setAttribute('mask', `url(#${id})`);
     node.after(copy);
-  }
-
-  // The change outline's colour: a deeper, more saturated version of the unit's new wash; the
-  // glow filter adds a soft halo of it and a light core line (a lit front on the paper map).
-  glowColour(d) {
-    const fill = this.fill(d.properties);
-    if (isPaint(fill)) return '#8a6a4a';
-    const c = this.d3.hcl(fill);
-    if (!Number.isFinite(c.h)) return this.d3.hcl(c.l - 25, 0, 0).formatHex();
-    c.c = Math.max(c.c, 28) + 14;
-    c.l = Math.max(c.l - 20, 30);
-    return c.formatHex();
   }
 
   // Width of a unit's projected bounds (map space, cached with its path).
@@ -1038,6 +1261,7 @@ export class HistoricalMap {
     if (this.group) {
       this.group.interrupt('frame').style('opacity', 1);
       this.group.selectAll('g.history-flags').interrupt('frame').style('opacity', null);
+      this.group.selectAll('g.history-flag').interrupt('frame').style('opacity', FLAG_OPACITY);
       // Overlays (settler / occupied hatches) keep their pattern fill; only washes have a target.
       this.group.selectAll('path').interrupt('frame').style('opacity', null)
         .filter('.history-territory').attr('fill', d => d.fillTarget).attr('mask', null);
@@ -1113,7 +1337,7 @@ export class HistoricalMap {
       .classed('is-disputed', d => OTHER_STATUSES.has(d.properties.status))
       .classed('is-occupied', d => d.properties.status === 'occupied')
       .on('click', invoke)
-      .on('focus', event => this.setRoving(event.currentTarget))
+      .on('focus', event => this.onTerritoryFocus(event.currentTarget))
       .on('keydown', (event, d) => {
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
         if (step) { event.preventDefault(); this.moveRoving(event.currentTarget, step); return; }
@@ -1135,14 +1359,15 @@ export class HistoricalMap {
       .attr('data-id', d => d.properties.id).attr('fill', paint).attr('aria-hidden', 'true')
       .attr('d', d => this.pathFor(d).d);
     const overlays = [
-      overlay('settler', features.filter(d => this.isSettler(d.properties)), 'url(#pat-settler)'),
+      overlay('settler', features.filter(d => this.isSettler(d.properties)), 'url(#pat-settler)')
+        .style('filter', this.frameDate() < '1914-01-01' ? 'grayscale(1)' : null),
       overlay('occupied', features.filter(d => d.properties.status === 'occupied'), OCCUPIED),
       // Outline-only homeland mapping (FRG / GDR in Germany's charcoal): a fine line, no fill.
       overlay('outline', features.filter(d => this.outlineOf(d.properties)), 'none')
         .attr('data-power', d => this.outlineOf(d.properties))
         .style('--history-outline', d => this.display(this.outlineOf(d.properties)).home),
     ];
-    const flagLayer = this.drawFlags(group, features);
+    const flagLayer = this.drawFlags(group);
     // Units whose shown state changes in this switch: new geometry, or a different wash.
     const changed = new Set(features.filter(d => !kept.has(d.properties.id)
       || startFill.get(d.properties.id) !== d.fillTarget).map(d => d.properties.id));
@@ -1199,7 +1424,9 @@ export class HistoricalMap {
       // Old shapes leave first, then the new ones arrive in the same place. New shapes with a
       // spread slot are revealed by their growing mask (from the old outline of the same unit
       // when there was one, so an expansion pushes out from its old border).
-      old.selectAll('path').transition('frame').duration(M.out).ease(d3.easeCubicIn).style('opacity', 0);
+      // (held a moment so the change outline is seen on the old map before the spread starts)
+      old.selectAll('path').filter(function () { return !this.closest('g.history-flag'); }) // flags fade once, below
+        .transition('frame').delay(M.fill * MARKS.changeIn * 3).duration(M.out).ease(d3.easeCubicIn).style('opacity', 0);
       const added = paths.filter(d => !kept.has(d.properties.id)).attr('fill', d => d.fillTarget);
       added.filter(d => spread.has(d.properties.id))
         .each((d, i, nodes) => this.spreadShape(defs, nodes[i], d, spread.get(d.properties.id), M.inDelay + M.in));
@@ -1211,8 +1438,20 @@ export class HistoricalMap {
           .style('opacity', 0)
           .transition('frame').delay(M.inDelay).duration(M.in).style('opacity', 1);
       }
-      old.selectAll('g.history-flags').transition('frame').duration(M.out).ease(d3.easeCubicIn).style('opacity', 0);
-      flagLayer?.style('opacity', 0).transition('frame').delay(M.inDelay).duration(M.in).style('opacity', 1);
+      // Flags: a power whose flag art and homeland outline are unchanged keeps its flag at full
+      // strength through the switch; any other flag crossfades old → new over the same window.
+      const oldFlags = new Map();
+      old.selectAll('g.history-flag').each(function () { oldFlags.set(this.dataset.power, this); });
+      const keptFlags = new Set();
+      flagLayer?.selectAll('g.history-flag').each(function () {
+        const before = oldFlags.get(this.dataset.power);
+        if (before && before.__flagSig === this.__flagSig) keptFlags.add(this.dataset.power);
+        else d3.select(this).style('opacity', 0).transition('frame').delay(M.inDelay).duration(M.in).ease(d3.easeLinear).style('opacity', FLAG_OPACITY);
+      });
+      for (const [power, node] of oldFlags) {
+        if (keptFlags.has(power)) node.style.display = 'none';
+        else d3.select(node).transition('frame').delay(M.inDelay).duration(M.in).ease(d3.easeLinear).style('opacity', 0);
+      }
       total = Math.max(M.fill, M.inDelay + M.in, M.out);
     }
     // Extension point (history-b): hooks may draw transient marks and extend the switch.
@@ -1232,7 +1471,16 @@ export class HistoricalMap {
     this.renderLabels(mode === 'snapshot'
       ? { outDur: M.snapshot, inDelay: 0, inDur: M.snapshot }
       : { outDur: M.out, inDelay: M.inDelay, inDur: M.in });
-    this.setDateLine(`${info.from} → ${info.to}`);
+    // Both snapshot dates; a long label ("Natural Earth 5.1.1 · release 2022 · …") shows its
+    // head only, the full pair stays in the title.
+    const head = text => String(text ?? '').split(' · ')[0];
+    this.setDateLine(`${head(info.from)} → ${head(info.to)}`, `${info.from} → ${info.to}`);
+    // Phone: one line at a smaller size; a release number ("Natural Earth 5.1.1") is dropped there
+    // so both snapshots fit beside the title box (full pair in the title).
+    if (this.app.root.classList.contains('is-narrow')) {
+      const bare = text => head(text).replace(/\s+\d+(?:\.\d+)+$/, '');
+      this.dateLine.textContent = `${bare(info.from)} → ${bare(info.to)}`;
+    }
     return info;
   }
 
@@ -1241,9 +1489,18 @@ export class HistoricalMap {
     return frame ? (frame.snapshotLabel || frame.snapshotDate) : undefined;
   }
 
-  setDateLine(text) {
+  setDateLine(text, full = text) {
     if (!this.frame) return;
     const label = this.frame.source?.label || '';
+    // The year plate keeps its settled width while the shorter "A → B" line is shown, so its
+    // edge does not jump at the start and end of every switch.
+    const plate = this.app.root.querySelector('.mod-year');
+    // Phone: the "A → B" line stays on one smaller line (core.css), capped beside the title in placeActs.
+    if (plate) {
+      const lock = text && !this.dateLine.hidden ? (plate.style.minWidth || getComputedStyle(plate).width) : '';
+      plate.style.minWidth = lock;
+      plate.style.maxWidth = '';
+    }
     this.dateLine.hidden = false;
     if (text) this.dateLine.textContent = text;
     else if (this.frame.snapshotLabel) {
@@ -1269,7 +1526,7 @@ export class HistoricalMap {
       this.dateLine.replaceChildren(prefix, this.frame.snapshotDate, source, short);
     }
     this.placeActs();
-    this.dateLine.title = text ? 'Switching between source snapshots'
+    this.dateLine.title = text ? `Switching between source snapshots: ${full}`
       : `${this.frame.snapshotLabel || `Map date ${this.frame.snapshotDate} · ${label}`} (snapshot precision: ${this.frame.snapshotPrecision || 'date'})`;
   }
 
@@ -1378,7 +1635,10 @@ export class HistoricalMap {
       const anchor = self.labelAt(feature);
       const point = Array.isArray(anchor) && anchor.length === 2 && anchor.every(Number.isFinite)
         ? projection(anchor) : path.centroid(feature);
-      feature.labelPoint = point;
+      feature.area = self.pathFor(feature).area;
+      // A catalog labelPoints rule is an explicit placement and wins over the land centre.
+      const ruled = anchor !== feature.properties.label;
+      feature.labelPoint = (!ruled && !feature.properties.small && feature.area >= 40 && self.landCenter(feature)) || point;
       const text = this.querySelector('text');
       text.textContent = self.nameOf(feature);
       feature.labelWidth = text.getComputedTextLength();
@@ -1388,10 +1648,7 @@ export class HistoricalMap {
         feature.shortWidth = text.getComputedTextLength();
         text.textContent = self.nameOf(feature);
       }
-      feature.area = self.pathFor(feature).area;
-      // Screen width of the unit (at k = 1), to tell when a full name would spill far over its
-      // neighbours; and, for big units, a second label point: the centre of the largest
-      // polygon (display only; the source label point stays the first choice).
+      // Screen width of the unit (at k = 1), for names that spill over its neighbours.
       feature.bw = self.pathWidth(feature);
     });
     for (const [node, c] of hidden) node.classList.add(c);
@@ -1412,44 +1669,56 @@ export class HistoricalMap {
     return feature.properties.label;
   }
 
-  // Second-choice label point (map space) for a big unit: the centre of its largest polygon,
-  // kept only when it lies inside that polygon. Display only; computed once per projection.
-  altLabelPoints(feature) {
+  // Centre the name on the main landmass. If the centroid is in water or outside a
+  // concave country, choose the interior sample closest to the projected centroid.
+  landCenter(feature) {
     const key = `${this.app.width}x${this.app.height}`;
-    if (feature.altPointsFor === key) return feature.altPoints;
-    const d3 = this.d3, g = feature.geometry, points = [];
+    if (feature.centerFor === key) return feature.landCenter;
+    const { path, projection } = this.app;
+    const d3 = this.d3, g = feature.geometry;
+    let point = null;
     if (g && /Polygon$/.test(g.type)) {
       const polys = g.type === 'Polygon' ? [g] : g.coordinates.map(c => ({ type: 'Polygon', coordinates: c }));
-      // Largest part by projected area (cheap: planar, map space).
-      const area = poly => this.app.path.area(poly);
+      const area = poly => path.area(poly);
       let big = polys[0], bigArea = area(big);
       for (const poly of polys.slice(1)) { const a = area(poly); if (a > bigArea) { big = poly; bigArea = a; } }
-      // One fixed second spot: the centre of the largest polygon (same geometry → same point).
-      const c = d3.geoCentroid(big);
-      if (c?.every(Number.isFinite) && d3.geoContains(big, c)) {
-        const xy = this.app.projection(c);
-        if (xy?.every(Number.isFinite)) points.push(xy);
+      const center = path.centroid(big);
+      const contains = xy => {
+        const coords = projection.invert(xy);
+        return coords?.every(Number.isFinite) && d3.geoContains(big, coords);
+      };
+      if (center.every(Number.isFinite) && contains(center)) point = center;
+      else if (center.every(Number.isFinite)) {
+        const [[x0, y0], [x1, y1]] = path.bounds(big);
+        let distance = Infinity;
+        for (let x = 1; x < 8; x++) for (let y = 1; y < 8; y++) {
+          const xy = [x0 + x * (x1 - x0) / 8, y0 + y * (y1 - y0) / 8];
+          const d = (xy[0] - center[0]) ** 2 + (xy[1] - center[1]) ** 2;
+          if (d < distance && contains(xy)) { point = xy; distance = d; }
+        }
       }
     }
-    feature.altPointsFor = key;
-    feature.altPoints = points;
-    return points;
+    feature.centerFor = key;
+    feature.landCenter = point;
+    return point;
   }
 
   // Flag watermark layer of a frame group (see the header); null when off or on failure.
-  drawFlags(group, features) {
+  drawFlags(group) {
     group?.selectAll('g.history-flags').remove();
     if (!this.flagsOn || !group) return null;
-    try { return drawFlagLayer(this, group, features); } catch (error) { console.warn('History flags failed', error); return null; }
+    try { return drawFlagLayer(this, group); } catch (error) { console.warn('History flags failed', error); return null; }
   }
 
   redraw() {
     if (!this.frame || !this.app.width) return;
     this.finishTransition();
-    this.clearMarks();
+    this.clearPowerPreview();
+    this.expireMarks();
     this.dCache.clear();
-    this.shapes.selectAll('path').attr('d', d => this.pathFor(d).d);
-    if (this.group) this.drawFlags(this.group, this.frame.features);
+    this.shapes.selectAll('path').filter(function () { return !this.closest('g.history-flags'); })
+      .attr('d', d => this.pathFor(d).d);
+    if (this.group) this.drawFlags(this.group);
     this.measureLabels();
     this.chromeAt = 0;
     this.layoutLabels();
@@ -1471,7 +1740,7 @@ export class HistoricalMap {
     if (this.chromeCache && now - this.chromeAt < 200) return this.chromeCache;
     const stage = this.app.el.stage.getBoundingClientRect();
     this.chromeAt = now;
-    this.chromeCache = [...this.app.root.querySelectorAll('.mod-header,.mod-year,.mod-acts,.mod-legend,.mod-legend-toggle,.mod-back,.mod-timeline,.history-details:not([hidden]),.history-lab:not([hidden])')]
+    this.chromeCache = [...this.app.root.querySelectorAll('.mod-header,.mod-year,.mod-acts,.mod-legend,.mod-legend-toggle,.mod-back,.mod-region-nav,.mod-timeline,.history-details:not([hidden]),.history-lab:not([hidden])')]
       .filter(node => Number(getComputedStyle(node).opacity) > 0.2)
       .map(node => node.getBoundingClientRect()).filter(box => box.width && box.height)
       .map(box => {
@@ -1496,16 +1765,6 @@ export class HistoricalMap {
       const back = projection(ll);
       return !!back && Math.abs(back[0] - p[0]) + Math.abs(back[1] - p[1]) < 1;
     };
-    // Region view: names outside the active region are dimmed (by bbox of the label point).
-    const region = this.app.state.view === 'region' && this.app.regionById?.get(this.app.state.regionId);
-    const box = region?.bbox;
-    const outside = f => {
-      if (!box) return false;
-      const ll = this.labelAt(f);
-      if (!Array.isArray(ll) || !ll.every(Number.isFinite)) return false;
-      return ll[0] < box[0] || ll[0] > box[2] || ll[1] < box[1] || ll[1] > box[3];
-    };
-    for (const node of this.labelOrder) node.classList.toggle('is-outside-region', outside(node.__data__));
     const placed = [];
     // Dots of small units are fixed points: text placed later must not cover them. Homeland
     // dots too, once the homelands have been laid out (below): no other unit's name may
@@ -1541,7 +1800,7 @@ export class HistoricalMap {
       }
       cls.remove('is-offscreen');
       const [x, y] = f.screen;
-      let dy, dx = 0;
+      let dy;
       // Tiny units stay dots at world view; their names unfold once zoomed in.
       let useShort = false;
       if (!f.tiny || zoomed) {
@@ -1549,12 +1808,12 @@ export class HistoricalMap {
         // neighbour: a name that does not fit becomes a dot instead, so the same country's name
         // is in the same place in every frame. Only tiny units (drawn as a dot) put their name
         // just below or above the dot once zoomed in.
-        const fit = (textWidth, px, py, alt) => {
+        const fit = textWidth => {
           const w = textWidth + 5;
-          const offsets = !alt && f.tiny ? [13, -10] : [3];
-          if (!alt && f.tiny && offsets.includes(f.dy)) offsets.unshift(f.dy);   // hysteresis: keep the last spot
+          const offsets = f.tiny ? [13, -10] : [3];
+          if (f.tiny && offsets.includes(f.dy)) offsets.unshift(f.dy);   // hysteresis: keep the last spot
           return offsets.find(offset => {
-            const box = [px - w / 2, py + offset - 10, px + w / 2, py + offset + 3];
+            const box = [x - w / 2, y + offset - 10, x + w / 2, y + offset + 3];
             if (box[0] < 2 || box[2] > width - 2 || box[1] < 2 || box[3] > height - 2) return false;
             if (hit(box)) return false;
             if (!onSphere(box[0], box[1]) || !onSphere(box[2], box[1]) || !onSphere(box[0], box[3]) || !onSphere(box[2], box[3])) return false;
@@ -1563,11 +1822,6 @@ export class HistoricalMap {
             return true;
           });
         };
-        // Where the name may go: the source label point, then (big units only) one fixed second
-        // spot, the centre of the unit's largest polygon, e.g. a vast homeland whose label point
-        // sits in a crowd (computed only when the label point has failed: costly for big units).
-        const big = f.area * t.k * t.k > 1500;
-        const altsOf = () => big ? this.altLabelPoints(f).map(p => t.apply(p)) : [];
         // A catalog short label (displayNames[].short) is tried when the full name has no
         // room, and first when the full name would run far over the neighbouring units.
         const names = [[f.labelWidth, false]];
@@ -1575,26 +1829,11 @@ export class HistoricalMap {
           const spills = !f.tiny && f.bw > 0 && f.labelWidth > f.bw * t.k * 1.3 + 12;
           if (spills) names.unshift([f.shortWidth, true]); else names.push([f.shortWidth, true]);
         }
-        let alts = null;
-        search: for (const [textWidth, short] of names) {
-          const places = f.dx && big ? [...(alts ??= altsOf()), null] : [null, 'alt'];
-          for (let place of places) {
-            if (place === 'alt') {
-              for (const a of (alts ??= altsOf())) {
-                const got = fit(textWidth, a[0], a[1], true);
-                if (got === undefined) continue;
-                dy = got + a[1] - y; dx = a[0] - x; useShort = short;
-                break search;
-              }
-              continue;
-            }
-            const got = place ? fit(textWidth, place[0], place[1], true) : fit(textWidth, x, y, false);
-            if (got === undefined) continue;
-            dy = place ? got + place[1] - y : got;
-            dx = place ? place[0] - x : 0;
-            useShort = short;
-            break search;
-          }
+        for (const [textWidth, short] of names) {
+          dy = fit(textWidth);
+          if (dy === undefined) continue;
+          useShort = short;
+          break;
         }
       }
       if (f.shortName) {
@@ -1603,25 +1842,21 @@ export class HistoricalMap {
         if (text.textContent !== want) text.textContent = want;
       }
       f.dy = dy;
-      f.dx = dy === undefined ? 0 : dx;
       cls.toggle('is-dot', dy === undefined);
       cls.toggle('is-tiny', f.tiny);
-      cls.toggle('is-alt', !!f.dx);
       // Invisible target: 22 px across for tiny units (26 px on phone), 18/22 px for crowded dots.
       const r = (f.tiny ? 11 : 9) + (narrow ? 2 : 0);
       // Stored on the node: a cached frame's feature objects are reused by fresh label nodes.
       f.hitR = r;
       if (node.__hitR !== r) { node.__hitR = r; node.querySelector('.history-hit').setAttribute('r', r); }
-      cls.toggle('has-leader', dy !== undefined && dy !== 3 && !f.dx);
+      cls.toggle('has-leader', dy !== undefined && dy !== 3);
       // Visible homeland dots: a bare dot may be nudged, a dot with a leader to its name stays.
       if (f.home && (dy === undefined || cls.contains('has-leader'))) homeDots.push(node);
       if (dy === undefined) continue;
       const text = node.querySelector('text');
-      const tx = f.dx ? String(Math.round(f.dx * 10) / 10) : '0';
       const ty = String(Math.round(dy * 10) / 10);
-      if (text.getAttribute('y') !== ty || (text.getAttribute('x') || '0') !== tx) {
+      if (text.getAttribute('y') !== ty) {
         text.setAttribute('y', ty);
-        text.setAttribute('x', tx);
         node.querySelector('line').setAttribute('y2', dy > 0 ? dy - 8 : dy + 3);
       }
     }
@@ -1721,9 +1956,11 @@ export class HistoricalMap {
       event.preventDefault();
       // A tap on the body of a large territory opens that territory, not a neighbour whose
       // generous dot target happens to reach over it (Nepal's dot over central India on a
-      // phone world map). Only a tap right on a dot (≤ 6 px) picks the dot there.
+      // phone world map). Give actual small islands a wider direct hit than crowded labels.
       const under = this.territoryAt(event);
-      if (under && c[0].d > 6 && !c.some(x => x.f.properties.id === under.feature.properties.id)) {
+      const nearest = c[0];
+      const directHit = nearest.d <= (nearest.f.tiny ? nearest.f.hitR * .75 : 6);
+      if (under && !directHit && !c.some(x => x.f.properties.id === under.feature.properties.id)) {
         this.openDetails(under.feature, under.node);
         return;
       }
@@ -1792,8 +2029,185 @@ export class HistoricalMap {
   // ── Legend ────────────────────────────────────────────────────────────────
   // Every core empire shows two swatches, keyed once in a header row: Homeland (deep wash)
   // and Territory (light wash). Every other state the map can show has its own row.
+  clearPowerPreview() {
+    clearTimeout(this.powerPreviewTimer);
+    clearTimeout(this.powerIntentTimer);
+    if (this.pinnedPowerKey) this.pinnedPowerKey.setAttribute('aria-pressed', 'false');
+    this.pinnedPowerKey = null;
+    this.showPowerPreview(null);
+  }
+
+  // Page-level Escape (no card open): drop a pinned or shown territory list. True if it did.
+  dismissPowerPreview() {
+    if (this.powerPreview.hidden && !this.pinnedPowerKey) return false;
+    this.clearPowerPreview();
+    return true;
+  }
+
+  showPowerPreview(key) {
+    const panel = this.powerPreview;
+    const id = key?.dataset.power;
+    const ready = id && this.frame && this.app.root.dataset.history === 'ready';
+    // While the next year loads, an open list stays as it is (the legend rebuild for the loading
+    // note blurs its key); the new legend replaces it once the frame is shown.
+    if (!ready && key && !panel.hidden && this.app.root.dataset.history === 'loading') return;
+    panel.tabIndex = ready && key === this.pinnedPowerKey ? 0 : -1;
+    if (!ready) {
+      this.powerOverlay.selectAll('g').remove();
+      this.ottoman?.clear();
+      panel.hidden = true;
+      this.app.root.classList.remove('has-power-preview');
+      this.shownPowerKey = null;
+      return;
+    }
+    // Already shown for this key and frame: keep the panel (a rebuild would drop a tap in progress).
+    if (key === this.shownPowerKey && !panel.hidden && this.shownPowerFrame === this.frame) return;
+    this.shownPowerFrame = this.frame;
+    const outlineOnly = key.dataset.scope === 'outline';
+    const power = this.display(id);
+    const groups = new Map();
+    const add = (label, feature) => {
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(feature);
+    };
+    const homeLabel = { union: 'Union territory (as mapped)', empire: 'Mapped imperial extent' }[power.relation] || 'Homeland';
+    const outlines = [];
+    for (const f of this.frame.features) {
+      const p = f.properties;
+      if (outlineOnly) {
+        if (this.outlineOf(p) !== id) continue;
+        add('Outlined units', f);
+        outlines.push({ feature: f, home: true });
+      } else if (this.homeOf(p) === id) {
+        add(homeLabel, f);
+        outlines.push({ feature: f, home: true });
+      } else if (p.administeringPower === id && POWER_RELATIONS.has(p.status)) {
+        add(POWER_RELATIONS.get(p.status), f);
+        outlines.push({ feature: f, home: false });
+      }
+    }
+    // A pale casing keeps the ink line legible on flags and on light paper alike.
+    const highlighted = this.powerOverlay.selectAll('g').data(outlines, d => d.feature.properties.id).join(enter => {
+      const g = enter.append('g');
+      g.append('path').attr('class', 'history-power-casing');
+      g.append('path').attr('class', 'history-power-outline');
+      return g;
+    }).attr('data-id', d => d.feature.properties.id).classed('is-home', d => d.home);
+    highlighted.each((d, i, nodes) => {
+      const path = this.pathFor(d.feature).d;
+      for (const element of nodes[i].children) element.setAttribute('d', path);
+    });
+
+    const heading = document.createElement('h2');
+    heading.textContent = key.querySelector('.history-row-name').textContent;
+    const list = document.createElement('dl');
+    for (const kind of [homeLabel, 'Outlined units', ...POWER_RELATIONS.values()]) {
+      const matches = groups.get(kind);
+      if (!matches) continue;
+      const label = document.createElement('dt'), names = document.createElement('dd');
+      label.textContent = kind;
+      // Source names carry commas of their own ("Korea, Republic of"): one name per item.
+      names.textContent = matches.map(f => this.nameOf(f)).sort((a, b) => a.localeCompare(b)).join(' · ');
+      list.append(label, names);
+    }
+    // Phone: the legend folds under the finger once a list opens, so the list carries its own close.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'history-power-close';
+    close.setAttribute('aria-label', 'Close territory list');
+    close.textContent = '×';
+    close.addEventListener('click', event => { event.stopPropagation(); this.clearPowerPreview(); });
+    panel.replaceChildren(close, heading, list);
+    if (!outlineOnly && outlines.every(entry => entry.home)) {
+      const empty = document.createElement('p');
+      empty.className = 'history-power-empty';
+      empty.textContent = 'No separately administered territories recorded in this snapshot.';
+      panel.append(empty);
+    }
+    this.ottoman?.attach(panel, key);
+    panel.hidden = false;
+    // A root class, not :has(), so label measuring does not restyle the whole app (setYear stall).
+    this.app.root.classList.add('has-power-preview');
+    panel.scrollTop = 0;
+    this.shownPowerKey = key;
+    // Phone: the legend folds to a short strip while a list is shown; keep the key in view.
+    // (scrolls the legend box only: scrollIntoView would also shift a phone's visual viewport)
+    if (this.app.root.classList.contains('is-narrow')) requestAnimationFrame(() => {
+      const box = this.app.el.legend, k = key.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (k.bottom > b.bottom) box.scrollTop += k.bottom - b.bottom + 4;
+      else if (k.top < b.top) box.scrollTop -= b.top - k.top + 4;
+    });
+  }
+
+  bindPowerKey(key, frame) {
+    const preview = () => {
+      clearTimeout(this.powerPreviewTimer);
+      if (this.frame === frame) this.showPowerPreview(key);
+    };
+    const restore = () => this.showPowerPreview(this.pinnedPowerKey);
+    // Real pointer movement only: a legend rebuilt under a resting pointer (year change) does
+    // not switch the list to whichever row now sits there. While a list is open, a short
+    // hover intent lets the pointer cross other keys on its way to the list.
+    key.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || this.suppressHoverKey === key) return;
+      clearTimeout(this.powerPreviewTimer);
+      if (this.shownPowerKey === key) return;
+      clearTimeout(this.powerIntentTimer);
+      if (this.powerPreview.hidden) preview();
+      else this.powerIntentTimer = setTimeout(preview, 140);
+    });
+    // Give the pointer time to reach the territory list so long lists can be scrolled.
+    key.addEventListener('pointerleave', () => {
+      if (this.suppressHoverKey === key) this.suppressHoverKey = null;
+      clearTimeout(this.powerIntentTimer);
+      this.powerPreviewTimer = setTimeout(restore, 180);
+    });
+    // Keyboard focus previews the list; a refocus by script (focusKey) or a click does not.
+    key.addEventListener('focus', () => {
+      if (!this.keyRefocus && !this.app.isPointerFocus?.() && key.matches(':focus-visible')) preview();
+    });
+    key.addEventListener('blur', restore);
+    key.addEventListener('click', () => {
+      if (this.frame !== frame) return;
+      const pinned = this.pinnedPowerKey === key;
+      this.clearPowerPreview();
+      // Unpinned by a second click: the resting pointer must not bring the list straight back.
+      if (pinned) { this.suppressHoverKey = key; return; }
+      this.suppressHoverKey = null;
+      this.pinnedPowerKey = key;
+      key.setAttribute('aria-pressed', 'true');
+      preview();
+    });
+    key.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || this.powerPreview.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.clearPowerPreview();
+    });
+  }
+
   renderLegend() {
+    // A pinned (or hovered / focused) power follows the year: its list and outlines switch to
+    // the new snapshot. It clears only when the power has no row in the new frame.
+    const carried = this.carriedPower;
+    const carry = this.powerCarry() || carried;
+    this.carriedPower = null;
     const { legend } = this.app.el;
+    // A focused key keeps focus across the rebuild (year change from the keyboard).
+    const active = document.activeElement;
+    const blurred = !active || active === document.body;
+    const lastKey = this.legendFocus;
+    this.legendFocus = null;
+    const activeKey = legend.contains(active) && active.matches('.history-power-key') ? active : null;
+    const focusedKey = activeKey ? activeKey.dataset.power
+      : carry?.focused && blurred ? carry.id
+      : lastKey && blurred ? lastKey.id : null;
+    const focusQuiet = activeKey ? activeKey.classList.contains('is-pointer-focus')
+      : carry?.focused && blurred ? !!carry.quiet : !!lastKey?.quiet;
+    // Keyboard focus in the pinned list itself (←/→ pressed there) returns to the new list.
+    const panelFocused = this.powerPreview.contains(active)
+      || ((carry?.inPanel || (carried?.inPanel && carried.id === carry?.id)) && (!active || active === document.body));
+    this.clearPowerPreview();
     const { features, source, snapshotDate } = this.frame;
     legend.innerHTML = `<div class="lg-head"><span class="lg-act">Act I · Formal Independence</span>
       <span class="lg-title">Who administers the territory</span></div>
@@ -1809,7 +2223,11 @@ export class HistoricalMap {
     };
     for (const { properties: p } of features) {
       const home = this.homeOf(p);
-      if (home) { addPower(home); continue; }
+      if (home) {
+        if (!this.registry.get(home)?.colonialOnly || this.paintsHomeland(home)) addPower(home);
+        if (!this.paintsHomeland(home)) seen.add('independent');
+        continue;
+      }
       if (p.status === 'occupied') seen.add('occupied');
       if (p.status === 'independent') seen.add('independent');
       else if (!p.status || p.status === 'unknown') seen.add('unverified');
@@ -1845,12 +2263,24 @@ export class HistoricalMap {
       const label = document.createElement('span');
       label.className = 'history-row-name';
       label.textContent = text;
-      item.append(mark, label);
+      const keyButton = extra.power ? document.createElement('button') : null;
+      if (keyButton) {
+        keyButton.type = 'button';
+        keyButton.className = 'history-power-key';
+        keyButton.dataset.power = extra.power;
+        keyButton.dataset.scope = key;
+        keyButton.title = 'Click to pin the territory list';
+        keyButton.setAttribute('aria-pressed', 'false');
+        this.bindPowerKey(keyButton, this.frame);
+        item.append(keyButton);
+      }
+      const content = keyButton || item;
+      content.append(mark, label);
       if (extra.sr) {
         const sr = document.createElement('span');
         sr.className = 'history-sr';
         sr.textContent = extra.sr;
-        item.append(sr);
+        content.append(sr);
       }
       list.append(item);
       return item;
@@ -1869,7 +2299,15 @@ export class HistoricalMap {
       list.append(head);
     }
     for (const p of [...powers.values()].sort((x, y) => x.name.localeCompare(y.name))) {
-      row('power', swatch([p.home, p.color]), p.name, { power: p.id, sr: ' · homeland (deep) and territory (light)' });
+      const extent = { union: ' · union territory as mapped by the source (deep)', empire: ' · imperial extent as mapped by the source (deep)' }[this.display(p.id).relation];
+      // The territory half is named only when this snapshot assigns units to the power.
+      const ruled = features.some(f => f.properties.administeringPower === p.id && POWER_RELATIONS.has(f.properties.status));  // same rule as the preview list
+      const tail = ruled ? ' and territory (light)' : ', no separately administered territory in this snapshot';
+      const painted = this.paintsHomeland(p.id);
+      const paper = this.app.theme.palette.independent;
+      const territory = this.frameDate() < '1914-01-01' && !ruled ? paper : p.color;
+      const homeland = painted ? extent || ' · homeland (deep)' : ' · homeland (neutral)';
+      row('power', swatch([painted ? p.home : paper, territory]), p.name, { power: p.id, sr: homeland + tail });
     }
     // Outline-only homeland mapping (e.g. Germany around the FRG and GDR): paper with a charcoal edge.
     for (const id of new Set(features.map(d => this.outlineOf(d.properties)).filter(Boolean))) {
@@ -1885,13 +2323,18 @@ export class HistoricalMap {
     if (seen.has('unverified')) row('unverified', swatch([UNVERIFIED]), 'Status unverified');
     if (seen.has('unassigned')) row('unassigned', swatch([UNKNOWN]), 'Administration unassigned');
     row('norecord', span('history-norecord-key'), 'No record in this source');
-    if (features.some(d => this.isSettler(d.properties))) row('settler', span('history-settler-key'), 'Settler-colonial state');
+    if (features.some(d => this.isSettler(d.properties))) {
+      const hatch = span('history-settler-key');
+      if (this.frameDate() < '1914-01-01') hatch.style.filter = 'grayscale(1)';
+      row('settler', hatch, 'Settler-colonial state');
+    }
     // Present only when this frame arrived with change marks; names the other snapshot, not a year.
     if (this.changeInfo) {
       const other = this.changeInfo.from === snapshotDate ? this.changeInfo.to : this.changeInfo.from;
       row('changed', span('history-changed-key'), `Outline: differs from ${other}`,
-        { sr: ` · drawn briefly on units that changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots` });
+        { sr: ` · drawn${this.changeButton.getAttribute('aria-pressed') === 'true' ? '' : ' briefly'} on units that changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots` });
     }
+    this.ottoman?.decorateKey(list);
     const credit = legend.querySelector('.history-credit');
     setSource(credit, source);
     credit.prepend(`${this.frame.snapshotLabel || snapshotDate} · `);
@@ -1909,6 +2352,41 @@ export class HistoricalMap {
       picker.selectedIndex = 0;
       if (feature) this.openDetails(feature, picker);
     });
+    const keys = [...legend.querySelectorAll('.history-power-key')];
+    const again = carry && keys.find(k => k.dataset.power === carry.id);
+    // An unpinned list follows the year only while its key is hovered or focused; a key that
+    // lost focus in the rebuild would otherwise leave the list open with nothing holding it.
+    const held = again && (carry.pinned || carry.held || focusedKey === carry.id);
+    if (held) {
+      if (carry.pinned) {
+        this.pinnedPowerKey = again;
+        again.setAttribute('aria-pressed', 'true');
+      }
+      this.showPowerPreview(again);
+      if (panelFocused && carry.pinned && !this.powerPreview.hidden) this.powerPreview.focus({ preventScroll: true });
+    }
+    // The key keeps focus but does not reopen a list the user closed (the list, if held, is
+    // already shown above); a key focused by a click stays without a ring.
+    if (focusedKey) this.focusKey(keys.find(k => k.dataset.power === focusedKey), focusQuiet);
+  }
+
+  focusKey(key, quiet = false) {
+    if (!key) return;
+    this.keyRefocus = true;
+    try {
+      if (quiet) this.app.focusQuietly(key);
+      else key.focus({ preventScroll: true });
+    } finally { this.keyRefocus = false; }
+  }
+
+  // The power whose list is pinned or shown now, to restore after the legend is rebuilt.
+  powerCarry() {
+    const key = this.pinnedPowerKey || this.shownPowerKey;
+    if (!key) return null;
+    const focused = key === document.activeElement;
+    const inPanel = !this.powerPreview.hidden && this.powerPreview.contains(document.activeElement);
+    return { id: key.dataset.power, pinned: key === this.pinnedPowerKey, focused, inPanel, held: focused || inPanel || key.matches(':hover'),
+      quiet: focused && key.classList.contains('is-pointer-focus') };
   }
 
   // ── Territory details ──────────────────────────────────────────────────────
@@ -1922,6 +2400,9 @@ export class HistoricalMap {
     const home = homeId && this.display(homeId);
     const $ = s => this.details.querySelector(s);
     this.origin = from;
+    // A pointer click on the map leaves no keyboard place to return to: on close, focus goes back
+    // to the page, so the arrow keys step years again instead of roving between territories.
+    this.originPointer = !!from?.matches?.('.history-territory, .history-label') && !from.matches(':focus-visible');
     $('.history-when').textContent = frame.snapshotLabel || `Map date ${frame.snapshotDate}${frame.snapshotPrecision === 'year' ? ' (year)' : ''}`;
     const name = this.nameOf(feature);
     $('h2').textContent = name;
@@ -1931,7 +2412,9 @@ export class HistoricalMap {
     const powerSource = power && power.sourceName && power.sourceName !== power.name ? ` (source: ${power.sourceName})` : '';
     $('.history-power').textContent = power ? `Administering power · ${power.name}${powerSource}${shared}` : '';
     const outlined = !home && this.outlineOf(p);
-    $('.history-home').textContent = home ? `Homeland of ${home.name} (colour mapping in act1-frames.json, for review)`
+    // Same wording as the legend preview: the source's mapped extent for empire / union powers.
+    const homeWord = home && ({ union: `Union territory of ${home.name} (as mapped)`, empire: `Mapped imperial extent of ${home.name}` }[home.relation] || `Homeland of ${home.name}`);
+    $('.history-home').textContent = home ? `${homeWord} (colour mapping in act1-frames.json, for review)`
       : outlined ? `Outlined in the homeland colour of ${this.powerName(outlined)}, not filled (outline mapping in act1-frames.json, for review)` : '';
     // The source's own name stays visible whenever the display name differs from it.
     $('.history-source-name').textContent = name !== p.name ? `Source name · ${p.name} (display name for review)` : '';
@@ -1955,9 +2438,15 @@ export class HistoricalMap {
     this.fillChange(feature);
     this.app.root.classList.add('has-history-details');
     this.placeDetails();
-    this.details.querySelector('button').focus({ preventScroll: true });
+    // A pointer-opened card takes focus without a ring (a label is not focusable, so Chrome
+    // would otherwise ring the close button as if the keyboard had opened it).
+    const close = this.details.querySelector('button');
+    if (this.app.isPointerFocus?.()) this.app.focusQuietly(close);
+    else close.focus({ preventScroll: true });
     this.shapes.selectAll('.history-frame:not(.is-outgoing) .history-territory').classed('is-selected', d => d.properties.id === p.id);
     this.labelNodes?.classed('is-selected', d => d.properties.id === p.id);
+    this.markSelected(feature);
+    this.placeCardSide();
     this.chromeAt = 0;
     this.app.emit('territory', {
       id: p.id, name, sourceName: p.name, powerId: p.administeringPower || homeId || null, homeOf: homeId || null,
@@ -1966,8 +2455,35 @@ export class HistoricalMap {
     });
     const anchor = p.label || this.d3.geoCentroid(feature);
     const region = regionById.get(p.regionId) || (frame.review && this.regionFor(feature, anchor));
-    if (region && state.regionId !== region.id) this.app.flyToRegion(region.id, anchor);
-    else this.layoutLabels();
+    // Map clicks in a region keep the camera. A picker (or chooser) selection whose label
+    // point is off screen flies to its region so the current-country outline can be seen.
+    const onMap = from?.closest?.('.history-frame, .history-labels');
+    // A click mid-flight on a territory of another region retargets the flight to it.
+    const retarget = onMap && state.flying && region && region.id !== state.regionId;
+    if (region && (state.view === 'world' || retarget || (!onMap && !this.inViewport(anchor)))) {
+      // The card's side is checked again once the camera has landed on the territory.
+      Promise.resolve(this.app.flyToRegion(region.id, anchor)).then(() => this.placeCardSide());
+    } else this.layoutLabels();
+  }
+
+  inViewport(lonlat) {
+    const xy = this.app.projection(lonlat);
+    if (!xy) return false;
+    const [x, y] = (this.app.transform || this.d3.zoomIdentity).apply(xy);
+    return x >= 0 && y >= 0 && x <= this.app.width && y <= this.app.height;
+  }
+
+  markSelected(feature) {
+    const data = feature ? [feature] : [];
+    this.selectOverlay.selectAll('g').data(data).join(enter => {
+      const g = enter.append('g');
+      g.append('path').attr('class', 'history-select-casing');
+      g.append('path').attr('class', 'history-select-outline');
+      return g;
+    }).each((d, i, nodes) => {
+      const path = this.pathFor(d).d;
+      for (const element of nodes[i].children) element.setAttribute('d', path);
+    });
   }
 
   // Camera region for a territory without a regionId: among the regions whose box holds the
@@ -1975,7 +2491,7 @@ export class HistoricalMap {
   // its capital, opens on Russia & Central Asia rather than Europe). Ties keep list order.
   regionFor(feature, anchor) {
     const inBox = ({ bbox }) => anchor[0] >= bbox[0] && anchor[0] <= bbox[2] && anchor[1] >= bbox[1] && anchor[1] <= bbox[3];
-    const candidates = this.app.regions.filter(inBox);
+    const candidates = this.app.regions.filter(r => !r.overview && !r.legacy && inBox(r));
     if (candidates.length < 2) return candidates[0] || null;
     const [[w, s], [e, n]] = this.d3.geoBounds(feature);
     const spans = w <= e ? [[w, e]] : [[w, 180], [-180, e]];
@@ -2011,6 +2527,31 @@ export class HistoricalMap {
     else this.load(prev.file).then(apply).catch(() => {});
   }
 
+  // Desktop: the card sits bottom right; when that would hide most of the selected territory
+  // (Papua New Guinea, the Lesser Antilles), it moves up under the act buttons instead.
+  placeCardSide() {
+    const card = this.details;
+    card.classList.remove('is-high');
+    const sel = this.selectOverlay.select('path').node();
+    if (card.hidden || !sel || this.app.root.classList.contains('is-narrow')) return;
+    const covered = () => {
+      const a = sel.getBoundingClientRect(), b = card.getBoundingClientRect();
+      const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+      const h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      return w * h / Math.max(1, a.width * a.height);
+    };
+    const low = covered();
+    if (low < 0.4) return;
+    // Under the act switch, whose top follows the year box (never over its subtitles).
+    const acts = this.app.root.querySelector('.mod-acts')?.getBoundingClientRect();
+    if (acts?.height) {
+      const top = acts.bottom - this.app.root.getBoundingClientRect().top + 10;
+      card.style.setProperty('--history-high-top', `${Math.ceil(top)}px`);
+    }
+    card.classList.add('is-high');
+    if (covered() >= low) card.classList.remove('is-high');
+  }
+
   // Phone: the Back button moves above the details sheet so it is never covered.
   placeDetails() {
     const h = this.details.hidden ? 0 : this.details.offsetHeight;
@@ -2024,7 +2565,9 @@ export class HistoricalMap {
     this.placeDetails();
     this.shapes.selectAll('.history-territory').classed('is-selected', false);
     this.labelNodes?.classed('is-selected', false);
-    if (restoreFocus && this.origin?.isConnected) this.origin.focus({ preventScroll: true });
+    this.markSelected(null);
+    if (restoreFocus && this.origin?.isConnected && !this.originPointer) this.origin.focus({ preventScroll: true });
+    else if (restoreFocus && this.originPointer && this.details.contains(document.activeElement)) document.activeElement.blur();
     this.origin = null;
     this.chromeAt = 0;
     this.app.emit('territory-close');
@@ -2069,6 +2612,7 @@ export class HistoricalMap {
     this.lab.hidden = !on;
     if (!on) this.stopPreview();
     this.chromeAt = 0;
+    this.ottoman?.refresh();
   }
 
   // Lab button text: "Preview [Region ]A ⇄ B" / "Stop [Region ]A ⇄ B".

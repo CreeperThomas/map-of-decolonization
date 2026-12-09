@@ -10,6 +10,8 @@
    CSS vars: --k (zoom scale) --inv-k (1/k)
    ─────────────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
+/* Focus moved by a click or tap (core.js bindFocusMode) draws no ring; keyboard focus keeps it. */
+.mod-app .is-pointer-focus:focus-visible, .mod-app .is-pointer-focus:focus { outline: none; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -24,7 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* map defaults */
 .mod-map path { vector-effect: non-scaling-stroke; }
 .mod-sphere { fill: #dfe7ea; }
-.mod-graticule { fill: none; stroke: rgba(0,0,0,.06); stroke-width: .5; }
+.mod-graticule { fill: none; stroke: rgba(0,0,0,.06); stroke-width: .5; pointer-events: none; }
 .country { stroke: none; transition: fill .7s ease, opacity .5s ease, filter .5s ease; }
 .country.has-region { cursor: pointer; }
 .mod-borders { fill: none; stroke: rgba(0,0,0,.35); stroke-width: .5; pointer-events: none; }
@@ -60,7 +62,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-app.is-landed .marker.is-local .marker-label { opacity: 1; }
 .mod-app.is-landed .marker.is-local .marker-pulse { animation: mod-pulse 1.8s ease-out infinite; }
 @keyframes mod-pulse { from { r: 6; opacity: .8; } to { r: 22; opacity: 0; } }
-.marker:focus-visible .marker-dot { stroke: #000; stroke-width: 3; }
+.marker:focus-visible:not(.is-pointer-focus) .marker-dot { stroke: #000; stroke-width: 3; }
 
 /* chrome slots */
 .mod-header { position: absolute; top: 14px; left: 16px; z-index: 20; pointer-events: none; }
@@ -99,7 +101,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-tick.is-current .mod-tick-label { font-weight: 700; }
 .mod-thumb { position: absolute; top: 8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: currentColor; pointer-events: none; transition: left .35s ease; }
 .mod-app.is-scrubbing .mod-thumb, .mod-app.is-scrubbing .mod-track-fill { transition: none; }
-.mod-track:focus-visible .mod-thumb { box-shadow: 0 0 0 3px rgba(0,120,255,.6); }
+.mod-app[data-history].is-playing :is(.mod-thumb, .mod-track-fill) { transition: none; }
+.mod-track:focus-visible:not(.is-pointer-focus) .mod-thumb { box-shadow: 0 0 0 3px rgba(0,120,255,.6); }
 
 .mod-scene-note { position: absolute; right: 16px; bottom: 84px; z-index: 19; font-size: 10px; opacity: .65; pointer-events: none; }
 .mod-region-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 21; text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
@@ -175,7 +178,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mod-legend-toggle-icon { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: translateY(2px) rotate(-45deg); transition: transform .2s ease; }
 .mod-app.is-legend-open .mod-legend-toggle-icon { transform: translateY(-2px) rotate(135deg); }
-.mod-app.is-narrow .mod-legend-toggle:focus-visible { outline: 2px solid var(--carmine, #9b2d24); outline-offset: 2px; }
+.mod-app.is-narrow .mod-legend-toggle:focus-visible:not(.is-pointer-focus) { outline: 2px solid var(--carmine, #9b2d24); outline-offset: 2px; }
 .mod-app.is-narrow:not(.is-legend-open) > .mod-legend { display: none !important; }
 .mod-app[data-theme].is-narrow.is-legend-open .mod-legend { bottom: 112px; }
 .mod-app.is-narrow:is(.has-card, .has-history-details) .mod-legend-toggle { opacity: 0; pointer-events: none; }
@@ -186,17 +189,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-app[data-history] :is(.layer-land, .layer-settler, .mod-borders, .mod-coast, .layer-region,
   .layer-labels, .layer-markers, .mod-region-banner,
   .pl-shelf, .pl-frontier, .pl-region-labels, .pl-tip) { display: none; }
-/* Region view on Act I: names outside the lit region step back with the veil. */
-.mod-app[data-history][data-view="region"] .history-label.is-outside-region > * { opacity: .45; transition: opacity .6s ease; }
+
 .mod-demo-badge[hidden] { display: none !important; }
 /* Under every source frame the modern land mask is drawn as neutral "no record"
    land, so gaps in a source (Greenland, interior Arabia, most of 1763 Africa) never
    read as sea. Pending/unavailable years show only this base, never demo colours. */
+/* Region menu: the chosen name wraps in .mod-region-nav-text; the native select lies over it,
+   transparent, so it keeps the native picker, keyboard and accessible name. */
+.mod-region-nav-box { display: none; }
+.mod-app[data-history] .mod-region-nav-box {
+  display: flex; align-items: center; position: absolute; z-index: 22; top: 104px; left: 16px;
+  width: max-content; max-width: min(225px, 47vw); min-height: 36px; padding: 4px 26px 4px 8px;
+  color: var(--ink, #24343a); background: var(--paper-hi, #fcfaf0);
+  border: 1px solid currentColor;
+}
+.mod-region-nav-text { display: block; min-width: 0; line-height: 1.2; overflow-wrap: break-word; }
+.mod-region-nav-box::after {
+  content: ''; position: absolute; right: 10px; top: 50%; width: 7px; height: 7px; pointer-events: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg);
+}
+.mod-region-nav {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+  font: inherit; opacity: 0; cursor: pointer; border: 0; appearance: none;
+}
+.mod-region-nav-box:has(.mod-region-nav:focus-visible:not(.is-pointer-focus)) { outline: 1.5px solid var(--carmine, #9b2d24); outline-offset: 2px; }
+.mod-app[data-history][data-view="region"] .mod-region-nav-box { top: 148px; }
+.mod-app[data-history].is-narrow .mod-region-nav-box { top: 80px; left: 8px; }
 .mod-app[data-history] .layer-land { display: inline; pointer-events: none; }
 .mod-app[data-history] .layer-land .country {
   fill: var(--history-norecord, #dcd7c9) !important; stroke: none !important; opacity: 1 !important; filter: none !important;
   transition: none !important;   /* the theme tweens fill; demo colours must never flash through */
 }
+.mod-app[data-history="ready"] .layer-land .country.has-region { pointer-events: visiblePainted; cursor: pointer; }
 .mod-app:is([data-history="pending"], [data-history="unavailable"]) .mod-coast { display: inline; }
 .history-norecord-key { fill: var(--history-norecord, #dcd7c9); }
 span.history-norecord-key { background: var(--history-norecord, #dcd7c9); }
@@ -209,16 +233,168 @@ span.history-norecord-key { background: var(--history-norecord, #dcd7c9); }
   cursor: pointer; stroke: #544635; stroke-width: .65px; stroke-linejoin: round;
   vector-effect: non-scaling-stroke; outline: none;
 }
-.history-territory:is(:hover, :focus-visible, .is-selected) { stroke: #912d47; stroke-width: 1.6px; }
-.history-territory:focus-visible { stroke-width: 2.4px; }
+/* Hover is a lighter, thinner cue than the open card's outline (drawn in .history-select-overlay). */
+.history-territory:hover { stroke: #6e8b95; stroke-width: 1.1px; }
+.history-territory:is(:focus-visible:not(.is-pointer-focus), .is-selected) { stroke: #294d5b; stroke-width: 1.6px; }
+.history-territory:focus-visible:not(.is-pointer-focus) { stroke-width: 2.4px; }
 .history-frame.is-outgoing .history-territory { stroke-width: .65px; stroke: #544635; }
+.history-frame[data-year="1914"] .history-territory[data-id="gw-300"]:not(:hover, :focus-visible, .is-selected) { stroke: #25211e; }
 .history-overlay, .history-settler { pointer-events: none; }
 .history-flags, .history-flags * { pointer-events: none; }
+
+.history-power-overlay { pointer-events: none; }
+.mod-app.has-power-preview .history-marks { visibility: hidden; }
+.history-power-overlay path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.history-power-casing { stroke: #fff7e2; stroke-width: 3.2px; }
+.history-power-outline { stroke: #294d5b; stroke-width: 1.4px; }
+.history-power-overlay .is-home .history-power-casing { stroke-width: 3.8px; }
+.history-power-overlay .is-home .history-power-outline { stroke-width: 1.9px; }
+.history-power-key {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 1px 0;
+  border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer;
+}
+.history-power-key:is(:hover, :focus-visible:not(.is-pointer-focus), [aria-pressed="true"]) .history-row-name {
+  color: #294d5b; text-decoration: underline; text-underline-offset: 2px;
+}
+.history-power-preview {
+  position: absolute; z-index: 24; left: 305px; bottom: 88px; width: min(285px, calc(100vw - 325px));
+  max-height: min(42vh, 350px); overflow: auto; overscroll-behavior: contain; padding: 10px 12px;
+  color: var(--ink, #29231c); background: var(--paper-hi, #faf4e3); border: 1px solid currentColor;
+  font: 13px/1.35 var(--f-std, Georgia, serif);
+}
+.history-power-preview[hidden] { display: none; }
+/* Short or narrow desktops: a lower, narrower list so West Africa stays visible under it. */
+@media (max-height: 780px), (max-width: 1200px) {
+  .mod-app:not(.is-narrow) .history-power-preview { width: 236px; max-height: min(30vh, 210px); }
+}
+/* The map hint / change note moves right of an open list instead of running under it. */
+.mod-app.has-power-preview:not(.is-narrow) .mod-world-hint {
+  left: 606px; transform: none; white-space: normal; max-width: calc(100% - 622px);
+}
+@media (max-height: 780px), (max-width: 1200px) {
+  .mod-app.has-power-preview:not(.is-narrow) .mod-world-hint { left: 557px; max-width: calc(100% - 573px); }
+}
+.history-power-preview h2 { font-size: 15px; margin: 0 0 4px; }
+.history-power-close { display: none; }
+.mod-app.is-narrow .history-power-close {
+  display: block; float: right; width: 32px; height: 32px; margin: -6px -8px 0 6px; padding: 0;
+  border: 0; background: transparent; color: inherit; font: 22px/1 var(--f-std, Georgia, serif); cursor: pointer;
+}
+.history-power-preview dl, .history-power-preview p { margin: 0; }
+.history-power-preview dt { font-weight: 700; margin-top: 4px; }
+.history-power-preview dd { margin: 0; }
+/* Ottoman Administration (ottoman-admin.js): a section in the Ottoman key's list and its own map
+   layer. Aubergine ink on a cream casing, so it reads apart from the slate power / selection
+   outlines and the carmine change marks. Solid = direct administration, dashed = autonomy or
+   suzerainty. Outlines only for author-approved entries; Lab adds the candidates. */
+.history-ottoman-admin { pointer-events: none; }
+.history-ottoman-admin path, .history-ottoman-swatch line { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.history-ottoman-casing { stroke: var(--history-ottoman-casing, #fff7e2); stroke-width: 4.6px; stroke-opacity: .9; }
+.history-ottoman-line { stroke: var(--history-administration-color, var(--history-ottoman-ink, #4b2660)); stroke-width: 2.2px; }
+.is-dashed > .history-ottoman-line, .history-ottoman-swatch.is-dashed .history-ottoman-line { stroke-dasharray: 6 4; stroke-linecap: butt; }
+.is-dashed > .history-ottoman-casing { stroke-width: 4.2px; stroke-opacity: .75; }
+.history-ottoman-noline { stroke: #8a7c69; stroke-width: 1px; stroke-dasharray: 1 2.5; }
+.history-ottoman-swatch { width: 22px; height: 10px; flex: none; overflow: visible; }
+.history-ottoman-swatch .history-ottoman-casing { stroke-width: 4px; }
+.history-ottoman-swatch .history-ottoman-line { stroke-width: 2px; }
+.history-ottoman-locator .history-ottoman-dot {
+  r: calc(var(--inv-k, 1) * 4.5px); fill: var(--history-ottoman-ink, #4b2660);
+  stroke: var(--history-ottoman-casing, #fff7e2); stroke-width: calc(var(--inv-k, 1) * 1.8px);
+}
+.history-ottoman-locator.is-dashed .history-ottoman-dot, .history-ottoman-locator.is-none .history-ottoman-dot { fill: var(--history-ottoman-casing, #fff7e2); stroke: var(--history-ottoman-ink, #4b2660); }
+.history-ottoman-locator.is-none .history-ottoman-dot { stroke: #5a4a38; }
+.history-ottoman-admin[data-administrator="gw-300"] .history-ottoman-locator.is-none .history-ottoman-dot {
+  fill: var(--history-administration-color);
+  stroke: var(--history-ottoman-casing, #fff7e2);
+}
+.history-ottoman-locator text {
+  fill: var(--history-ottoman-ink, #4b2660); paint-order: stroke; stroke: var(--history-ottoman-casing, #fff7e2);
+  stroke-linejoin: round; font-family: var(--f-std, Georgia, serif);
+}
+.history-ottoman-dot-name { font-size: calc(var(--inv-k, 1) * 12px); font-weight: 700; stroke-width: calc(var(--inv-k, 1) * 3px); }
+.history-ottoman-dot-note { font-size: calc(var(--inv-k, 1) * 9.5px); font-style: italic; stroke-width: calc(var(--inv-k, 1) * 2.6px); }
+.history-ottoman-dot-name { transform: translate(calc(var(--inv-k, 1) * 7px), calc(var(--inv-k, 1) * 2px)); }
+.history-ottoman-dot-note { transform: translate(calc(var(--inv-k, 1) * 7px), calc(var(--inv-k, 1) * 12px)); }
+.history-ottoman-locator.is-left text { text-anchor: end; }
+.history-ottoman-locator.is-left .history-ottoman-dot-name { transform: translate(calc(var(--inv-k, 1) * -7px), calc(var(--inv-k, 1) * 2px)); }
+.history-ottoman-locator.is-left .history-ottoman-dot-note { transform: translate(calc(var(--inv-k, 1) * -7px), calc(var(--inv-k, 1) * 12px)); }
+.history-ottoman-locator.is-up .history-ottoman-dot-name { transform: translate(calc(var(--inv-k, 1) * 7px), calc(var(--inv-k, 1) * -14px)); }
+.history-ottoman-locator.is-up .history-ottoman-dot-note { transform: translate(calc(var(--inv-k, 1) * 7px), calc(var(--inv-k, 1) * -4px)); }
+.history-ottoman-locator.is-up-left text { text-anchor: end; }
+.history-ottoman-locator.is-up-left .history-ottoman-dot-name { transform: translate(calc(var(--inv-k, 1) * -7px), calc(var(--inv-k, 1) * -14px)); }
+.history-ottoman-locator.is-up-left .history-ottoman-dot-note { transform: translate(calc(var(--inv-k, 1) * -7px), calc(var(--inv-k, 1) * -4px)); }
+.history-ottoman { margin-top: 8px; padding-top: 6px; border-top: 1px solid #b7a88f; }
+.history-power-preview .history-ottoman h3 { font-size: 13.5px; margin: 0 0 3px; letter-spacing: .02em; }
+.history-ottoman p { margin: 0 0 3px; }
+.history-ottoman-key { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+.history-ottoman-key-item, .history-ottoman-rel { display: inline-flex; align-items: center; gap: 5px; }
+.history-ottoman-meta, .history-ottoman-status, .history-ottoman-note { font-size: 11.5px; color: #4a3d2e; }
+.history-ottoman-note { font-style: italic; }
+.history-ottoman-tag {
+  display: inline-block; padding: 0 4px; border: 1px solid #8a6d3b; color: #6b4b16; background: #f6ead0;
+  font-size: 10.5px; line-height: 1.35; white-space: nowrap;
+}
+.history-ottoman-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.history-ottoman-entry { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 0; border-top: 1px dotted #c9bba2; }
+.history-ottoman-name { font-weight: 700; }
+.history-ottoman-rel, .history-ottoman-when, .history-ottoman-geo { font-size: 12px; }
+.history-ottoman-when { color: #4a3d2e; }
+.history-ottoman-geo { font-style: italic; color: #5a4a38; }
+.history-ottoman-geo.is-pending { color: #7a3a22; font-style: italic; }
+.history-ottoman-pending {
+  fill: #7a3a22; font-style: italic; font-size: calc(var(--inv-k, 1) * 10.5px); text-anchor: middle;
+  paint-order: stroke; stroke: var(--history-ottoman-casing, #fff7e2); stroke-width: calc(var(--inv-k, 1) * 2.8px); stroke-linejoin: round;
+}
+.history-ottoman-geo.is-drawn { color: var(--history-ottoman-ink, #4b2660); font-style: normal; }
+.history-ottoman-more { font-size: 11.5px; }
+.history-ottoman-more summary { cursor: pointer; color: #294d5b; }
+.history-ottoman-more p, .history-ottoman-cites { margin: 2px 0; }
+.history-ottoman-cites { padding-left: 1.1em; }
+.history-ottoman-confirm { color: #7a3a22; }
+.mod-app.is-narrow .history-ottoman-key, .mod-app.is-narrow .history-ottoman-rel, .mod-app.is-narrow .history-ottoman-when,
+.mod-app.is-narrow .history-ottoman-geo { font-size: 11.5px; }
+/* Phone: the Ottoman section is long, so the list gets a little more height and each entry
+   runs its lines on together (name, relation, snapshot · source, tag, outline state). */
+.mod-app.is-narrow.has-ottoman-preview .history-power-preview { max-height: 23vh; }
+.mod-app.is-narrow .history-ottoman-entry { flex-flow: row wrap; align-items: baseline; gap: 1px 7px; }
+.mod-app.is-narrow .history-ottoman-more { flex-basis: 100%; }
+/* Phone (author, 2026-12-09): the first Ottoman entry must show in the first view of the list. The
+   frame's "No separately administered…" line is hidden while the section is attached, and the
+   layer-wide key, snapshot and source lines move below the entries (each entry repeats its own
+   type, snapshot date and source). */
+.mod-app.is-narrow.has-ottoman-preview .history-power-preview > .history-power-empty { display: none; }
+.mod-app.is-narrow .history-ottoman { display: flex; flex-direction: column; }
+.mod-app.is-narrow .history-ottoman > h3 { order: 0; }
+.mod-app.is-narrow .history-ottoman > .history-ottoman-list { order: 1; margin-top: 0; }
+.mod-app.is-narrow .history-ottoman > :not(h3):not(.history-ottoman-list) { order: 2; }
+.mod-app.is-narrow .history-ottoman > .history-ottoman-key { margin-top: 5px; padding-top: 4px; border-top: 1px dotted #c9bba2; }
+.history-changes-button { display: none; }
+.mod-app[data-history] .history-changes-button {
+  display: block; flex: none; align-self: center; min-height: 34px; padding: 2px 7px;
+  border: 1px solid currentColor; color: var(--ink, #29231c); background: var(--paper-hi, #faf4e3);
+  font: 13px var(--f-std, Georgia, serif); cursor: pointer;
+}
+.history-changes-button:disabled { opacity: .48; cursor: default; }
+.mod-app[data-history] .history-changes-button[aria-pressed="true"] { color: #fff7e2; background: #294d5b; }
+.mod-app.is-narrow .history-power-preview { left: 8px; right: 8px; top: 126px; bottom: auto; width: auto; max-height: 18vh; }
+/* Phone: while a list is shown the open legend folds to its first rows, so the outlines show. */
+.mod-app.is-narrow[data-history].has-power-preview .mod-legend:has(.history-picker) { max-height: 17vh; overflow: auto; }
+.mod-app.is-narrow[data-history] .history-changes-button { width: 56px; font-size: 11px; line-height: 1.05; }
+
 /* Occupied: sparse ink hatch (opposite angle to the carmine settler hatch) over the occupier's light wash. */
 .history-occupied-line { stroke: #2a1f16; stroke-width: .75; stroke-opacity: .72; }
 .history-occupied-key { background: repeating-linear-gradient(45deg, #e9e0cb 0 3.2px, #4a3a2b 3.2px 4.2px); }
 /* Disputed / indeterminate (source status): grey with a dashed ink edge. */
 .history-territory.is-disputed { stroke-dasharray: 3 2; stroke: #3d3022; stroke-width: .9px; }
+/* Selection beats the disputed edge (same specificity, so this rule must come after it). */
+.history-territory.is-disputed.is-selected { stroke: #294d5b; stroke-width: 1.6px; }
+.history-select-overlay { pointer-events: none; }
+.history-select-overlay path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.history-select-casing { stroke: none; }
+.history-select-outline { stroke: #294d5b; stroke-width: 1.6px; }
+/* With a power's territories outlined, the current country takes a heavier dark ink line. */
+.mod-app.has-power-preview .history-select-casing { stroke: #fff7e2; stroke-width: 5.4px; }
+.mod-app.has-power-preview .history-select-outline { stroke: #13232a; stroke-width: 2.8px; }
 .history-disputed-key { fill: #c4c1b5; stroke: #3d3022; stroke-width: 1.4; stroke-dasharray: 3 2; }
 span.history-disputed-key { background: #c4c1b5; border: 1.4px dashed #3d3022; box-sizing: border-box; }
 /* Outline-only homeland mapping (FRG / GDR in Germany's charcoal): fine line, no fill. */
@@ -228,12 +404,12 @@ span.history-disputed-key { background: #c4c1b5; border: 1.4px dashed #3d3022; b
    dashed ink ghost of an old outline. Never interactive; removed by the next switch. */
 .history-marks { pointer-events: none; }
 .history-mark { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-/* Change outline: a glowing front in a deeper tone of the new wash (stroke set per unit; filter #history-glow). */
-.history-change { stroke: #a3302a; stroke-width: 2.4px; }
+/* A soft ink rim marks the changed geometry while the wash spreads. */
+.history-change { stroke: #294d5b; stroke-width: 1.6px; }
 .history-spread { stroke: none; pointer-events: none; }
 .history-ghost { stroke: #2a1f16; stroke-width: 1.3px; stroke-dasharray: 5 3; stroke-opacity: .9; }
 .history-ghost-halo { stroke: #f6efdc; stroke-width: 3px; stroke-opacity: .75; }
-span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-sizing: border-box; box-shadow: 0 0 4px 1px rgba(176, 105, 90, .55); }
+span.history-changed-key { background: #fbf3e4; border: 2px solid #516e78; box-sizing: border-box; box-shadow: 0 0 3px 1px rgba(41, 77, 91, .25); }
 /* Chooser for coinciding small-unit dots. */
 .history-chooser {
   position: absolute; z-index: 46; display: grid; gap: 3px; min-width: 9rem; max-width: 15rem; padding: 6px 8px 8px;
@@ -241,7 +417,7 @@ span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-s
 }
 .history-chooser p { margin: 0 0 2px; font-style: italic; font-size: 11.5px; color: #5a4a38; }
 .history-chooser button { text-align: left; padding: 5px 7px; border: 1px solid #b3a48d; background: #f6efdc; font: inherit; color: inherit; cursor: pointer; }
-.history-chooser button:is(:hover, :focus-visible) { border-color: #912d47; color: #912d47; }
+.history-chooser button:is(:hover, :focus-visible:not(.is-pointer-focus)) { border-color: #912d47; color: #912d47; }
 .history-label { cursor: pointer; }
 .history-label text {
   text-anchor: middle; font: 11px var(--f-std, serif); fill: #292017;
@@ -255,13 +431,11 @@ span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-s
 .history-label.is-offscreen, .history-label.is-dot text { display: none; }
 .history-label.has-leader :is(line, .history-dot), .history-label.is-dot .history-dot,
 .history-label.is-tiny .history-dot, .history-label.is-nudged :is(line, .history-dot) { display: inline; }
-/* A name moved to the centre of its unit (is-alt) has no leader and no dot. */
-.history-label.is-alt :is(line, .history-dot) { display: none; }
 /* Generous invisible targets for dots and tiny islands (≥ 22 px across, 26 px on phone). */
 .history-label:is(.is-dot, .is-tiny) .history-hit { display: inline; }
-.history-label.is-selected .history-dot { fill: #912d47; }
-.history-label.is-selected text { fill: #912d47; }
-.mod-app[data-history="ready"] .history-labels .history-label:hover .history-dot { fill: #912d47; }
+.history-label.is-selected .history-dot { fill: #294d5b; }
+.history-label.is-selected text { fill: #294d5b; }
+.mod-app[data-history="ready"] .history-labels .history-label:hover .history-dot { fill: #294d5b; }
 .history-swatch { display: inline-block; width: 20px; height: 14px; flex: 0 0 20px; border: 1px solid #766655; }
 /* Core empires: one split swatch, Homeland (deep, left) | Territory (light, right), keyed by the header row. */
 .history-swatch.is-pair { width: 30px; flex-basis: 30px; }
@@ -292,6 +466,8 @@ span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-s
 /* Phone: one line only, so the year box never grows over the act switch (full text in the title, legend and card). */
 .mod-app.is-narrow .history-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mod-app.is-narrow .history-date-prefix { display: none; }
+/* Phone, during a switch: both snapshot dates on one smaller line, so the plate never grows over the act switch. */
+.mod-app.is-narrow[data-transition] .history-date { font-size: 9.5px; line-height: 13px; }
 /* Phone: the picker comes first so it is reachable without scrolling the legend. */
 .mod-app.is-narrow .mod-legend:has(.history-picker) { display: flex; flex-direction: column; }
 .mod-app.is-narrow .mod-legend .history-picker { order: -1; margin: 0 0 6px; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5em; white-space: nowrap; }
@@ -305,6 +481,9 @@ span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-s
   padding: 15px 36px 15px 15px; border: 1px solid #867662; background: #fbf4e6; color: #302317;
   font-family: var(--f-std, serif); box-shadow: 0 5px 18px #33251724;
 }
+/* Desktop: raised under the act buttons when the bottom-right corner would hide the selection. */
+/* --history-high-top is the act switch's bottom edge + a gap (set in placeCardSide). */
+.mod-app:not(.is-narrow) .history-details.is-high { top: var(--history-high-top, 204px); bottom: auto; max-height: calc(100% - var(--history-high-top, 204px) - 116px); }
 .history-details h2 { margin: .16em 0 .3em; font: 400 22px var(--f-fell, serif); }
 .history-details p { margin: .3em 0; font-size: 14px; }
 .history-details :is(.history-when, .history-source, .history-record, .history-review-flag) { font-size: 12px; }
@@ -347,8 +526,108 @@ span.history-changed-key { background: #fbf3e4; border: 2px solid #b0695a; box-s
 .mod-app.is-narrow .history-lab { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(80px + 27vh + 8px); padding: 6px 8px; }
 .mod-app.is-narrow .history-lab-buttons { grid-template-columns: 1fr 1fr; }
 .mod-app.is-narrow .history-lab-status { min-height: 0; }
+.history-lab-ottoman { margin-top: 6px; padding-top: 5px; border-top: 1px solid #cdbfa6; }
+.history-lab-ottoman .history-lab-check { margin-top: 0; }
+.history-lab-ottoman-hint { margin: 3px 0; font-size: 11px; color: #5a4a38; }
+.history-lab-ottoman-list { margin: 0; padding-left: 1.3em; max-height: 8.5em; overflow: auto; font-size: 10.5px; color: #3e3022; }
+.mod-app.is-narrow .history-lab-ottoman-hint, .mod-app.is-narrow .history-lab-ottoman-list { display: none; }
+/* Phone: while a territory list is open the Lab folds to its head and the Ottoman switch, so the
+   candidate outlines it draws stay visible between the list and the legend. */
+.mod-app.is-narrow.has-power-preview .history-lab > :not(.history-lab-head, .history-lab-ottoman) { display: none; }
+.mod-app.is-narrow.has-power-preview .history-lab-head { margin-bottom: 0; }
+.mod-app.is-narrow.has-power-preview .history-lab-ottoman { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Phone, Ottoman candidates drawn: the folded Lab sits under the list and the legend folds to a
+   strip around the Ottoman key, so the map between them (Red Sea, Aden) stays in view. */
+.mod-app.is-narrow.has-ottoman-preview .history-lab { top: calc(126px + 23vh + 6px); bottom: auto; }
+.mod-app.is-narrow.is-legend-open[data-history].has-power-preview.has-ottoman-drawn .mod-legend { max-height: 11vh; overflow: auto; }
+/* World view: the map ends above the folded legend, so the folded Lab takes the paper between them
+   and leaves the whole Ottoman extent clear (region views keep it under the list). */
+.mod-app.is-narrow.is-legend-open.has-ottoman-drawn:not([data-view="region"]) .history-lab { top: auto; bottom: calc(112px + 11vh + 6px); }
 /* Phone: the Lab keeps only its buttons and switches, so it covers less of the map. */
 .mod-app.is-narrow .history-lab-status, .mod-app.is-narrow .history-lab-head span { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .mod-app[data-history="loading"] :is(.history-shapes, .history-labels) { transition: none; }
+}
+d-app.is-narrow .history-lab-head span { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-app[data-history="loading"] :is(.history-shapes, .history-labels) { transition: none; }
+}
+
+/* ── Act I story mode (story.js) ────────────────────────────────────────────
+   .is-story: the map is locked (chrome is inert, see Story.lock); .is-story-beat: a beat card
+   is up. Uses Atlas Plate variables with neutral fallbacks. */
+.story-layer { position: absolute; inset: 0; z-index: 45; pointer-events: none; }
+.story-layer[hidden] { display: none; }
+.story-layer :is(button, .story-card) { pointer-events: auto; }
+.mod-app.is-story .mod-play { opacity: .7; cursor: default; }
+.mod-app.is-story .mod-play-icon { width: 10px; height: 12px; border: none; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.mod-app.is-story :is(.mod-thumb, .mod-track-fill) { transition: none; }
+.mod-app.is-story :is(.mod-track, .mod-region-nav-box) { opacity: .55; }
+.mod-app.is-story .mod-acts { visibility: hidden; }
+.mod-app.is-story .history-date, .mod-app.is-story :is(.mod-world-hint, .history-changes-button) { visibility: hidden; }
+.mod-app.is-story-beat :is(.mod-legend, .mod-legend-toggle, .history-power-preview) { opacity: 0; transition: opacity .4s; }
+.mod-app.is-story-beat .history-labels { opacity: .35; transition: opacity .6s; }
+
+.story-skip { position: absolute; top: 128px; right: 16px; display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border: 1px solid var(--ink, #222); background: var(--paper-hi, #fff); color: var(--ink, #222);
+  font-family: var(--f-sc, inherit); font-size: 13px; letter-spacing: .1em; }
+.story-skip:hover { background: var(--ink, #222); color: var(--paper-hi, #fff); }
+.story-skip[hidden] { display: none; }
+.story-key { font-size: 10px; letter-spacing: .06em; padding: 1px 4px; border: 1px solid currentColor; opacity: .7; }
+
+.story-card { position: absolute; left: 16px; top: 116px; bottom: 96px; width: min(430px, calc(100vw - 32px));
+  overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 0; user-select: text;
+  background-color: var(--paper-hi, #fff); background-image: var(--pl-paper, none);
+  border: 1px solid var(--ink, #222); box-shadow: var(--rule, none), var(--lift, 0 4px 14px rgba(0,0,0,.15));
+  color: var(--ink-body, #222); font-family: var(--f-body, Georgia, serif);
+  opacity: 0; transform: translateX(-14px); visibility: hidden;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1), visibility 0s linear .6s; }
+.story-card.is-on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.story-kicker { margin: 0; font-family: var(--f-sc, inherit); font-size: 12px; letter-spacing: .2em; color: var(--carmine, #9b2d24); }
+.story-title { margin: .25em 0 .5em; font: 400 26px/1.1 var(--f-fell, Georgia, serif); color: var(--ink, #222); }
+.story-body p { margin: 0 0 .8em; font-size: 14.5px; line-height: 1.55; }
+.story-map-note { margin: 0 0 .6em; font-size: 11.5px; font-style: italic; color: var(--ink-soft, #666); }
+.story-map-note:empty { display: none; }
+.story-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin: 0 -22px; padding: 10px 22px 12px;
+  background: linear-gradient(to bottom, transparent, var(--paper-hi, #fff) 30%); }
+.story-ring svg { display: block; width: 22px; height: 22px; transform: rotate(-90deg); }
+.story-ring circle { fill: none; stroke-width: 2.4; }
+.story-ring-track { stroke: var(--ink-soft, #aaa); opacity: .35; }
+.story-ring-fill { stroke: var(--carmine, #9b2d24); stroke-dasharray: 100; stroke-dashoffset: 0; }
+.story-phase { flex: 1; font-family: var(--f-sc, inherit); font-size: 12px; letter-spacing: .12em; color: var(--ink-2, #444); font-variant-numeric: tabular-nums; }
+.story-continue { padding: 6px 14px; border: 1px solid var(--ink, #222); background: var(--paper-hi, #fff); color: var(--ink, #222);
+  font-family: var(--f-sc, inherit); font-size: 13px; letter-spacing: .12em; }
+.story-continue:hover { background: var(--ink, #222); color: var(--paper-hi, #fff); }
+.story-continue[hidden] { display: none; }
+
+.story-pin { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .5s ease .2s; }
+.story-pin.is-on { opacity: 1; }
+.story-pin-dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--carmine, #9b2d24); box-shadow: 0 0 0 2px var(--paper-hi, #fff); }
+.story-pin-dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--carmine, #9b2d24);
+  animation: story-pulse 2.2s ease-out infinite; }
+.story-pin-label { position: absolute; left: 12px; top: -10px; white-space: nowrap; padding: 2px 8px;
+  background: var(--paper-hi, #fff); border: 1px solid var(--ink, #222); font-family: var(--f-sc, inherit); font-size: 12px; letter-spacing: .08em; color: var(--ink, #222); }
+@keyframes story-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+
+.story-toast { position: absolute; left: 50%; bottom: 92px; transform: translate(-50%, 8px); padding: 6px 16px;
+  background: var(--ink, #222); color: var(--paper-hi, #fff); font-family: var(--f-sc, inherit); font-size: 13px; letter-spacing: .14em;
+  opacity: 0; transition: opacity .4s ease, transform .4s ease; }
+.story-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.story-toast:empty { display: none; }
+
+.story-overlays { pointer-events: none; }
+.story-fill { stroke: #544635; stroke-width: .65px; }
+.story-rim { stroke: #294d5b; stroke-width: 1.6px; }
+
+.mod-app.is-narrow .story-card { left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; max-height: 46%; padding: 14px 16px 0; transform: translateY(14px); }
+.mod-app.is-narrow .story-card.is-on { transform: none; }
+.mod-app.is-narrow .story-foot { margin: 0 -16px; padding: 8px 16px 10px; }
+.mod-app.is-narrow .story-title { font-size: 20px; }
+.mod-app.is-narrow .story-body p { font-size: 13.5px; }
+.mod-app.is-narrow .story-skip { top: 80px; right: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card, .story-pin, .story-toast { transition: none; }
+  .story-pin-dot::after { animation: none; }
 }

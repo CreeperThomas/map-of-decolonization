@@ -258,7 +258,9 @@ const theme = {
   // Phone camera frames [west, south, east, north]. Europe: the whole region at 390 px left
   // Germany about 40 px wide; this frame holds every core homeland in Europe (Portugal to
   // Denmark and Italy) with Germany near the centre. Pan or pinch for the rest.
-  narrowRegionBBox: { europe: [-10.5, 36, 24.5, 58.5] },
+  // Russia & Central Asia: the 154° box barely zoomed in (k 1.6, bare paper above the map);
+  // this frame holds European Russia, Central Asia and western Siberia (2026-12-09).
+  narrowRegionBBox: { europe: [-10.5, 36, 24.5, 58.5], 'russia-central-asia': [36, 36, 125, 72] },
   regionInsets: (w, h, narrow) => narrow ? { top: 170, right: 24, bottom: 150, left: 24 } : { top: 144, right: 64, bottom: 128, left: 64 },
   cardInsets: (w, h, narrow) => narrow ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: 136, right: 24, bottom: 104, left: 24 },
 
@@ -272,6 +274,7 @@ const theme = {
   text: {
     worldHint: 'Click any land, or a carmine mark, to fly into that part of the atlas.',
     regionHint: 'Choose a numbered mark on the map to read its entry.',
+    overviewHint: 'Choose a mark, or any land, to fly into that part of the atlas.',
     back: 'Back to world',
     sceneNote: 'Demo data · every year shows the same 1960 demo layer',
   },
@@ -451,6 +454,8 @@ const theme = {
     const origECR = app.ensureCardRoom.bind(app);
     app.ensureCardRoom = () => {
       if (!app.cardEl || !app.isSheet()) return origECR();
+      // the reader's frame before the first nudge of this card session (closing goes back to it)
+      if (!this._preCard) this._preCard = app.transform;
       const [mx, my] = app.markerScreen(app.state.cardId);
       const free = app.height - app.cardSize[1];
       const ty = Math.max(150, (130 + free) / 2);
@@ -461,6 +466,9 @@ const theme = {
       app.svg.transition('nudge').duration(app.cfg.camera.cardPanDuration).ease(d3.easeCubicOut)
         .call(app.zoom.transform, d3.zoomIdentity.translate(t.x + (tx - mx), t.y + (ty - my)).scale(t.k));
     };
+    // 5. Phone sheet: a pinch or drag while a card is open is the reader's own frame, which
+    //    closing the card keeps (no settle back onto the landing frame).
+    app.zoom.on('zoom.plcard', e => { if (e.sourceEvent && app.state.cardId) this._cardMoved = true; });
   },
 
   // ── Sea colour for a year: CSS variables, transitioned by the stylesheet ─────
@@ -530,7 +538,7 @@ const theme = {
     const W = app.width, H = app.height, gap = app.cfg.card.gap;
     const ins = app.insets('cardInsets');
     const t = app.transform;
-    const marks = app.events.filter(e => e.regionId === app.state.regionId && e.id !== app.state.cardId)
+    const marks = app.events.filter(e => app.isLocalEvent(e) && e.id !== app.state.cardId)
       .map(e => { const p = app.projection([e.lon, e.lat]); return [t.applyX(p[0]), t.applyY(p[1])]; });
     // fixed chrome the card should not sit on (legend, banner, panels): weaker than a covered mark
     const sr = app.el.stage.getBoundingClientRect();
@@ -663,7 +671,7 @@ const theme = {
     const s = this.mapScale || 1;
     const fs = Math.max(6, 11.5 * s);     // the note step at desktop world scale, then it scales with the map
     // Region names: straight engraved caps, one size, long names on two lines.
-    ctx.regions.forEach(r => {
+    ctx.regions.filter(r => r.legacy || r.countries.some(c => c.region === r.id)).forEach(r => {
       const cfg = REGION_LABELS[r.id] || { at: r.label };
       const pc = projection(cfg.at); if (!pc) return;
       const lines = cfg.lines || [r.name];
@@ -951,20 +959,26 @@ const theme = {
       root.classList.remove('pl-lit', 'pl-veil', 'pl-arrive');   // veil and rim leave together
       this._darkT = setTimeout(() => { if (app.state.view === 'world') this.setLight(ctx, null); }, 700);
     }
-    if (evt.type === 'region' || evt.type === 'world') {
-      const r = app.regionById.get(evt.state.regionId);
-      const evs = r ? ctx.events.filter(e => e.regionId === r.id) : [];
-      this.key.innerHTML = evs.map((e, i) => `<button type="button" data-ev="${e.id}"><b>${i + 1}</b>${ctx.esc(e.short)}</button>`).join('');
+    if (evt.type === 'region' || evt.type === 'world' || evt.type === 'act') {
+      const r = app.state.view === 'region' && app.regionById.get(app.state.regionId);
+      const evs = r ? ctx.events.filter(e => app.isLocalEvent(e, r)) : [];
+      // numbered as on the markers and cards (within the event's own demo region)
+      const no = e => ctx.events.filter(o => o.regionId === e.regionId).indexOf(e) + 1;
+      this.key.innerHTML = evs.map(e => `<button type="button" data-ev="${e.id}"><b>${no(e)}</b>${ctx.esc(e.short)}</button>`).join('');
     }
     if (evt.type === 'card-open' || evt.type === 'card-close') {
       this.key.querySelectorAll('[data-ev]').forEach(b => b.classList.toggle('is-current', b.dataset.ev === app.state.cardId));
     }
     // phone: once the sheet is closed, settle the map back onto the landing frame
     // (the sheet had pushed the marker up); same region, same zoom, year and act untouched
-    if (evt.type === 'card-close' && app.isSheet() && app.state.view === 'region' && !app.state.flying) {
+    // A pinch or pan before the card opened is kept too: the camera returns to the frame the
+    // reader had when the card opened (the landing frame if they had not moved).
+    const moved = this._cardMoved, back = this._preCard;
+    if (evt.type === 'card-close' || evt.type === 'region' || evt.type === 'world') { this._cardMoved = false; this._preCard = null; }
+    if (evt.type === 'card-close' && !moved && app.isSheet() && app.state.view === 'region' && !app.state.flying) {
       app.stopCamera();
       app.svg.transition('nudge').duration(app.cfg.camera.cardPanDuration).ease(d3.easeCubicInOut)
-        .call(app.zoom.transform, app.regionTransform(app.state.regionId, app.lastFocus))
+        .call(app.zoom.transform, back || app.regionTransform(app.state.regionId, app.lastFocus))
         .on('end', () => { this.layoutTags(ctx); this.cullLabels(ctx); });
     }
   },

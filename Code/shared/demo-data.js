@@ -103,13 +103,21 @@ export function statusFor(country, act) {
 // bbox: [west, south, east, north] in degrees — the camera frame when flying in.
 // subregions: Natural Earth SUBREGION values that belong to the region.
 export const REGIONS = [
+  { id: 'africa', name: 'All Africa', bbox: [-26, -38, 60, 38], label: [18, 4], overview: 'Africa', subregions: [] },
+  { id: 'north-africa', name: 'North Africa', bbox: [-18, 12, 38, 38], label: [12, 25],
+    subregions: ['Northern Africa'] },
   { id: 'west-africa', name: 'West Africa', bbox: [-26, 3, 16, 25], label: [-5, 14],
     subregions: ['Western Africa'] },
-  { id: 'central-southern-africa', name: 'Central & Southern Africa', bbox: [6, -35, 36, 20], label: [20, -8],
+  { id: 'central-africa', name: 'Central Africa', bbox: [7, -19, 33, 24], label: [20, 1],
+    subregions: ['Middle Africa'] },
+  { id: 'southern-africa', name: 'Southern Africa', bbox: [11, -35, 34, -16], label: [24, -25],
+    subregions: ['Southern Africa'] },
+  { id: 'central-southern-africa', name: 'Central & Southern Africa', bbox: [6, -35, 36, 20], label: [20, -8], legacy: true,
     subregions: ['Middle Africa', 'Southern Africa'] },
   { id: 'east-africa', name: 'East Africa & Indian Ocean', bbox: [22, -27, 60, 16], label: [38, -4],
     subregions: ['Eastern Africa'] },
-  { id: 'north-africa-west-asia', name: 'North Africa & West Asia', bbox: [-18, 12, 62, 43], label: [20, 27],
+  { id: 'west-asia', name: 'West Asia', bbox: [25, 12, 62, 43], label: [43, 30], subregions: ['Western Asia'] },
+  { id: 'north-africa-west-asia', name: 'North Africa & West Asia', bbox: [-18, 12, 62, 43], label: [20, 27], legacy: true,
     subregions: ['Northern Africa', 'Western Asia'] },
   { id: 'south-asia', name: 'South Asia', bbox: [44, 4, 98, 39], label: [76, 22],
     subregions: ['Southern Asia'] },
@@ -133,8 +141,16 @@ export const REGIONS = [
     subregions: ['Australia and New Zealand', 'Melanesia', 'Micronesia', 'Polynesia'] },
 ];
 
+export const REGION_GROUPS = {
+  Africa: ['africa', 'north-africa', 'west-africa', 'central-africa', 'east-africa', 'southern-africa'],
+  Asia: ['west-asia', 'south-asia', 'southeast-asia', 'east-asia', 'russia-central-asia'],
+  Americas: ['north-america', 'caribbean', 'south-america'],
+  'Europe & Oceania': ['europe', 'oceania'],
+};
+
 export function regionOf(country) {
   for (const r of REGIONS) {
+    if (r.legacy) continue;
     if (r.include && r.include.includes(country.id)) return r.id;
   }
   for (const r of REGIONS) {

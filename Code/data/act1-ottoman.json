@@ -1,0 +1,1212 @@
+{
+  "_note": "Ottoman Administration layer (AI-assisted research draft, 2026-12-09). Display-only catalog: relation classes, dates, citations and draft notes for the Ottoman legend key in Act I. Production shows the approved Sana'a locator in 1914. Candidate boundaries and the other entries remain in the Lab. Lab (?lab=1 or L) draws frame-unit candidates by featureId straight from the frame GeoJSON (geometry is never copied or altered) and locator dots for places with no usable polygon. The author supplies the final history text and judgements; to approve an entry set approved true and geometry.status 'approved'.",
+  "meta": {
+    "title": "Ottoman Administration",
+    "legendKey": "gw-640",
+    "note": "Relation of each unit to the Ottoman state at the frame snapshot, from an AI-assisted research draft. Pending author review.",
+    "source": "Research draft 2026-12-09 (AI-assisted)",
+    "legendKeySemantics": {
+      "solid": "Direct administration (evidenced)",
+      "dashed": "Autonomy or suzerainty",
+      "none": "No line: not Ottoman or uncertain"
+    },
+    "relations": [
+      "direct-administration",
+      "autonomous-province",
+      "vassal-tributary",
+      "suzerainty-nominal",
+      "not-ottoman",
+      "uncertain"
+    ],
+    "geometryStatuses": [
+      "lab-candidate",
+      "boundary-pending",
+      "approved"
+    ]
+  },
+  "frames": {
+    "1763": {
+      "snapshotDate": "1763",
+      "frameFile": "act1/1763-cliopatria-review.geojson",
+      "frameSource": "Cliopatria v0.2.2",
+      "entries": [
+        {
+          "id": "ottoman-extent-1763",
+          "name": "Ottoman Empire (mapped imperial extent)",
+          "relation": "direct-administration",
+          "relationLabel": "Direct administration (mapped extent)",
+          "line": "solid",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Cliopatria record 1757–1768",
+          "featureIds": [
+            "clio-ottoman-empire"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Ottoman Empire:1757:1768 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Cliopatria v0.2.2; Wikipedia (Yemen Eyalet, Mamluk Iraq, Sharifate of Mecca)",
+          "citations": [
+            {
+              "title": "Yemen Eyalet (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Yemen_Eyalet",
+              "supports": "Ottomans driven out of Yemen by 1636; left Mocha in 1634–36; returned to Tihama in 1849 'after an absence of two centuries'"
+            },
+            {
+              "title": "Mamluk dynasty of Iraq (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Mamluk_dynasty_of_Iraq",
+              "supports": "Baghdad/Basra/Shahrizor ruled by autonomous Mamluk pashas under nominal Ottoman suzerainty until 1831"
+            },
+            {
+              "title": "Sharifate of Mecca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Sharifate_of_Mecca",
+              "supports": "Ottoman authority in Mecca 'only indirect'; real power with the Sharif"
+            }
+          ],
+          "detail": "Draft: the source's mapped extent, drawn solid as a candidate only. It also contains areas the sources describe as autonomous or indirectly ruled (Montenegro, Mamluk Iraq, the Hejaz), and its Mocha part conflicts with sources that the Ottomans left Yemen by 1636; its Zeila/Berbera parts have not been checked against sources.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether the solid line should cover the whole polygon or exclude autonomous zones. Whether to suppress the Mocha and Zeila/Berbera parts.",
+          "approved": false
+        },
+        {
+          "id": "algiers-1763",
+          "name": "Regency of Algiers",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Dey recognised as regent by the sultan in 1710; system to 1830",
+          "featureIds": [
+            "clio-regency-of-algiers"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Regency of Algiers:1706:1791 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Library of Congress Country Study: Algeria",
+          "citations": [
+            {
+              "title": "Library of Congress Country Study: Algeria – Ottoman Rule",
+              "url": "https://countrystudies.us/algeria/16.htm",
+              "supports": "1710 dey recognised as regent; Algiers remained part of the empire but the Porte lost effective influence; Oran Spanish until 1791; beyliks"
+            }
+          ],
+          "detail": "Draft: the Library of Congress study says Algiers remained part of the Ottoman Empire, but the Porte ceased to have effective influence there; in 1710 the sultan recognised the dey as regent.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Category label: autonomous province or nominal suzerainty",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval."
+        },
+        {
+          "id": "tunis-1763",
+          "name": "Beylik of Tunis",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Husaynid beys from 1705",
+          "featureIds": [
+            "clio-beylik-of-tunis"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Beylik of Tunis:1706:1793 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Moalla 2004 (Routledge)",
+          "citations": [
+            {
+              "title": "Moalla, The Regency of Tunis and the Ottoman Porte, 1777–1814 (Routledge)",
+              "url": "https://www.routledge.com/The-Regency-of-Tunis-and-the-Ottoman-Porte-1777-1814-Army-and-Government/Moalla/p/book/9780415589413",
+              "supports": "Tunis as an Ottoman eyalet under the Porte's jurisdiction; rejects the gradual-emancipation thesis"
+            }
+          ],
+          "detail": "Draft: Moalla treats Tunis as an Ottoman eyalet under the Porte's jurisdiction and rejects the thesis of gradual emancipation from Istanbul; the degree of autonomy is debated.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Relation wording, given the historiographical disagreement",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval."
+        },
+        {
+          "id": "tripoli-1763",
+          "name": "Tripoli (Karamanli Dynasty)",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1763",
+          "dates": "1711–1835 (interrupted 1793–95)",
+          "featureIds": [
+            "clio-karamanli-dynasty"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Karamanli Dynasty:1713:1793 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Library of Congress Country Study: Libya; Simon (Encyclopedia of the Modern Middle East)",
+          "citations": [
+            {
+              "title": "Library of Congress Country Study: Libya – Karamanlis",
+              "url": "https://countrystudies.us/libya/16.htm",
+              "supports": "Confirmation as pasha-regent; nominal Ottoman suzerainty; Cyrenaica; 1793 Benghul interlude; 1835 restoration of Ottoman rule"
+            },
+            {
+              "title": "Simon, 'Qaramanli Dynasty', Encyclopedia of the Modern Middle East and North Africa",
+              "url": "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/qaramanli-dynasty",
+              "supports": "Autonomous rule under Ottoman suzerainty 1711–1835; Ottoman landing 27 May 1835"
+            }
+          ],
+          "detail": "Draft: the Library of Congress study describes the confirmation of Ahmad Karamanli as pasha-regent under nominal Ottoman suzerainty; Simon gives autonomous rule under Ottoman suzerainty, 1711–1835.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether Fezzan (no unit) needs a note",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval.",
+          "geometryPending": {
+            "note": "Saharan extent of the Cliopatria shape · pending review",
+            "labelBelowLat": 31
+          }
+        },
+        {
+          "id": "moldavia-1763",
+          "name": "Principality of Moldavia",
+          "relation": "vassal-tributary",
+          "relationLabel": "Vassal or tributary",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Tributary principality; Phanariot hospodars from 1711",
+          "featureIds": [
+            "clio-principality-of-moldavia"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Principality of Moldavia:1713:1768 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Wikipedia: Treaty of Küçük Kaynarca",
+          "citations": [
+            {
+              "title": "Treaty of Küçük Kaynarca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
+              "supports": "Russia returned Wallachia and Moldavia to Ottoman control in 1774, with a Russian right of intervention"
+            }
+          ],
+          "detail": "Draft: under Küçük Kaynarca (1774) Russia returned Wallachia and Moldavia to Ottoman control. The opened source is a treaty summary from after the snapshot; a scholarly citation for 1763 is still needed.",
+          "detailStatus": "draft",
+          "authorToConfirm": "A scholarly citation for pre-1774 tributary status (e.g. Panaite); whether Khotyn should be shown as an Ottoman raya",
+          "approved": false
+        },
+        {
+          "id": "wallachia-1763",
+          "name": "Principality of Wallachia",
+          "relation": "vassal-tributary",
+          "relationLabel": "Vassal or tributary",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Tributary principality; Phanariot era from c.1715/1718",
+          "featureIds": [
+            "clio-principality-of-wallachia"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Principality of Wallachia:1741:1771 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Wikipedia: Treaty of Küçük Kaynarca",
+          "citations": [
+            {
+              "title": "Treaty of Küçük Kaynarca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
+              "supports": "Wallachia and Moldavia returned to Ottoman control in 1774"
+            }
+          ],
+          "detail": "Draft: same relation as Moldavia; Wallachia and Moldavia were returned to Ottoman control in 1774. A scholarly citation for 1763 and the status of the Danube fortress zones are still open.",
+          "detailStatus": "draft",
+          "authorToConfirm": "A scholarly citation for 1763; handling of the Giurgiu and Turnu rayas",
+          "approved": false
+        },
+        {
+          "id": "crimea-1763",
+          "name": "Crimean Khanate",
+          "relation": "vassal-tributary",
+          "relationLabel": "Vassal or tributary",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Ottoman vassal until 1774; annexed by Russia 1783",
+          "featureIds": [
+            "clio-crimean-khanate"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Crimean Khanate:1738:1768 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Wikipedia: Treaty of Küçük Kaynarca",
+          "citations": [
+            {
+              "title": "Treaty of Küçük Kaynarca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
+              "supports": "Crimea recognised as independent in 1774; previously under the sultan's suzerainty; caliphal religious authority retained; annexed 1783"
+            }
+          ],
+          "detail": "Draft: the 1774 treaty recognised the Crimean Tatars as independent, previously under the sultan's suzerainty, with the sultan's religious authority as caliph retained. The south-coast Kefe area is a separate Ottoman part of the frame.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to include it (the audit table marks it 'candidate, not asserted'); an Ottoman-side scholarly source for vassal terms",
+          "approved": false
+        },
+        {
+          "id": "ragusa-1763",
+          "name": "Republic of Ragusa",
+          "relation": "vassal-tributary",
+          "relationLabel": "Tributary",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1763",
+          "dates": "Tributary to the Porte again after 1699; republic dissolved 1808",
+          "featureIds": [
+            "clio-republic-of-ragusa"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Republic of Ragusa:1429:1808 · read at runtime from data/act1/1763-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Villari 1904; Kunčević 2010 (Dubrovnik Annals)",
+          "citations": [
+            {
+              "title": "Villari, The Republic of Ragusa (1904), Project Gutenberg",
+              "url": "https://www.gutenberg.org/files/55332/55332-h/55332-h.htm",
+              "supports": "Tributary to the Porte again after 1699; 12,500 ducats paid every three years; Klek and Sutorina corridors"
+            },
+            {
+              "title": "Kunčević, 'On Ragusan Libertas in the Late Middle Ages', Dubrovnik Annals 14 (2010)",
+              "url": "https://hrcak.srce.hr/file/98050",
+              "supports": "Ragusa's tributary status to the Ottomans and the 'per honor et non per harazo' framing"
+            }
+          ],
+          "detail": "Draft: Villari (1904) says Ragusa became tributary to the Porte once more after 1699, paying 12,500 ducats every three years; Kunčević documents its tributary status. Shown as tributary, not as a province.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to include Ragusa in the Ottoman layer at all",
+          "approved": false
+        },
+        {
+          "id": "montenegro-1763",
+          "name": "Montenegro (Prince-Bishopric)",
+          "relation": "uncertain",
+          "relationLabel": "Relation uncertain",
+          "line": "none",
+          "confidence": "uncertain",
+          "snapshotDate": "1763",
+          "dates": "Contested: Ottoman claim vs de facto independence from 1697",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Cetinje and Podgorica fall inside clio-ottoman-empire in the Cliopatria frame.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Prince-Bishopric of Montenegro",
+          "citations": [
+            {
+              "title": "Prince-Bishopric of Montenegro (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Prince-Bishopric_of_Montenegro",
+              "supports": "Status 'Ottoman vassal state (1516–1697)', 'Independent state (1697–1852)'; uncited 1789 recognition claim"
+            }
+          ],
+          "detail": "Draft: Wikipedia lists the Prince-Bishopric as an Ottoman vassal until 1697 and independent afterwards, while (research note, not in the cited text) the Ottoman side still claimed the territory. The frame has no separate unit, so the boundary is pending.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Status, and whether a boundary source is needed to carve it out of the Ottoman polygon",
+          "approved": false
+        },
+        {
+          "id": "mamluk-iraq-1763",
+          "name": "Mamluk pashalik of Baghdad and Basra",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomous province",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Mamluk rule c.1747–1831",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Baghdad and Basra fall inside clio-ottoman-empire; a boundary source is needed.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Mamluk dynasty of Iraq",
+          "citations": [
+            {
+              "title": "Mamluk dynasty of Iraq (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Mamluk_dynasty_of_Iraq",
+              "supports": "Autonomous Mamluk pashas, 1747–1831; extent Baghdad, Basra, Shahrizor"
+            }
+          ],
+          "detail": "Draft: Wikipedia describes autonomous Mamluk pashas in Baghdad, Basra and Shahrizor under nominal Ottoman suzerainty until 1831. The frame has no separate unit, so the boundary is pending.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to treat it as autonomous; a scholarly source (Nieuwenhuis) and boundary",
+          "approved": false
+        },
+        {
+          "id": "hejaz-1763",
+          "name": "Sharifate of Mecca (Hejaz)",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomous province",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1763",
+          "dates": "Ottoman overlordship from 1517",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Mecca, Medina, Jeddah and Taif fall inside clio-ottoman-empire.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Sharifate of Mecca",
+          "citations": [
+            {
+              "title": "Sharifate of Mecca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Sharifate_of_Mecca",
+              "supports": "Indirect Ottoman authority; Jeddah governors"
+            }
+          ],
+          "detail": "Draft: Wikipedia says Ottoman authority in Mecca was only indirect, leaving real power with the Sharif, with Ottoman governors at Jeddah. The frame has no separate unit, so the boundary is pending.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to distinguish Hejaz from direct Ottoman rule",
+          "approved": false
+        },
+        {
+          "id": "qasimids-1763",
+          "name": "Qasimid imamate (Yemen)",
+          "relation": "not-ottoman",
+          "relationLabel": "Not Ottoman",
+          "line": "none",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1763",
+          "dates": "Zaydi imamate; Ottomans absent 1636–1849",
+          "featureIds": [
+            "clio-qasimids"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Qasimids:1734:1793 · not outlined (not Ottoman)",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Wikipedia: Yemen Eyalet",
+          "citations": [
+            {
+              "title": "Yemen Eyalet (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Yemen_Eyalet",
+              "supports": "Ottomans out by 1636; returned in 1849"
+            }
+          ],
+          "detail": "Draft: the Ottomans were out of Yemen by 1636 and returned in 1849, so the imamate is not Ottoman in 1763. The Ottoman polygon's coastal sliver at Mocha conflicts with this.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether the Ottoman Mocha sliver should be suppressed",
+          "approved": false
+        }
+      ]
+    },
+    "1826": {
+      "snapshotDate": "1826",
+      "frameFile": "act1/1826-cliopatria-review.geojson",
+      "frameSource": "Cliopatria v0.2.2",
+      "entries": [
+        {
+          "id": "ottoman-extent-1826",
+          "name": "Ottoman Empire (mapped imperial extent)",
+          "relation": "direct-administration",
+          "relationLabel": "Direct administration (mapped extent)",
+          "line": "solid",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "Cliopatria record 1825–1827",
+          "featureIds": [
+            "clio-ottoman-empire"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Ottoman Empire:1825:1827 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Cliopatria v0.2.2; Wikipedia (Sharifate of Mecca, Yemen Eyalet); Soliman & Kotb 2019",
+          "citations": [
+            {
+              "title": "Sharifate of Mecca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Sharifate_of_Mecca",
+              "supports": "Ibrahim Pasha 'nominal ruler of Hejaz on behalf of the Ottomans from 1811 to 1840'"
+            },
+            {
+              "title": "Soliman & Kotb, 'Egypt's Finances and Foreign Campaigns, 1810–1840' (AEHN 2019)",
+              "url": "https://www.ub.edu/histeco/aehn2019/pdf/aehn2019_P05_02.pdf",
+              "supports": "Hejaz campaigns 1811–18; Sudan from 1820; Crete and Morea 1823–28, at the sultan's request"
+            },
+            {
+              "title": "Yemen Eyalet (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Yemen_Eyalet",
+              "supports": "Imam regained the coast in 1818; Egyptian intervention in 1833; Ottoman return in 1849"
+            }
+          ],
+          "detail": "Draft: the source's mapped extent, drawn solid as a candidate only. It includes Montenegro, Mamluk Baghdad and the Hejaz (administered by Ibrahim Pasha on behalf of the Ottomans), and still draws the Mocha part as Ottoman although the Yemen sources say the imam regained the coast in 1818; its Zeila/Berbera parts have not been checked against sources.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether Hejaz, Crete and the Morea part should be shown as Egyptian-administered or Ottoman; the Mocha and Zeila/Berbera parts",
+          "approved": false
+        },
+        {
+          "id": "algiers-1826",
+          "name": "Regency of Algiers",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "To the French conquest in 1830",
+          "featureIds": [
+            "clio-regency-of-algiers"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Regency of Algiers:1792:1829 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Library of Congress Country Study: Algeria",
+          "citations": [
+            {
+              "title": "Library of Congress Country Study: Algeria – Ottoman Rule",
+              "url": "https://countrystudies.us/algeria/16.htm",
+              "supports": "Autonomy; Oran transferred after 1791; system ended 1830"
+            }
+          ],
+          "detail": "Draft: same relation as 1763: near-total autonomy within the empire, a system that ended in 1830.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Category label",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval."
+        },
+        {
+          "id": "tunis-1826",
+          "name": "Beylik of Tunis",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "Husaynid beys; Cliopatria record 1794–1884",
+          "featureIds": [
+            "clio-beylik-of-tunis"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Beylik of Tunis:1794:1884 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Moalla 2004 (Routledge)",
+          "citations": [
+            {
+              "title": "Moalla, The Regency of Tunis and the Ottoman Porte, 1777–1814 (Routledge)",
+              "url": "https://www.routledge.com/The-Regency-of-Tunis-and-the-Ottoman-Porte-1777-1814-Army-and-Government/Moalla/p/book/9780415589413",
+              "supports": "Tunis as an Ottoman eyalet under the Porte's jurisdiction"
+            }
+          ],
+          "detail": "Draft: Moalla treats Tunis as an Ottoman eyalet under the Porte's jurisdiction (study period 1777–1814). The source record spans 1794–1884, so the shape is not specific to 1826.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Relation wording",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval."
+        },
+        {
+          "id": "tripoli-1826",
+          "name": "Tripoli (Karamanli Dynasty)",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Local self-government · Nominal Ottoman suzerainty",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1826",
+          "dates": "Restored after 1795; ended by the Ottoman landing of 27 May 1835",
+          "featureIds": [
+            "clio-karamanli-dynasty"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Karamanli Dynasty:1794:1835 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Library of Congress Country Study: Libya; Simon (Encyclopedia of the Modern Middle East)",
+          "citations": [
+            {
+              "title": "Library of Congress Country Study: Libya",
+              "url": "https://countrystudies.us/libya/16.htm",
+              "supports": "Nominal suzerainty; 1793 Benghul interlude; 1835 reinstatement of Ottoman rule"
+            },
+            {
+              "title": "Simon, 'Qaramanli Dynasty', Encyclopedia of the Modern Middle East and North Africa",
+              "url": "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/qaramanli-dynasty",
+              "supports": "1711–1835 autonomy under Ottoman suzerainty; 27 May 1835 landing"
+            }
+          ],
+          "detail": "Draft: Yusuf Karamanli ruled under nominal Ottoman suzerainty; Simon dates the restoration of direct Ottoman rule to the landing of 27 May 1835.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Fezzan note",
+          "approved": false,
+          "labelNote": "Wording confirmed by the author 2026-12-09 for the Lab preview; entry still pending approval.",
+          "geometryPending": {
+            "note": "Saharan extent of the Cliopatria shape · pending review",
+            "labelBelowLat": 31
+          }
+        },
+        {
+          "id": "egypt-1826",
+          "name": "Egypt and Sudan (Muhammad Ali)",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomous province",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1826",
+          "dates": "Wali of Egypt from 1805; Sudan conquered 1820–21; hereditary grant 1841",
+          "featureIds": [
+            "clio-muhammad-ali-dynasty"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Muhammad Ali Dynasty:1822:1833 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Library of Congress Country Studies: Egypt, Sudan; Fahmy (Cambridge History of Egypt)",
+          "citations": [
+            {
+              "title": "Library of Congress Country Study: Egypt – Muhammad Ali",
+              "url": "https://countrystudies.us/egypt/21.htm",
+              "supports": "Appointed governor in June 1805; 1841 settlement kept Sudan with hereditary governorship of Egypt"
+            },
+            {
+              "title": "Library of Congress Country Study: Sudan – Turkiyah",
+              "url": "https://countrystudies.us/sudan/11.htm",
+              "supports": "1820–21 conquest of Sannar and Kurdufan; Turkiyah from 1821; 'his suzerain, the Ottoman sultan'; Red Sea coast ceded to Egypt in 1865"
+            },
+            {
+              "title": "Fahmy, 'The era of Muhammad Ali Pasha, 1805–1848', Cambridge History of Egypt (abstract)",
+              "url": "https://www.cambridge.org/core/books/abs/cambridge-history-of-egypt/era-of-muhammad-ali-pasha-18051848/68D161C75F9EB1BC63E28C3148AD5DBD",
+              "supports": "Appointed wali by the sultan; control extended to Sudan, Crete, Morea, Hijaz, Yemen, Syria; hereditary grant in 1841"
+            },
+            {
+              "title": "Oriental Crisis of 1840 (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Oriental_Crisis_of_1840",
+              "supports": "Renounced Crete and Hijaz in 1840; kept Egypt and Sudan"
+            }
+          ],
+          "detail": "Draft: Muhammad Ali was appointed wali by the sultan in 1805 and, per the Library of Congress, acted 'supporting his suzerain, the Ottoman sultan', conquering Sennar and Kordofan in 1820–21. The source shape includes Massawa, which passed to Egypt only in 1865, and leaves out the Hejaz and Crete.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether the 1826 extent should add Hejaz, Crete or Morea; whether to trim Massawa",
+          "approved": false
+        },
+        {
+          "id": "moldavia-1826",
+          "name": "Principality of Moldavia",
+          "relation": "vassal-tributary",
+          "relationLabel": "Vassal or tributary",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1826",
+          "dates": "Native hospodars after 1821; Akkerman Convention 7 Oct 1826",
+          "featureIds": [
+            "clio-principality-of-moldavia"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Principality of Moldavia:1814:1827 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Convention d'Akkerman 1826 (MJP)",
+          "citations": [
+            {
+              "title": "Convention d'Akkerman, 1826 (MJP, Université de Perpignan)",
+              "url": "https://mjp.univ-perp.fr/traites/1826ackerman.htm",
+              "supports": "Native hospodars, seven-year terms, tribute per the 1802 hatt-i sherifs; signed 25 Sept / 7 Oct 1826"
+            },
+            {
+              "title": "Places of Peace: The Peace Treaties of Bucharest",
+              "url": "https://placesofpeace.eu/wp-content/uploads/2018/09/ThePeaceTreatiesBucharest_PDF_eng.pdf",
+              "supports": "Treaty of 28 May 1812 annexed Bessarabia to Russia"
+            }
+          ],
+          "detail": "Draft: the Akkerman Convention (7 October 1826) has hospodars chosen from native boyars with the Porte's consent, for seven-year terms, with tribute at the 1802 rates.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Snapshot wording if Akkerman (Oct 1826) is cited",
+          "approved": false
+        },
+        {
+          "id": "wallachia-1826",
+          "name": "Principality of Wallachia",
+          "relation": "vassal-tributary",
+          "relationLabel": "Vassal or tributary",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1826",
+          "dates": "Native hospodars after 1821; Akkerman Convention 7 Oct 1826",
+          "featureIds": [
+            "clio-principality-of-wallachia"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Principality of Wallachia:1815:1827 · read at runtime from data/act1/1826-cliopatria-review.geojson",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Convention d'Akkerman 1826 (MJP)",
+          "citations": [
+            {
+              "title": "Convention d'Akkerman, 1826 (MJP)",
+              "url": "https://mjp.univ-perp.fr/traites/1826ackerman.htm",
+              "supports": "Hospodar election and tribute terms for Wallachia and Moldavia"
+            }
+          ],
+          "detail": "Draft: same Akkerman terms as Moldavia: hospodar election and tribute under the Porte.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Treatment of the Danube rayas",
+          "approved": false
+        },
+        {
+          "id": "serbia-1826",
+          "name": "Principality of Serbia",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomy (de facto)",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "De facto self-rule from 1815; formal autonomy by the hatt-i sherifs of 1829–1833",
+          "featureIds": [
+            "clio-principality-of-serbia"
+          ],
+          "geometry": {
+            "kind": "none",
+            "source": "No outline: the Cliopatria record (geomKey clio:Principality of Serbia:1815:1848) contains the six nahiyas added in 1833 and Niš, which contradicts the sources for 1826; no pre-1833 outline is available.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Popović (Institute of History Belgrade); Akkerman 1826 (MJP)",
+          "citations": [
+            {
+              "title": "Popović, 'Consolidation of Statehood: Urbanisation of Border Regions of the Principality of Serbia in 1833–1839' (Institute of History Belgrade)",
+              "url": "https://www.iib.ac.rs/ZR/assets/files/ZR9788677431549.P095.pdf",
+              "supports": "Hatt-i sherifs of 1829, 1830 and 1833 granted autonomy; borders fixed in 1833; area 37,740 km²; Niš customs remained Ottoman"
+            },
+            {
+              "title": "Principality of Serbia (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Principality_of_Serbia",
+              "supports": "Area 24,440 km² (1815) and 37,511 km² (1834); 1830 hatt-i sharif; Belgrade garrison withdrawn 1867"
+            },
+            {
+              "title": "Jovanović, 'How Serbia became a country', Vreme (2025)",
+              "url": "https://vreme.com/en/mozaik/kako-je-srbija-postala-drzava/",
+              "supports": "1815 dual administration; 1830 Second Hatisherif; 1833 Third Hatisherif returned six nahiyas; fixed tribute"
+            },
+            {
+              "title": "Convention d'Akkerman, 1826 (MJP)",
+              "url": "https://mjp.univ-perp.fr/traites/1826ackerman.htm",
+              "supports": "Art. 5: Porte to execute the Serbia clauses of Art. 8 of Bucharest within 18 months"
+            }
+          ],
+          "detail": "Draft: in 1826 Serbia had de facto self-rule under Miloš Obrenović; formal autonomy came only with the hatt-i sherifs of 1829–1833 (Popović). The source shape fits neither 1826 nor 1833, so no outline is drawn.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to include Serbia for 1826 (de facto vs formal autonomy); needs a dated 1815–1833 boundary (period map) before any outline is drawn",
+          "approved": false
+        },
+        {
+          "id": "hejaz-1826",
+          "name": "Hejaz (Egyptian administration for the Ottomans)",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomous (Egyptian administration)",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "Ibrahim Pasha for the Ottomans 1811–1840",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Mecca, Medina, Jeddah and Taif fall inside clio-ottoman-empire, not in the Muhammad Ali unit.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Sharifate of Mecca; Oriental Crisis of 1840",
+          "citations": [
+            {
+              "title": "Sharifate of Mecca (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Sharifate_of_Mecca",
+              "supports": "Ibrahim nominal ruler of Hejaz on behalf of the Ottomans 1811–1840; withdrawal in 1840"
+            },
+            {
+              "title": "Oriental Crisis of 1840 (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Oriental_Crisis_of_1840",
+              "supports": "Muhammad Ali renounced the Hijaz in 1840"
+            }
+          ],
+          "detail": "Draft: Wikipedia says Ibrahim Pasha was nominal ruler of the Hejaz on behalf of the Ottomans from 1811 to 1840. The frame has no separate unit, so the boundary is pending.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to show it as Ottoman, Egyptian-administered, or both",
+          "approved": false
+        },
+        {
+          "id": "mamluk-iraq-1826",
+          "name": "Mamluk pashalik of Baghdad (Dawud Pasha)",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomous province",
+          "line": "dashed",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "Mamluk rule until 1831",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Baghdad and Basra fall inside clio-ottoman-empire; a boundary source is needed.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Mamluk dynasty of Iraq",
+          "citations": [
+            {
+              "title": "Mamluk dynasty of Iraq (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Mamluk_dynasty_of_Iraq",
+              "supports": "Autonomous until the 1831 Ottoman reconquest"
+            }
+          ],
+          "detail": "Draft: autonomous Mamluk rule until the Ottoman reconquest of 1831. The frame has no separate unit, so the boundary is pending.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Inclusion and a boundary source",
+          "approved": false
+        },
+        {
+          "id": "montenegro-1826",
+          "name": "Montenegro",
+          "relation": "uncertain",
+          "relationLabel": "Relation uncertain",
+          "line": "none",
+          "confidence": "uncertain",
+          "snapshotDate": "1826",
+          "dates": "Contested",
+          "featureIds": [],
+          "mergedIn": "clio-ottoman-empire",
+          "geometry": {
+            "kind": "none",
+            "source": "No separate unit: Cetinje and Podgorica fall inside clio-ottoman-empire.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Prince-Bishopric of Montenegro",
+          "citations": [
+            {
+              "title": "Prince-Bishopric of Montenegro (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Prince-Bishopric_of_Montenegro",
+              "supports": "Independent state 1697–1852 per infobox; Ottoman claims and campaigns"
+            }
+          ],
+          "detail": "Draft: Wikipedia treats Montenegro as independent from 1697 to 1852 but gives no 1826 detail; the Ottoman side still claimed it. Same open question as 1763.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Status and carve-out",
+          "approved": false
+        },
+        {
+          "id": "yemen-imamate-1826",
+          "name": "Imamate of Yemen",
+          "relation": "not-ottoman",
+          "relationLabel": "Not Ottoman",
+          "line": "none",
+          "confidence": "probable",
+          "snapshotDate": "1826",
+          "dates": "Imam regained the coast in 1818; Ottomans back in Tihama 1849",
+          "featureIds": [
+            "clio-imamate-of-yemen"
+          ],
+          "geometry": {
+            "kind": "frame-unit",
+            "source": "Cliopatria v0.2.2 (Seshat), CC BY 4.0 · geomKey clio:Imamate of Yemen:1815:1869 · not outlined (not Ottoman)",
+            "status": "lab-candidate"
+          },
+          "sourceShort": "Wikipedia: Yemen Eyalet; Nations Encyclopedia",
+          "citations": [
+            {
+              "title": "Yemen Eyalet (Wikipedia)",
+              "url": "https://en.wikipedia.org/wiki/Yemen_Eyalet",
+              "supports": "Coast regained in 1818; Egyptian intervention in 1833; Ottoman return in 1849"
+            },
+            {
+              "title": "Yemen – History, Nations Encyclopedia",
+              "url": "https://www.nationsencyclopedia.com/Asia-and-Oceania/Yemen-HISTORY.html",
+              "supports": "Ibrahim Pasha re-established Zaydi control in 1818; Egyptian troops in the ports until 1840; Ottomans in Sana'a 1872"
+            }
+          ],
+          "detail": "Draft: in 1826 the imamate was not under Ottoman suzerainty; the Ottomans returned to Tihama in 1849 and Sana'a in 1872. The Ottoman polygon's coastal sliver at Mocha conflicts with this.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether any 1818–1833 tributary tie to Egypt/Istanbul should be noted; suppressing the Mocha sliver",
+          "approved": false
+        }
+      ]
+    },
+    "1914": {
+      "snapshotDate": "1914-12-31",
+      "frameFile": "act1/1914-cshapes-review.geojson",
+      "frameSource": "CShapes 2.1",
+      "note": "No contemporaneous Yemen Vilayet boundary is available: the vilayet is merged into gw-640, and CShapes 1923 gw-678 is post-Ottoman and not used.",
+      "entries": [
+        {
+          "id": "yemen-vilayet-direct",
+          "name": "Yemen Vilayet (directly administered part)",
+          "relation": "direct-administration",
+          "relationLabel": "Direct administration",
+          "line": "solid",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1914-12-31",
+          "dates": "Vilayet formed after the 1871–73 campaign; capital Sana'a; governor Mahmud Pasha Nov 1911–Dec 1918",
+          "featureIds": [],
+          "mergedIn": "gw-640",
+          "geometry": {
+            "kind": "locator",
+            "source": "Approximate town coordinates (display only, location not boundary); no licensed contemporaneous boundary dataset. In the CShapes 2.1 frame the province is merged into gw-640. Author 2026-12-09: the Yemen Vilayet boundary will be drawn only once a contemporaneous map source is found.",
+            "status": "boundary-pending"
+          },
+          "locator": {
+            "at": [
+              44.21,
+              15.35
+            ],
+            "label": "Sana'a",
+            "approved": true,
+            "note": "Administrative centre",
+            "side": "up"
+          },
+          "sourceShort": "Kühn 2003 (MIT-EJMES)",
+          "citations": [
+            {
+              "title": "Kühn, 'An Imperial Borderland as Colony ... Ottoman Yemen, 1872-1914', MIT Electronic Journal of Middle East Studies 3 (2003)",
+              "url": "https://dome.mit.edu/bitstream/handle/1721.3/177972/MITEJMES_Vol_3_Spring2003.pdf",
+              "supports": "1871–73 creation of the Yemen vilayeti, capital Sana'a, sub-provinces 'Asir, Hudayda, Ta'izz, Sana'a; Ottoman rule framed as colonial"
+            },
+            {
+              "title": "Wikipedia: Yemen vilayet",
+              "url": "https://en.wikipedia.org/wiki/Yemen_vilayet",
+              "supports": "Capital Sana'a (citing Ágoston & Masters 2009); c.1876 sanjak list; governor list ending Nov 1911–Dec 1918; tertiary only"
+            },
+            {
+              "title": "Wikipedia: South Arabia during World War I",
+              "url": "https://en.wikipedia.org/wiki/South_Arabia_during_World_War_I",
+              "supports": "4 Nov 1914 Hodeidah raid, 5/11 Nov declarations of war, 10–11 Nov 1914 Sheikh Said landing, Lahij taken July 1915 (tertiary; cites McKenzie and others)"
+            },
+            {
+              "title": "Wikimedia Commons: War Office 1906 'Map showing tribes and new boundary of the Aden Protectorate' (TSGS 2124)",
+              "url": "https://commons.wikimedia.org/wiki/File:Map_showing_tribes_and_new_boundary_of_the_Aden_Protectorate.png",
+              "supports": "Period map: public domain, 1:633,600, graticule, red protectorate boundary. Ad Dhala, Lahej and Aden lie on the British side; Ta'izz, Ibb, Mokha and Yerim beyond it"
+            }
+          ],
+          "detail": "Draft: Kühn (2003) describes the Yemen vilayet created by the 1871–73 campaign, with Sana'a as its capital. In this frame the province is merged into the single gw-640 unit with the rest of the empire, and no contemporaneous boundary of the vilayet is available, so no outline is drawn.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Which districts count as 'direct' in 1914, and whether to draw any Yemen Vilayet outline. No licensed period polygon exists for the vilayet as a whole. The 1906 War Office map can supply only the Aden-side edge. Decide whether to use CShapes 1923 gw-678 as a labelled anachronistic proxy. I would advise against it: it covers the Dhala sector, which was British-protected in 1914, and leaves out Asir.",
+          "publicDetail": "Sana'a was the administrative centre of the Ottoman Yemen Vilayet.", "approved": true
+        },
+        {
+          "id": "yemen-daan-highlands",
+          "name": "Zaydi highland districts (Imam Yahya, Da'an agreement)",
+          "relation": "autonomous-province",
+          "relationLabel": "Autonomy under Ottoman sovereignty",
+          "line": "dashed",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1914-12-31",
+          "dates": "Agreement of October 1911 (9 or 18 Oct in sources); ratified 1913 for ten years per Wikipedia",
+          "featureIds": [],
+          "mergedIn": "gw-640",
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: the agreement names districts (kazas), not a boundary line; no kaza-level GIS found. Merged into gw-640 in CShapes 2.1.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Kühn 2003 (MIT-EJMES); Wikipedia: Treaty of Daan",
+          "citations": [
+            {
+              "title": "Kühn 2003, MIT-EJMES (section 'The Da''an Agreement')",
+              "url": "https://dome.mit.edu/bitstream/handle/1721.3/177972/MITEJMES_Vol_3_Spring2003.pdf",
+              "supports": "Autonomous ruler under Ottoman sovereignty; condominium over Zaydi-populated parts; Imam appoints judges; only shari'a taxes; officials likened it to indirect rule"
+            },
+            {
+              "title": "Wikipedia: Treaty of Daan",
+              "url": "https://en.wikipedia.org/wiki/Treaty_of_Daan",
+              "supports": "Date 18 Oct 1911, ratified 1913, ten-year term; the seven districts; qadi nomination subject to approval; 25,000 TL subsidy (citing Yaccob, PSAS 42)"
+            },
+            {
+              "title": "Wikimedia Commons: Map of Yemen and South Arabia (1914)",
+              "url": "https://commons.wikimedia.org/wiki/File:Map_of_Yemen_and_South_Arabia_(1914).png",
+              "supports": "Modern CC BY 4.0 reconstruction, a possible Lab cross-check only"
+            }
+          ],
+          "detail": "Draft: Kühn (2003) describes the 1911 Da'an agreement as recognising Yahya as an autonomous ruler under Ottoman sovereignty, over the Zaydi-populated parts of the Yemen vilayet. The agreement defines districts, not a boundary, so the relation is listed without an outline.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether 'autonomous-province' is the right class, as opposed to direct administration with special legal status. The agreement's date (9 vs 18 October 1911) and its 1913 ratification. Whether the layer should draw no line here and only mention the regime in the Yemen Vilayet detail. That is my recommendation, because the agreement has no boundary.",
+          "approved": false
+        },
+        {
+          "id": "asir-idrisi",
+          "name": "'Asir (Abha) and the Idrisi lowlands",
+          "relation": "uncertain",
+          "relationLabel": "Relation uncertain",
+          "line": "none",
+          "confidence": "uncertain",
+          "snapshotDate": "1914-12-31",
+          "dates": "Ottoman sanjak from 1872; Idrisi truce in force 3 Aug 1914; Anglo-Idrisi treaty April 1915",
+          "featureIds": [],
+          "mergedIn": "gw-640",
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: Abha and Jizan fall inside gw-640 in CShapes 2.1; no source separates Abha from the Idrisi area.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Emirate of Asir; World Statesmen; Kühn 2003",
+          "citations": [
+            {
+              "title": "Wikipedia: Emirate of Asir",
+              "url": "https://en.wikipedia.org/wiki/Emirate_of_Asir",
+              "supports": "Idrisi kaymakam arrangement Jan 1910, renewed war Oct 1910, truce 3 Aug 1914, April 1915 Anglo-Idrisi treaty, de jure sanjak within Yemen (citing Bang 1997, Baldry 1976)"
+            },
+            {
+              "title": "World Statesmen: Other Arabian polities (Asir)",
+              "url": "https://www.worldstatesmen.org/Saudi_Arabia_states.html",
+              "supports": "1872 mutasarrifiyya under Yemen with capital Abha; 1910 detachment from Yemen (single tertiary claim); 30 Apr 1915 treaty; Ottomans leave Abha 1918"
+            },
+            {
+              "title": "Kühn 2003, MIT-EJMES",
+              "url": "https://dome.mit.edu/bitstream/handle/1721.3/177972/MITEJMES_Vol_3_Spring2003.pdf",
+              "supports": "'Asir as one of the 1872 vilayet's sub-provinces"
+            }
+          ],
+          "detail": "Draft: Kühn (2003) lists 'Asir among the vilayet's original sub-provinces; sources disagree on its 1914 attachment. Wikipedia (citing Bang 1997) gives a truce with the Idrisi in force from 3 August 1914, and the Anglo-Idrisi treaty of April 1915 falls after the snapshot.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether 'Asir in 1914 belonged to the Yemen vilayet or was a separate sanjak (the 1910 detachment rests on one tertiary source; check Bang 1997 or Ottoman salname). How to classify the Idrisi-held lowland at 1914-12-31.",
+          "approved": false
+        },
+        {
+          "id": "hejaz-1914",
+          "name": "Hejaz Vilayet and Sharifate of Mecca",
+          "relation": "direct-administration",
+          "relationLabel": "Direct administration",
+          "line": "solid",
+          "confidence": "probable",
+          "snapshotDate": "1914-12-31",
+          "dates": "Vilayet from 1872; Sharif Husayn appointed Nov 1908 (research note, not in the cited text); Medina a separate sanjak from 1910",
+          "featureIds": [],
+          "mergedIn": "gw-640",
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: Mecca and Medina fall inside gw-640 in CShapes 2.1; no separate Hejaz polygon found.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Hejaz Vilayet",
+          "citations": [
+            {
+              "title": "Wikipedia: Hejaz Vilayet",
+              "url": "https://en.wikipedia.org/wiki/Hejaz_Vilayet",
+              "supports": "Sanjaks Mecca, Medina, Jeddah; Medina an independent sanjak in summer 1910; end with the 1916 revolt (tertiary)"
+            }
+          ],
+          "detail": "Draft: Wikipedia lists the Hejaz Vilayet's sanjaks of Mecca, Medina and Jeddah, with Medina an independent sanjak from summer 1910, until the 1916 revolt. Only a tertiary source was opened, so the relation is marked probable.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether the Hejaz gets a solid (direct) or dashed (sharifal autonomy) treatment. It needs a scholarly source; Ochsenwald covers the Hijaz only to 1908.",
+          "approved": false
+        },
+        {
+          "id": "najd-hasa-1914",
+          "name": "Najd and al-Hasa (Ibn Saud)",
+          "relation": "suzerainty-nominal",
+          "relationLabel": "Nominal suzerainty",
+          "line": "dashed",
+          "confidence": "uncertain",
+          "snapshotDate": "1914-12-31",
+          "dates": "Al-Hasa taken by Ibn Saud in spring 1913; disputed Ottoman–Saudi agreement of 15 May 1914",
+          "featureIds": [],
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: no Najd or Hasa unit in the CShapes 2.1 frame.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Anglo-Ottoman Convention of 1913; Tyler (UNC thesis)",
+          "citations": [
+            {
+              "title": "Wikipedia: Anglo-Ottoman Convention of 1913",
+              "url": "https://en.wikipedia.org/wiki/Anglo-Ottoman_Convention_of_1913",
+              "supports": "Signed 29 July 1913, never ratified; Blue Line separating the 'Ottoman sanjak of Najd' from Qatar"
+            },
+            {
+              "title": "Tyler, UNC thesis",
+              "url": "https://cdr.lib.unc.edu/downloads/tm70n018h",
+              "supports": "1913 convention never ratified; discusses the Hasa conquest"
+            }
+          ],
+          "detail": "Draft: the 1913 Anglo-Ottoman convention, signed 29 July 1913 and never ratified, referred to an 'Ottoman sanjak of Najd' bounded by the Blue Line. Any relation at the snapshot rests on a disputed May 1914 agreement (research note from search results; Goldberg 1984 not opened or cited), so it is marked uncertain.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to include Najd at all. If included: nominal suzerainty (dashed), or not Ottoman at 1914-12-31. It depends on how the author weighs the disputed May 1914 agreement (Goldberg 1984, not opened here).",
+          "approved": false
+        },
+        {
+          "id": "kuwait-1914",
+          "name": "Kuwait",
+          "relation": "not-ottoman",
+          "relationLabel": "Not Ottoman · British protection",
+          "line": "none",
+          "confidence": "probable",
+          "snapshotDate": "1914-12-31",
+          "dates": "Called an 'autonomous kaza' in the unratified 1913 convention",
+          "featureIds": [],
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: no Kuwait unit in the CShapes 2.1 frame.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Anglo-Ottoman Convention of 1913; Tyler (UNC thesis)",
+          "citations": [
+            {
+              "title": "Wikipedia: Anglo-Ottoman Convention of 1913",
+              "url": "https://en.wikipedia.org/wiki/Anglo-Ottoman_Convention_of_1913",
+              "supports": "Kuwait as 'autonomous kaza', red and green zones; convention never ratified"
+            },
+            {
+              "title": "Tyler, UNC thesis",
+              "url": "https://cdr.lib.unc.edu/downloads/tm70n018h",
+              "supports": "1913 convention signed 29 July 1913, never ratified"
+            }
+          ],
+          "detail": "Draft: the unratified 1913 convention described Kuwait as an autonomous kaza of the Ottoman Empire. That convention never entered into force, and reading the relation at the snapshot as British protection is a research interpretation, not stated in the cited texts.",
+          "detailStatus": "draft",
+          "authorToConfirm": "The status at 1914-12-31 and the date of the British recognition (3 Nov 1914), which still needs a primary or scholarly source.",
+          "approved": false
+        },
+        {
+          "id": "qatar-1914",
+          "name": "Qatar (Ottoman garrison at Doha)",
+          "relation": "uncertain",
+          "relationLabel": "Relation uncertain",
+          "line": "none",
+          "confidence": "uncertain",
+          "snapshotDate": "1914-12-31",
+          "dates": "Ottoman presence from 1871/72; renounced in the unratified 1913 convention",
+          "featureIds": [],
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: no Qatar unit in the CShapes 2.1 frame.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Wikipedia: Anglo-Ottoman Convention of 1913",
+          "citations": [
+            {
+              "title": "Wikipedia: Anglo-Ottoman Convention of 1913",
+              "url": "https://en.wikipedia.org/wiki/Anglo-Ottoman_Convention_of_1913",
+              "supports": "Ottoman renunciation of Qatar in the unratified 1913 convention; Blue Line"
+            }
+          ],
+          "detail": "Draft: the Ottoman renunciation of Qatar in the 1913 convention never entered into force; an Ottoman garrison was reportedly still at Doha at the snapshot (from search results only; source not opened).",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to show Qatar in the Ottoman layer, and with what class. The August 1915 departure date needs an opened source.",
+          "approved": false
+        },
+        {
+          "id": "aden-settlement",
+          "name": "Aden Settlement",
+          "relation": "not-ottoman",
+          "relationLabel": "British administration (Bombay Presidency) · reference point, not Ottoman",
+          "line": "none",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1914-12-31",
+          "dates": "British since 1839; under the Government of Bombay in 1914",
+          "featureIds": [],
+          "geometry": {
+            "kind": "locator",
+            "source": "Approximate town coordinates (display only). Author 2026-12-09: Aden is shown only as a reference point for British administration; no outline. No Aden unit in the CShapes 2.1 frame.",
+            "status": "lab-candidate"
+          },
+          "locator": {
+            "at": [
+              45.03,
+              12.79
+            ],
+            "label": "Aden (British)",
+            "note": "reference point only, not a boundary",
+            "side": "right"
+          },
+          "sourceShort": "Imperial Gazetteer of India (1909)",
+          "citations": [
+            {
+              "title": "Imperial Gazetteer of India, Provincial Series: Bombay Presidency vol. II (1909), entry 'Aden' (archive.org full text)",
+              "url": "https://archive.org/stream/in.ernet.dli.2015.11518/2015.11518.Imperial-Gazetteer-Of-India-Provincial-Series-Bombay-Presidency-Vol-ii-1909_djvu.txt",
+              "supports": "'Aden is subject politically to the Government of Bombay'; Resident and Military Commandant; Bombay laws; Perim, Sokotra and Kuria Muria attached; acquisitions of 1868 and 1882"
+            },
+            {
+              "title": "Wikimedia Commons: War Office 1906 Aden Protectorate map",
+              "url": "https://commons.wikimedia.org/wiki/File:Map_showing_tribes_and_new_boundary_of_the_Aden_Protectorate.png",
+              "supports": "Period depiction of Aden, Shaikh Othman and Perim marked '(British)'"
+            }
+          ],
+          "detail": "Draft: the Imperial Gazetteer of India (1909) states that Aden is subject politically to the Government of Bombay, with Perim, Sokotra and Kuria Muria attached to the settlement. It is shown as a non-Ottoman enclave.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether Aden appears in the Ottoman layer at all, for example as a 'British (Bombay/India)' enclave note. Point or polygon. Whether the project wants a 1914 British India link for Aden, which is outside the Ottoman layer.",
+          "approved": false,
+          "role": "reference"
+        },
+        {
+          "id": "aden-protectorate",
+          "name": "Aden Protectorate",
+          "relation": "not-ottoman",
+          "relationLabel": "Not Ottoman · British protectorate",
+          "line": "none",
+          "confidence": "confirmed-by-sources",
+          "snapshotDate": "1914-12-31",
+          "dates": "Protectorate treaties mostly 1886–1905; boundary delimited 1902–05; Anglo-Ottoman convention 9 March 1914",
+          "featureIds": [],
+          "geometry": {
+            "kind": "none",
+            "source": "No geometry: no unit in the CShapes 2.1 frame; the historical-basemaps 1914 'British Protectorate' polygon is unusable because it merges the Aden Protectorate with Oman's interior and the Trucial coast.",
+            "status": "boundary-pending"
+          },
+          "sourceShort": "Aitchison's Treaties XIII (1909); War Office map 1906",
+          "citations": [
+            {
+              "title": "Aitchison, Collection of Treaties vol. XIII (4th ed., 1909), archive.org full text",
+              "url": "https://archive.org/stream/in.gov.ignca.14013/14013_djvu.txt",
+              "supports": "Protectorate treaties with hinterland chiefs; joint delimitation commission Feb 1902; Irade March 1903; frontier demarcated by Oct 1903; Dhala treaty Nov 1904 ratified Feb 1905"
+            },
+            {
+              "title": "Wikimedia Commons: War Office Jan 1906 'Map showing tribes and new boundary of the Aden Protectorate' (TSGS 2124; source NLA nla.obj-233051567)",
+              "url": "https://commons.wikimedia.org/wiki/File:Map_showing_tribes_and_new_boundary_of_the_Aden_Protectorate.png",
+              "supports": "Public-domain period boundary map: scale 1:633,600, red protectorate boundary Shaikh Murad–Lakmat ash Shaib, dashed 'True N.E. line'"
+            },
+            {
+              "title": "British Library catalogue: IOR/L/PS/10/407, File 3463/1913 'Aden Frontier: proposed ratification of the 1905 boundary settlement'",
+              "url": "https://searcharchives.bl.uk/catalog/040-000545332",
+              "supports": "File includes the 1903/1904/1905 Aden Boundary Protocols, War Office maps of 1906 and 1914, and draft and final versions of the 1914 Anglo-Ottoman frontier convention"
+            },
+            {
+              "title": "Imperial Gazetteer of India, Bombay Presidency vol. II (1909)",
+              "url": "https://archive.org/stream/in.ernet.dli.2015.11518/2015.11518.Imperial-Gazetteer-Of-India-Provincial-Series-Bombay-Presidency-Vol-ii-1909_djvu.txt",
+              "supports": "Joint British–Turkish commission delimited the Aden Protectorate boundary 1903–4"
+            },
+            {
+              "title": "Schofield, 'Negotiating the Saudi-Yemeni international boundary' (al-bab.com, 1999)",
+              "url": "https://al-bab.com/negotiating-saudi-yemeni-international-boundary",
+              "supports": "Blue Line (July 1913) due south from Zakhuniyah; Violet Line (March 1914) at 45° from Wadi Bana; no coordinates for the starting point; Ottoman boundary delimited 1903–1905"
+            },
+            {
+              "title": "Wikipedia: Violet Line (1914)",
+              "url": "https://en.wikipedia.org/wiki/Violet_Line_(1914)",
+              "supports": "Course of the Violet Line from Lakamat al-Ash'ub to the 20th parallel; cites IOR/L/PS/10/407 (9 March 1914)"
+            }
+          ],
+          "detail": "Draft: Aitchison's Treaties (1909) prints the protectorate treaties with the hinterland chiefs and records the joint delimitation of 1902–05. It was a British protectorate run through the Aden Residency, not Ottoman territory.",
+          "detailStatus": "draft",
+          "authorToConfirm": "Whether to show the protectorate at all in an Ottoman layer, perhaps only as the edge of Yemen Vilayet. Whether to accept a Lab tracing of the 1906 War Office boundary. Exact ratification date of the 1914 convention: 3 June per the QDL catalogue seen only in search results (Cloudflare blocked the page), 6 June per a thesis snippet. Al-Bayda's side of the line.",
+          "approved": false,
+          "display": false,
+          "displayNote": "Author 2026-12-09: Aden appears only as the British reference point (aden-settlement); this entry is kept for the record and not shown."
+        }
+      ]
+    }
+  }
+}

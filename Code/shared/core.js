@@ -5,9 +5,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import {
   DEMO_LABEL, SCENE_YEAR, KEYFRAMES, ACT2_START, ACTS, POWERS, SETTLER,
-  REGIONS, EVENTS, statusFor, regionOf,
+  REGIONS, REGION_GROUPS, EVENTS, statusFor, regionOf,
 } from './demo-data.js';
 import { HistoricalMap } from './historical-map.js';
+import { Story } from './story.js';
 
 const d3 = window.d3;
 const topojson = window.topojson;
@@ -47,10 +48,11 @@ const DEFAULTS = {
   // slow network never eats reading time. readyCap stops a failed or stalled load from stalling
   // play: while the frame is still downloading (bytes arrived within the last readyCap ms) the
   // wait goes on, with the play state 'wait' and the layer's "Loading …" note on screen.
-  // keyYears get keyHold in Act I; keyYearsAct2 in Act II (none: the demo trade frames have
+  // keyYears get historyKeyHold on the source map; keyYearsAct2 in Act II (none: demo trade has
   // no marked key year). transition is read by the history layer for its frame switch.
   timing: {
-    hold: 4000, keyHold: 6000, keyYears: [1763, 1914, 1960, 1991], keyYearsAct2: [],
+    hold: 4000, keyHold: 6000, historyHold: 2300, historyKeyHold: 3500,
+    keyYears: [1763, 1914, 1960, 1991], keyYearsAct2: [],
     transition: 1000, readyCap: 15000, finaleHold: 2200, rewind: 1400, resumeAfterAct: 600,
   },
   text: {
@@ -58,6 +60,7 @@ const DEFAULTS = {
     worldHint: 'Click a region or an event point to fly in.',
     regionHint: 'Click a marker to open its event.',
     emptyRegionHint: 'No demo events in this region.',
+    overviewHint: 'Click a marker or a country to zoom into its region.',
     back: 'Back to world',
     sceneNote: 'Demo data · every year shows the same 1960 demo layer',
     finale: 'Is it over?',
@@ -99,11 +102,16 @@ export class MapApp {
       label: [f.properties.LABEL_X, f.properties.LABEL_Y],
       feature: f,
     }));
-    this.countries.forEach(c => { c.region = regionOf(c); });
+    const legacy = REGIONS.filter(r => r.legacy);
+    this.countries.forEach(c => {
+      c.historyRegion = regionOf(c);
+      c.region = legacy.find(r => r.subregions.includes(c.subregion))?.id || c.historyRegion;
+    });
     this.byId = new Map(this.countries.map(c => [c.id, c]));
     this.borders = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
     this.coast = topojson.mesh(topo, topo.objects.countries, (a, b) => a === b);
-    this.regions = REGIONS.map(r => ({ ...r, countries: this.countries.filter(c => c.region === r.id) }));
+    this.regions = REGIONS.map(r => ({ ...r, countries: this.countries.filter(c =>
+      r.overview ? REGION_GROUPS[r.overview].includes(c.historyRegion) : (r.legacy ? c.region : c.historyRegion) === r.id) }));
     this.regionById = new Map(this.regions.map(r => [r.id, r]));
     this.events = EVENTS;
     this.eventById = new Map(EVENTS.map(e => [e.id, e]));
@@ -137,6 +145,8 @@ export class MapApp {
     this.regionTransform = (id, focus) => this.clampToSphere(themedRT(id, focus));
     if (init.history?.frames && Object.keys(init.history.frames).length) {
       this.history = new HistoricalMap(this, init.history);
+      // Story mode (story.js): Play on the first Act I frame runs the narrated sequence.
+      if (init.story?.beats?.length) this.story = new Story(this, init.story);
     }
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -225,6 +235,14 @@ export class MapApp {
         <button type="button" class="mod-act-btn" data-act="1" aria-label="Act I, ${ACTS[1].title}"><span class="mod-act-short">Act I</span><span class="mod-act-title">${ACTS[1].title}</span></button>
         <button type="button" class="mod-act-btn" data-act="2" aria-label="Act II, ${ACTS[2].title}"><span class="mod-act-short">Act II</span><span class="mod-act-title">${ACTS[2].title}</span></button>
       </div>
+      <div class="mod-region-nav-box">
+      <span class="mod-region-nav-text" aria-hidden="true">World</span>
+      <select class="mod-region-nav" aria-label="Focus map on region">
+        <option value="">World</option>
+        ${Object.entries(REGION_GROUPS).map(([group, ids]) => `<optgroup label="${esc(group)}">${ids.map(id => `<option value="${id}">${esc(this.regionById.get(id).name)}</option>`).join('')}</optgroup>`).join('')}
+        ${this.regions.filter(r => r.legacy).map(r => `<option value="${r.id}" hidden disabled>${esc(r.name)}</option>`).join('')}
+      </select>
+      </div>
       <aside class="mod-legend" id="mod-legend" aria-label="Legend"></aside>
       <button type="button" class="mod-legend-toggle" aria-controls="mod-legend" aria-expanded="false"><span class="mod-legend-toggle-icon" aria-hidden="true"></span><span class="mod-legend-toggle-text">Legend</span></button>
       <div class="mod-timeline">
@@ -253,9 +271,17 @@ export class MapApp {
       thumb: $('.mod-thumb'), fill: $('.mod-track-fill'), play: $('.mod-play'), back: $('.mod-back'),
       banner: $('.mod-region-banner'), regionName: $('.mod-region-name'), regionHint: $('.mod-region-hint'),
       finale: $('.mod-finale'), acts: this.root.querySelectorAll('.mod-act-btn'),
-      legendToggle: $('.mod-legend-toggle'),
+      legendToggle: $('.mod-legend-toggle'), regionNav: $('.mod-region-nav'), regionNavText: $('.mod-region-nav-text'),
     };
     this.el.back.addEventListener('click', () => this.backToWorld());
+    this.el.regionNav.addEventListener('change', () => {
+      this.history?.closeDetails();
+      this.history?.closeChooser();
+      const region = this.el.regionNav.value;
+      this.syncRegionNav();
+      if (region) this.flyToRegion(region);
+      else this.backToWorld();
+    });
     // Phone: the legend is folded away behind one button (outside .mod-legend, whose content
     // the theme and the history layer rewrite). Desktop always shows the legend.
     this.el.legendToggle.addEventListener('click', e => { e.stopPropagation(); this.setLegendOpen(!this.root.classList.contains('is-legend-open')); });
@@ -295,7 +321,7 @@ export class MapApp {
       .attr('data-id', d => d.id)
       .attr('data-region', d => d.region || '')
       .on('click', (e, d) => this.onCountryClick(e, d))
-      .on('pointerenter', (e, d) => this.setHover(d.region))
+      .on('pointerenter', (e, d) => { if (!this.root.dataset.history) this.setHover(d.region); })
       .on('pointerleave', () => this.setHover(null));
     this.landSel.append('title').text(d => d.name);
 
@@ -309,7 +335,7 @@ export class MapApp {
 
     this.labelSel = this.layers.labels.selectAll('g.label')
       .data([
-        ...(this.cfg.labels.regions ? this.regions.map(r => ({ kind: 'region', id: r.id, region: r.id, text: r.name, lonlat: r.label })) : []),
+        ...(this.cfg.labels.regions ? this.regions.filter(r => r.legacy || r.countries.some(c => c.region === r.id)).map(r => ({ kind: 'region', id: r.id, region: r.id, text: r.name, lonlat: r.label })) : []),
         ...(this.cfg.labels.countries ? this.countries.filter(c => c.region).map(c => ({ kind: 'country', id: c.id, region: c.region, text: c.name, lonlat: c.label, c })) : []),
       ]).join('g')
       .attr('class', d => `label label-${d.kind}`)
@@ -483,7 +509,9 @@ export class MapApp {
 
   animateTo(T, { duration, isBack } = {}) {
     const from = this.transform || d3.zoomIdentity;
-    const ms = duration ?? this.flightDuration(from, T, isBack);
+    // Reduced motion: the camera jumps (a very short move keeps the start/end hooks in order).
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = still ? 1 : (duration ?? this.flightDuration(from, T, isBack));
     const token = (this.flightToken = (this.flightToken || 0) + 1);
     this.stopCamera();
     this.setFlying(true);
@@ -517,6 +545,7 @@ export class MapApp {
     this.state.view = 'region';
     this.state.regionId = regionId;
     this.updateChrome();
+    this.foldPhoneLegendForMarkers();
     this.emit('region', { regionId });
     const T = this.regionTransform(regionId, focusLonLat);
     if (opts.instant) {
@@ -543,17 +572,63 @@ export class MapApp {
   onCountryClick(e, d) {
     if (e.defaultPrevented) return;
     e.stopPropagation();
-    if (!d.region) return;
-    if (this.state.cardId) { this.closeCard(); if (this.state.regionId === d.region) return; }
-    if (this.state.view === 'region' && this.state.regionId === d.region) return; // already here
+    const historical = !!this.root.dataset.history;
+    const regionId = historical ? d.historyRegion : d.region;
+    if (!regionId) return;
+    if (historical) this.history?.closeDetails();
+    if (this.state.cardId) this.closeCard();
+    if (this.state.view === 'region' && this.state.regionId === regionId) return;
+    // Act II in a region whose own list holds the country (an Act I region carried over, or
+    // picked from the menu): the camera stays, as for any click inside the current region.
+    // (An overview such as All Africa still zooms in to the country's region.)
+    const here = this.state.view === 'region' && this.regionById.get(this.state.regionId);
+    if (here && !here.overview && here.countries.includes(d)) return;
+    // Act I: in a region, a click on land with no record only closes the card; the camera
+    // stays put so consecutive clicks never jump to a neighbouring region. Fly from world only.
+    if (historical && this.state.view === 'region') return;
     const [mx, my] = d3.pointer(e, this.el.svgNode);
     const t = this.transform || d3.zoomIdentity;
     const lonlat = this.projection.invert([t.invertX(mx), t.invertY(my)]);
-    this.flyToRegion(d.region, lonlat);
+    this.flyToRegion(regionId, lonlat);
+  }
+
+  // Is a demo event local to a region (default: the current one)? Its own region, or, in Act II,
+  // an Act I region that lies inside the event's combined demo region (Central Africa within
+  // Central & Southern Africa, West Asia within North Africa & West Asia) when the event lies in
+  // that region's frame, so those markers are live tab stops and open in place instead of leaving the region a dead end.
+  isLocalEvent(ev, r = this.state.regionId && this.regionById.get(this.state.regionId)) {
+    if (!r || !ev) return false;
+    if (ev.regionId === r.id) return true;
+    return this.inCombinedFrame(ev.regionId, [ev.lon, ev.lat], r);
+  }
+
+  // Act II only: does a point of the combined demo region `id` lie in the frame of the Act I
+  // region r inside it? (the rule isLocalEvent and isLocalCountry share)
+  inCombinedFrame(id, [lon, lat], r) {
+    const c = this.state.act === 2 && this.regionById.get(id);
+    if (!c?.legacy || r.legacy || r.overview || !r.subregions.length || !r.subregions.every(sub => c.subregions.includes(sub))) return false;
+    const [w, s, e, n] = r.bbox;
+    return lon >= w && lon <= e && lat >= s && lat <= n;
+  }
+
+  // Is a country (land / its name) part of region r? Its own region, or, in Act II, a country
+  // of the combined demo region around r whose label point lies in r's frame, so an Act I
+  // region carried into Act II (North Africa, Central Africa…) names its countries.
+  isLocalCountry(c, r) {
+    if (!r || !c) return false;
+    if (c.region === r.id) return true;
+    return this.inCombinedFrame(c.region, c.label, r);
+  }
+
+  // An overview (All Africa): the demo events of its member regions, each reached by a click.
+  overviewEvents(r) {
+    if (!r?.overview) return [];
+    const members = (REGION_GROUPS[r.overview] || []).filter(id => id !== r.id).map(id => this.regionById.get(id)).filter(Boolean);
+    return this.events.filter(e => members.some(m => this.isLocalEvent(e, m)));
   }
 
   onMarkerClick(ev) {
-    const local = this.state.view === 'region' && this.state.regionId === ev.regionId && !this.state.flying;
+    const local = this.state.view === 'region' && this.isLocalEvent(ev) && !this.state.flying;
     if (!local) { this.flyToRegion(ev.regionId, [ev.lon, ev.lat]); return; }
     if (this.state.cardId === ev.id) return;
     this.openCard(ev.id);
@@ -567,10 +642,40 @@ export class MapApp {
     this.root.dataset.hover = regionId || '';
   }
 
+  // Focus rings follow the input that moved focus. An element focused while the pointer was
+  // last used (a click or tap, or script running from one: a card opened from a map label,
+  // a legend key refocused after a rebuild) gets .is-pointer-focus until it loses focus, and
+  // the stylesheets draw no :focus-visible ring on it. Chrome alone would ring a button
+  // focused from a non-focusable label, and any focused element once a key is pressed.
+  // Keyboard focus (Tab, Enter on a key, Escape back to a marker) keeps its ring.
+  bindFocusMode() {
+    const doc = this.root.ownerDocument;
+    this.pointerFocus = false;
+    this.quietFocus = false;
+    doc.addEventListener('pointerdown', () => { this.pointerFocus = true; }, true);
+    doc.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.pointerFocus = false; }, true);
+    doc.addEventListener('focusin', e => {
+      if (this.pointerFocus || this.quietFocus) e.target.classList?.add('is-pointer-focus');
+    }, true);
+    doc.addEventListener('focusout', e => e.target.classList?.remove('is-pointer-focus'), true);
+  }
+
+  // True while focus is moving for a pointer action (no ring, no keyboard-only preview).
+  isPointerFocus() { return this.pointerFocus || this.quietFocus; }
+
+  // Focus without a ring, for script focus that stands in for a pointer action.
+  focusQuietly(node) {
+    if (!node?.focus) return;
+    this.quietFocus = true;
+    try { node.focus({ preventScroll: true, focusVisible: false }); } finally { this.quietFocus = false; }
+  }
+
   bindKeys() {
+    this.bindFocusMode();
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (this.history?.closeDetails(true)) return;
+        if (this.history?.dismissPowerPreview?.()) return;
         if (this.state.cardId) this.closeCard();
         else if (this.state.view === 'region') this.backToWorld();
       }
@@ -818,11 +923,68 @@ export class MapApp {
     this.root.dataset.act = act;
   }
 
+  // Phone, Act II in a region: an open legend (often carried over from Act I) would cover the
+  // numbered marks the banner asks for, so it folds; one tap opens it again.
+  foldPhoneLegendForMarkers() {
+    if (this.state.act === 2 && this.state.view === 'region' && this.root.classList.contains('is-narrow')
+      && this.root.classList.contains('is-legend-open')) this.setLegendOpen(false);
+  }
+
   setLegendOpen(open) {
     this.root.classList.toggle('is-legend-open', !!open);
     this.el.legendToggle.setAttribute('aria-expanded', String(!!open));
     this.el.legendToggle.querySelector('.mod-legend-toggle-text').textContent = open ? 'Hide legend' : 'Legend';
     this.emit('legend', { open: !!open });
+    if (open) requestAnimationFrame(() => this.fitMarksAboveLegend());
+    else this.undoLegendFit();
+  }
+
+  // Phone, Act II in a region (author, 2026-12-09): an open legend must not cover the numbered
+  // marks, so the camera moves them (zooming out only if they do not fit) into the strip between
+  // the region banner and the legend. Closing the legend goes back to the frame the reader had,
+  // unless they moved the map meanwhile.
+  fitMarksAboveLegend() {
+    this._legendFit = null;
+    if (this.state.act !== 2 || this.state.view !== 'region' || this.state.flying
+      || !this.root.classList.contains('is-narrow') || !this.root.classList.contains('is-legend-open')) return;
+    const evs = this.events.filter(e => this.isLocalEvent(e));
+    if (!evs.length) return;
+    const stage = this.el.svgNode.getBoundingClientRect();
+    const legend = this.el.legend.getBoundingClientRect();
+    const above = [this.el.banner, this.el.regionNav?.closest('.mod-region-nav-box'), this.root.querySelector('.mod-acts'), this.root.querySelector('.mod-header')]
+      .filter(n => n && n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden')
+      .map(n => n.getBoundingClientRect().bottom - stage.top);
+    const top = Math.max(0, ...above) + 34, bottom = legend.top - stage.top - 30;
+    if (bottom - top < 60) return;
+    const pts = evs.map(e => this.markerScreen(e.id));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const W = this.width, side = 34;
+    if (y0 >= top && y1 <= bottom && x0 >= side && x1 <= W - side) return;
+    const t = this.transform;
+    const s = Math.min(1, (bottom - top) / Math.max(1, y1 - y0), (W - 2 * side) / Math.max(1, x1 - x0));
+    const k = Math.max(1, t.k * s);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const wx = (cx - t.x) / t.k, wy = (cy - t.y) / t.k;
+    const half = (x1 - x0) * (k / t.k) / 2;
+    const tx = Math.max(side + half, Math.min(W - side - half, cx));
+    const T = d3.zoomIdentity.translate(tx - wx * k, (top + bottom) / 2 - wy * k).scale(k);
+    this._legendFit = { from: t, to: T };
+    this.stopCamera();
+    this.svg.transition('nudge').duration(this.cfg.camera.cardPanDuration).ease(d3.easeCubicOut)
+      .call(this.zoom.transform, T)
+      .on('end', () => { if (this._legendFit) this._legendFit.to = this.transform; });
+  }
+
+  undoLegendFit() {
+    const fit = this._legendFit;
+    this._legendFit = null;
+    if (!fit || this.state.view !== 'region' || this.state.act !== 2) return;
+    const t = this.transform;
+    if (Math.abs(t.k - fit.to.k) > 1e-3 || Math.abs(t.x - fit.to.x) > 1 || Math.abs(t.y - fit.to.y) > 1) return;   // the reader moved the map
+    this.stopCamera();
+    this.svg.transition('nudge').duration(this.cfg.camera.cardPanDuration).ease(d3.easeCubicOut)
+      .call(this.zoom.transform, fit.from);
   }
 
   renderLegend() {
@@ -878,7 +1040,14 @@ export class MapApp {
   }
 
   setAct(act, { keepYear, fromFinale } = {}) {
-    if (act === this.state.act) return;
+    // The "Is it over?" plate or the rewind to 1960 is on screen (Act I, still playing).
+    const inFinale = !fromFinale && this.state.playing
+      && (this.root.classList.contains('is-finale') || this.root.classList.contains('is-rewinding'));
+    if (act === this.state.act) {
+      // Act I pressed during the finale: stay in Act I, stop where the finale has reached.
+      if (inFinale) this.stop();
+      return;
+    }
     // Switching acts by hand while playing: the old act's hold (or finale) is dropped and the
     // new act's frame gets a fresh, full hold (below, once the act is drawn).
     const restart = this.state.playing && !fromFinale;
@@ -888,16 +1057,20 @@ export class MapApp {
       if (this.checkFrameReady) this.checkFrameReady();
       this.root.classList.remove('is-finale', 'is-rewinding');
     }
+    this.clearPlaySegment();
     this.state.act = act;
     // Remember an Act I year before 1960, and resume there if Act II is left untouched.
     if (act === 2) this.act1Return = this.state.year < ACT2_START && !keepYear ? this.state.year : null;
     if (act === 2 && this.state.year < ACT2_START && !keepYear) this.state.year = ACT2_START;
+    // Act II pressed during the finale or rewind: go where the finale was heading (1960).
+    if (act === 2 && inFinale) { this.state.year = ACT2_START; this.act1Return = null; }
     if (act === 1 && this.act1Return != null && this.state.year === ACT2_START) this.state.year = this.act1Return;
     if (act === 1) this.act1Return = null;
     this.applyColors();
     this.renderLegend();
     this.buildTicks();
     this.updateChrome();
+    this.foldPhoneLegendForMarkers();
     this.emit('act', { act });
     if (restart && this.state.playing) this.holdCurrent(++this.playToken);
   }
@@ -923,6 +1096,7 @@ export class MapApp {
       dragging = true; track.setPointerCapture(e.pointerId); this.stop();
       this.scrub = { active: true, moved: false };
       this.root.classList.add('is-scrubbing');
+      this.emit('scrub-start');
       this.setYear(pick(e.clientX));
     });
     track.addEventListener('pointermove', e => {
@@ -965,9 +1139,7 @@ export class MapApp {
     const f = this.frames();
     let i = f.findIndex(k => k.year === this.state.year);
     if (i < 0) i = 0;
-    const pct = (i / (f.length - 1)) * 100;
-    this.el.thumb.style.left = `${pct}%`;
-    this.el.fill.style.width = `${pct}%`;
+    if (!this.playSegment) this.paintTimeline(i, f.length);
     this.el.track.setAttribute('aria-valuetext', f[i].label);
     this.el.ticks.querySelectorAll('.mod-tick').forEach(b => {
       b.classList.toggle('is-current', +b.dataset.year === this.state.year);
@@ -975,13 +1147,42 @@ export class MapApp {
     });
   }
 
+  paintTimeline(index, count) {
+    const pct = `${100 * index / (count - 1)}%`;
+    this.el.thumb.style.left = pct;
+    this.el.fill.style.width = pct;
+  }
+
+  clearPlaySegment() {
+    cancelAnimationFrame(this.playProgressRaf);
+    this.playSegment = null;
+  }
+
+  startPlaySegment(ms) {
+    const frames = this.frames();
+    const index = frames.findIndex(k => k.year === this.state.year);
+    if (this.state.act !== 1 || !this.history || index < 0 || index >= frames.length - 1) return;
+    const span = frames[index + 1].year - frames[index].year;
+    const transition = this.cfg.timing.transition * Math.max(.85, Math.min(2.2, Math.sqrt(span / 14)));
+    const segment = this.playSegment = { transition, changing: false };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const paint = now => {
+      if (this.playSegment !== segment) return;
+      const progress = Math.min(.985, (now - this.holdStartedAt) / (ms + transition));
+      this.paintTimeline(index + Math.max(0, progress), frames.length);
+      this.playProgressRaf = requestAnimationFrame(paint);
+    };
+    this.playProgressRaf = requestAnimationFrame(paint);
+  }
+
   // ── Playback ──────────────────────────────────────────────────────────────
-  // play → [wait until the frame is on screen] → hold (4 s, key years 6 s) → next year → …
+  // Wait for the frame to settle, then read it while the playhead moves towards the next frame.
   // Present (Act I) → "Is it over?" → rewind to 1960 → Act II → keep playing → stop at Present.
   // Every async step carries a token; stop() bumps it, so a stale timer or wait does nothing.
   holdFor(year, act = this.state.act) {
     const t = this.cfg.timing;
     const keys = (act === 2 ? t.keyYearsAct2 : t.keyYears) || [];
+    if (act === 1 && this.history) return keys.includes(year) ? t.historyKeyHold : t.historyHold;
     return keys.includes(year) ? t.keyHold : t.hold;
   }
 
@@ -1037,9 +1238,12 @@ export class MapApp {
   async holdCurrent(token) {
     this.setPlayPhase('wait');
     if (!(await this.waitForFrame(token)) || token !== this.playToken) return;
+    this.clearPlaySegment();
+    this.updateTimeline();
     const ms = this.holdFor(this.state.year);
     this.setPlayPhase('hold');
     this.holdStartedAt = performance.now();
+    this.startPlaySegment(ms);
     this.emit('play-hold', { year: this.state.year, ms });
     this.playTimer = setTimeout(() => this.advance(token), ms);
   }
@@ -1048,7 +1252,12 @@ export class MapApp {
     if (token !== this.playToken || !this.state.playing) return;
     const f = this.frames();
     const i = f.findIndex(k => k.year === this.state.year);
-    if (i < f.length - 1) { this.setYear(f[i + 1].year); this.holdCurrent(token); return; }
+    if (i < f.length - 1) {
+      if (this.playSegment) this.playSegment.changing = true;
+      this.setYear(f[i + 1].year);
+      this.holdCurrent(token);
+      return;
+    }
     if (this.state.act === 1) { this.finale(token); return; }
     this.stop();
   }
@@ -1056,6 +1265,8 @@ export class MapApp {
   // Play continues from the year on screen and holds it in full before moving on
   // (also after a pause or a card). Act II at Present starts again from 1960.
   play() {
+    if (this.story?.shouldRun()) { this.story.start(); return; }
+    if (this.story?.active) return;
     clearTimeout(this.playTimer);
     const token = ++this.playToken;
     this.state.playing = true;
@@ -1072,6 +1283,8 @@ export class MapApp {
     const was = this.state.playing;
     this.state.playing = false;
     this.playToken++;
+    this.clearPlaySegment();
+    this.updateTimeline();
     clearTimeout(this.playTimer);
     if (this.checkFrameReady) this.checkFrameReady();   // settles a pending wait as stopped
     // Pausing during the "Is it over?" hold or the rewind must not leave the plate on screen.
@@ -1110,6 +1323,13 @@ export class MapApp {
   }
 
   // ── Chrome sync ────────────────────────────────────────────────────────────
+  // The region menu shows its choice in a wrapping line over the (transparent) native select,
+  // so a long name ("East Africa & Indian Ocean") is never cut off on a phone.
+  syncRegionNav() {
+    const text = this.el.regionNav.selectedOptions[0]?.text || 'World';
+    if (this.el.regionNavText.textContent !== text) this.el.regionNavText.textContent = text;
+  }
+
   updateChrome() {
     const s = this.state;
     const f = KEYFRAMES.find(k => k.year === s.year);
@@ -1122,14 +1342,22 @@ export class MapApp {
     this.root.dataset.year = s.year;
     this.root.classList.toggle('is-scene-year', s.year === SCENE_YEAR);
     const r = s.regionId && this.regionById.get(s.regionId);
-    const evs = r ? this.events.filter(e => e.regionId === r.id) : [];
+    const evs = r ? this.events.filter(e => this.isLocalEvent(e, r)) : [];
+    const overview = this.overviewEvents(r);
     this.el.regionName.textContent = r ? r.name : '';
-    this.el.regionHint.textContent = r ? (evs.length ? (s.cardId ? '' : this.cfg.text.regionHint) : this.cfg.text.emptyRegionHint) : '';
+    // A combined (legacy) region an Act II click flew to has a hidden option, so the menu
+    // names the region on screen instead of falling back to World.
+    this.el.regionNav.value = r ? r.id : '';
+    this.syncRegionNav();
+    this.el.regionHint.textContent = !r ? '' : evs.length ? (s.cardId ? '' : this.cfg.text.regionHint)
+      : overview.length ? this.cfg.text.overviewHint : this.cfg.text.emptyRegionHint;
     this.el.banner.dataset.count = evs.length;
-    this.landSel?.classed('in-region', d => !!r && d.region === r.id);
+    this.landSel?.classed('in-region', d => this.isLocalCountry(d, r));
     this.regionSel?.classed('is-active', d => !!r && d.id === r.id);
-    this.labelSel?.classed('in-region', d => !!r && d.region === r.id);
-    this.markerSel?.classed('is-local', d => !!r && d.regionId === r.id);
+    this.labelSel?.classed('in-region', d => !!r && (d.kind === 'country' ? this.isLocalCountry(d.c, r) : d.region === r.id));
+    // In a region only its own markers are tab stops (the others are faint and mostly off screen).
+    this.markerSel?.classed('is-local', d => this.isLocalEvent(d, r))
+      .attr('tabindex', d => !r || this.isLocalEvent(d, r) || overview.includes(d) ? 0 : -1);
     this.updateTimeline();
   }
 }
@@ -1144,11 +1372,16 @@ export async function boot(root) {
   link.rel = 'stylesheet'; link.href = new URL('theme.css', base).href;
   const cssLoaded = new Promise(r => { link.onload = r; link.onerror = r; });
   document.head.appendChild(link);
-  const [mod, topo, history] = await Promise.all([
+  const noHistory = params.get('history') === '0';
+  const [mod, topo, history, story] = await Promise.all([
     import(new URL('theme.js', base).href),
     fetch(new URL('../data/world.topo.json', import.meta.url)).then(r => r.json()),
     // ?history=0 keeps the demo layer in every year (engine flow tests, comparison).
     params.get('history') === '0' ? null : fetch(new URL('../data/act1-frames.json', import.meta.url))
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null),
+    // ?story=0 keeps plain playback from 1763 (tests, frame review).
+    noHistory || params.get('story') === '0' ? null : fetch(new URL('../data/act1-story.json', import.meta.url))
       .then(response => response.ok ? response.json() : null)
       .catch(() => null),
     cssLoaded,
@@ -1162,6 +1395,7 @@ export async function boot(root) {
     region: params.get('region'),
     fly: params.get('fly') === '1',
     history,
+    story,
   });
   window.__mod = app;
   return app;
