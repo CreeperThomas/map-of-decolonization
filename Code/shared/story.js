@@ -630,10 +630,15 @@ export class Story {
     const id = `story-mask-${beat.id}-${++this.serial}`;
     const defs = app.svg.select('defs');
     const pad = 20;
-    const disc = defs.append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse')
+    const disc = defs.append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse').style('mask-type', 'alpha')
       .attr('x', x0 - pad).attr('y', y0 - pad).attr('width', x1 - x0 + 2 * pad).attr('height', y1 - y0 + 2 * pad)
       .append('circle').attr('cx', origin[0]).attr('cy', origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)');
     const body = wrap.append('g').attr('mask', `url(#${id})`);
+    const mask = defs.select(`#${id}`);
+    // Once the disc covers the shape (its opaque core reaches past every corner of the bounds)
+    // the mask changes nothing: drop it, so a settled overlay paints as a plain path (47 masked
+    // groups made every camera frame over Africa re-rasterise 47 masks).
+    const unmask = () => { body.attr('mask', null); mask.remove(); };
     // paint "independent": the shape is drawn as an independent state whatever its status in
     // the frame it was taken from (Saint-Domingue's 1763 outline for Haiti in 1804).
     const paint = spec.paint ?? beat.paint;
@@ -643,18 +648,21 @@ export class Story {
     const settler = paint === 'independent' ? !!spec.settler : history.isSettler(feature.properties, frame);
     const hatch = settler ? body.append('path').attr('class', 'story-settler history-settler').attr('d', d)
       .attr('fill', 'url(#pat-settler)').style('filter', frame.snapshotDate < '1914' ? 'grayscale(1)' : null).style('opacity', 0) : null;
-    const rim = wrap.append('path').attr('class', 'story-rim').attr('d', d).attr('fill', 'none')
-      .attr('filter', 'url(#history-glow)').style('opacity', 0);
-    this.overlays.push({ wrap, mask: defs.select(`#${id}`), beat });
+    // Rims share one glow filter (one group above every overlay wash) instead of one each.
+    const rim = this.rimLayer().append('path').attr('class', 'story-rim').attr('d', d).attr('fill', 'none')
+      .attr('data-beat', beat.id).attr('data-unit', spec.unit).style('opacity', 0);
+    this.overlays.push({ wrap, mask, rim, beat });
     return {
       at, label,
       reveal(ms) {
-        disc.transition('story').duration(ms).ease(d3.easeCubicInOut).attr('r', R);
+        if (!ms) { this.settle(); return; }
+        disc.transition('story').duration(ms).ease(d3.easeCubicInOut).attr('r', R).on('end', unmask);
         hatch?.transition('story').delay(ms * 0.55).duration(ms * 0.45).style('opacity', 1);
         rim.transition('story').delay(ms * 0.7).duration(ms * 0.3).style('opacity', 1);
       },
       settle() {
         disc.interrupt('story').attr('r', R);
+        unmask();
         hatch?.interrupt('story').style('opacity', 1);
         rim.interrupt('story').style('opacity', 1);
       },
@@ -682,12 +690,23 @@ export class Story {
 
   clearTags() { this.layer.querySelectorAll('.story-tag').forEach(n => n.remove()); }
 
+  // The shared rim group (one glow filter for every overlay rim), kept above the washes.
+  rimLayer() {
+    if (!this.rims?.node()?.isConnected) {
+      this.rims = this.group.append('g').attr('class', 'story-rims').attr('filter', 'url(#history-glow)');
+    }
+    this.group.node().append(this.rims.node());
+    return this.rims;
+  }
+
   fadeOverlays(ms) {
     const list = this.overlays;
     this.overlays = [];
-    for (const { wrap, mask } of list) {
-      if (!ms) { wrap.remove(); mask?.remove(); continue; }
-      wrap.transition('story-out').duration(ms).style('opacity', 0).on('end', () => { wrap.remove(); mask?.remove(); });
+    for (const { wrap, mask, rim } of list) {
+      const drop = () => { wrap.remove(); rim?.remove(); mask?.remove(); };
+      if (!ms) { wrap.interrupt('story-out'); rim?.interrupt('story'); drop(); continue; }
+      rim?.interrupt('story').transition('story-out').duration(ms).style('opacity', 0);
+      wrap.transition('story-out').duration(ms).style('opacity', 0).on('end.drop', drop).on('interrupt.drop', drop);
     }
   }
 
