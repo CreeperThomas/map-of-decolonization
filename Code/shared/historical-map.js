@@ -119,6 +119,9 @@ const RECORD_START = /(\d{4}-\d{2}-\d{2})→/;
 // is fully opaque) instead of a blur filter, so the GPU does not re-filter dozens of masks on
 // every animation frame (perf, 2026-12-09; max was 80).
 const SPREAD = { max: 40, soft: 6, softMax: 12, disc: 0.87 };
+// Thinning of a spread mask's old outline (screen px; see maskPaths): a stage is used once the
+// stroke is 10× its tolerance wide.
+const MASK_STAGES = [0.5, 2, 6, 18];
 
 // FNV-1a over rounded coordinates: identical source geometry → identical signature.
 function geometrySignature(g) {
@@ -1015,7 +1018,10 @@ export class HistoricalMap {
     this.hint.textContent = this.changeInfo
       ? `${staticMarks ? 'Outlined' : 'Outlined briefly'}: what changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots. Select a territory for its record.`
       : HistoricalMap.SELECT_HINT;
-    this.layoutLabels();
+    // Animated switches: the label layout runs on the next animation frame (positionLabels has
+    // queued it), which splits the switch's work in two instead of one long task; the names that
+    // arrive are still transparent then. An instant switch lays them out at once.
+    if (info.mode === 'instant') this.layoutLabels();
     const renderMs = Math.round(performance.now() - t0);
     this.metrics.push({ year: this.app.state.year, file: frame.file, ...frame.timing, renderMs, mode: info.mode, kept: info.kept, faded: info.faded, added: info.added });
     if (this.metrics.length > 60) this.metrics.shift();
@@ -1187,7 +1193,7 @@ export class HistoricalMap {
       return a !== b && !isPaint(a) && !isPaint(b);
     }).sort((a, b) => this.pathFor(b).area - this.pathFor(a).area).slice(0, SPREAD.max);
     for (const [rank, d] of list.entries()) {
-      const [[x0, y0], [x1, y1]] = path.bounds(d);
+      const [[x0, y0], [x1, y1]] = this.boundsFor(d);
       if (![x0, y0, x1, y1].every(Number.isFinite)) continue;
       const at = this.labelAt(d);
       let origin = Array.isArray(at) && at.length === 2 && at.every(Number.isFinite) ? projection(at) : null;
@@ -1195,7 +1201,8 @@ export class HistoricalMap {
       if (!origin?.every(Number.isFinite)) continue;
       const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) + 4;
       const id = d.properties.id;
-      const oldD = !kept.has(id) && oldNodes.get(id)?.getAttribute('d') || null;
+      const oldNode = !kept.has(id) && oldNodes.get(id);
+      const oldD = oldNode ? this.maskPaths(oldNode.__data__) || [{ tol: 0, at: 0, d: oldNode.getAttribute('d') }] : null;
       // The mask region hugs the masked shape (bounds + the soft edge): the growing disc or old
       // outline reaches far beyond it, but nothing outside the shape is drawn, and a box padded
       // by R on every side (about 9x the unit's area) made every masked frame much dearer.
@@ -1205,13 +1212,56 @@ export class HistoricalMap {
     return plan;
   }
 
+  // The old outline a spread grows from, thinned for the mask. The mask strokes this outline
+  // with a width that grows to hundreds of px (round joins) on every frame; on the full CShapes
+  // detail that stroking held every world switch at ~40 fps. A dilated outline loses detail
+  // finer than its stroke anyway, so the mask uses a copy whose vertices closer than `tol` screen
+  // px to the last kept one are dropped, coarser as the stroke widens (stages below, all built
+  // in one projection pass). The mask's edge moves by under a pixel at the start and by under a
+  // tenth of the stroke later; the drawn shapes keep their full detail.
+  maskPaths(feature) {
+    if (!feature?.geometry) return null;
+    const k = this.app.transform?.k || 1;
+    const step = 2 ** Math.round(Math.log2(k));          // one set per zoom octave
+    const key = `${feature.sig}|${step}`;
+    const cache = this.maskCache ??= new Map();
+    if (cache.has(key)) return cache.get(key);
+    const stages = MASK_STAGES.map(px => ({ tol: px / step, at: px * 10 / step, d: '' }));
+    const r = v => Math.round(v * 10) / 10;
+    const sinks = stages.map(stage => {
+      const tol2 = stage.tol * stage.tol;
+      let lx, ly, px, py, held = false, poly = false, first = true;
+      const put = (x, y) => { stage.d += `${first ? 'M' : 'L'}${r(x)},${r(y)}`; first = false; lx = x; ly = y; };
+      return {
+        point(x, y) {
+          if (lx === undefined || (x - lx) ** 2 + (y - ly) ** 2 >= tol2) { put(x, y); held = false; }
+          else { px = x; py = y; held = true; }
+        },
+        lineStart() { lx = undefined; held = false; first = true; },
+        lineEnd() { if (held) put(px, py); held = false; if (poly) stage.d += 'Z'; },
+        polygonStart() { poly = true; },
+        polygonEnd() { poly = false; },
+        sphere() {},
+      };
+    });
+    const tee = {};
+    for (const m of ['point', 'lineStart', 'lineEnd', 'polygonStart', 'polygonEnd', 'sphere']) tee[m] = (...a) => { for (const sink of sinks) sink[m](...a); };
+    this.d3.geoStream(feature, this.app.projection.stream(tee));
+    const out = stages.filter(stage => stage.d);
+    if (cache.size > 600) cache.clear();
+    cache.set(key, out.length ? out : null);
+    return cache.get(key);
+  }
+
   // soft: blur the mask's edge (only for a mask grown from an old outline; a disc carries its
   // own soft edge in the #history-spread-disc gradient).
   spreadMask(defs, plan, soft = false) {
     const id = `history-spread-${++this.spreadSerial}`;
     const [x, y, w, h] = plan.box;
+    // mask-type alpha: the mask is white with a soft alpha edge, so alpha and luminance give the
+    // same picture, and alpha spares the GPU a luminance pass per masked shape and frame.
     const g = defs.append('mask').attr('id', id).attr('maskUnits', 'userSpaceOnUse')
-      .attr('x', x).attr('y', y).attr('width', w).attr('height', h)
+      .attr('x', x).attr('y', y).attr('width', w).attr('height', h).style('mask-type', 'alpha')
       .append('g');
     if (soft) g.attr('filter', 'url(#history-spread-soft)');
     return { id, g };
@@ -1221,22 +1271,40 @@ export class HistoricalMap {
   // outward) or, for a unit that had none, a disc growing from its label point.
   spreadShape(defs, node, d, plan, duration) {
     const { id, g } = this.spreadMask(defs, plan, plan.soft);
-    const grow = plan.oldD
-      ? g.append('path').attr('d', plan.oldD).attr('fill', '#fff').attr('stroke', '#fff')
-        .attr('stroke-linejoin', 'round').attr('stroke-width', 0).transition('frame').attr('stroke-width', plan.R * 2)
-      : g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
-        .transition('frame').attr('r', plan.R * 1.15);
+    const grow = plan.oldD ? this.growOutline(g, plan) : this.growDisc(g, plan);
     const lead = duration * SPREAD_LEAD;
     grow.delay(lead).duration(duration - lead).ease(this.d3.easeCubicOut);
     node.setAttribute('mask', `url(#${id})`);
+  }
+
+  // The old outline (maskPaths stages) stroked ever wider, the border pushing outward.
+  growOutline(g, plan) {
+    const stages = plan.oldD, W = plan.R * 2;
+    const path = g.append('path').attr('d', stages[0].d).attr('fill', '#fff').attr('stroke', '#fff')
+      .attr('stroke-linejoin', 'round').attr('stroke-width', 0);
+    let shown = 0;
+    return path.transition('frame').tween('stroke-width', function () {
+      return t => {
+        const w = W * t;
+        let i = shown;
+        while (i + 1 < stages.length && w >= stages[i + 1].at) i++;
+        if (i !== shown) { shown = i; this.setAttribute('d', stages[i].d); }
+        this.setAttribute('stroke-width', w);
+      };
+    });
+  }
+
+  // A disc growing from the unit's label point (transition 'frame', timing set by the caller).
+  growDisc(g, plan) {
+    return g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0)
+      .attr('fill', 'url(#history-spread-disc)').transition('frame').attr('r', plan.R * 1.15);
   }
 
   // A kept outline whose wash changes: the new colour spreads from the label point over the old
   // one (a transient copy of the shape above it, masked by a growing disc).
   spreadWash(defs, node, d, plan, duration) {
     const { id, g } = this.spreadMask(defs, plan);
-    g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
-      .transition('frame').delay(duration * SPREAD_LEAD).duration(duration * (1 - SPREAD_LEAD)).ease(this.d3.easeCubicOut).attr('r', plan.R * 1.15);
+    this.growDisc(g, plan).delay(duration * SPREAD_LEAD).duration(duration * (1 - SPREAD_LEAD)).ease(this.d3.easeCubicOut);
     const copy = document.createElementNS(SVG, 'path');
     copy.setAttribute('class', 'history-spread history-transient');
     copy.setAttribute('aria-hidden', 'true');
@@ -1250,22 +1318,55 @@ export class HistoricalMap {
   pathWidth(feature) {
     const entry = this.pathFor(feature);
     if (entry.bw === undefined) {
-      const b = this.app.path.bounds(feature);
+      const b = this.boundsFor(feature);
       entry.bw = Number.isFinite(b[0][0]) ? b[1][0] - b[0][0] : 0;
     }
     return entry.bw;
+  }
+
+  // A homeland's landmasses as separate paths (the flag watermark scales one flag across each),
+  // cached with the unit's path.
+  homeParts(feature) {
+    const entry = this.pathFor(feature);
+    if (!entry.parts) {
+      const g = feature.geometry;
+      entry.parts = (g?.type === 'MultiPolygon'
+        ? g.coordinates.map(coordinates => this.app.path({ type: 'Polygon', coordinates }))
+        : [entry.d]).filter(Boolean);
+    }
+    return entry.parts;
+  }
+
+  // Projected bounds of a unit (map space, cached with its path).
+  boundsFor(feature) {
+    const entry = this.pathFor(feature);
+    return entry.bounds ??= this.app.path.bounds(feature);
   }
 
   // Projects a prefetched frame's shapes in small idle slices, so its first switch does not
   // stall the main thread (and eat the start of the crossfade) with path building.
   async warmPaths(frame) {
     const features = frame?.features || [];
+    // Units of the frame on screen whose border differs in this one: a switch between the two
+    // grows their spread mask from that old border (maskPaths). Same source family only.
+    const shown = this.frame;
+    const before = shown && shown !== frame && shown.source?.label === frame?.source?.label
+      ? new Map(shown.features.map(f => [f.properties.id, f])) : null;
+    const homes = frame ? this.buildHomes(frame) : new Map();   // flag silhouettes (homeParts)
     let i = 0;
     while (i < features.length) {
       await new Promise(resolve => (window.requestIdleCallback || (fn => setTimeout(fn, 30)))(resolve, { timeout: 400 }));
       if (this.app.state.act !== 1 || !this.parsed.has(frame.file)) return;
       const end = performance.now() + 12;
-      while (i < features.length && performance.now() < end) this.pathWidth(features[i++]);
+      // Path, bounds and label centre: what the first switch into this frame would build.
+      while (i < features.length && performance.now() < end) {
+        const f = features[i++];
+        this.pathWidth(f);
+        if (!f.properties.small) this.landCenter(f);
+        if (homes.has(f.properties.id)) this.homeParts(f);
+        const old = before?.get(f.properties.id);
+        if (old && old.sig !== f.sig && this.frame === shown) this.maskPaths(old);
+      }
     }
   }
 
@@ -1643,12 +1744,7 @@ export class HistoricalMap {
     if (!this.labelNodes || !this.frame) return;
     const { path, projection } = this.app;
     const self = this;
-    // Text in a dot or off-screen label is display:none and measures 0 px, which let later
-    // names overprint it ("Norwayedenssia"). Measure with those classes lifted, then restore.
-    const hidden = [];
-    this.labelNodes.each(function () {
-      for (const c of ['is-dot', 'is-offscreen']) if (this.classList.contains(c)) { hidden.push([this, c]); this.classList.remove(c); }
-    });
+    const names = new Set();
     this.labelNodes.each(function (feature) {
       const anchor = self.labelAt(feature);
       const point = Array.isArray(anchor) && anchor.length === 2 && anchor.every(Number.isFinite)
@@ -1658,22 +1754,57 @@ export class HistoricalMap {
       const ruled = anchor !== feature.properties.label;
       feature.labelPoint = (!ruled && !feature.properties.small && feature.area >= 40 && self.landCenter(feature)) || point;
       const text = this.querySelector('text');
-      text.textContent = self.nameOf(feature);
-      feature.labelWidth = text.getComputedTextLength();
-      feature.shortWidth = 0;
-      if (feature.shortName) {
-        text.textContent = feature.shortName;
-        feature.shortWidth = text.getComputedTextLength();
-        text.textContent = self.nameOf(feature);
-      }
+      const name = self.nameOf(feature);
+      if (text.textContent !== name) text.textContent = name;
+      names.add(name);
+      if (feature.shortName) names.add(feature.shortName);
       // Screen width of the unit (at k = 1), for names that spill over its neighbours.
       feature.bw = self.pathWidth(feature);
     });
-    for (const [node, c] of hidden) node.classList.add(c);
+    const widths = this.textWidths(names);
+    this.labelNodes.each(function (feature) {
+      feature.labelWidth = widths.get(self.nameOf(feature)) || 0;
+      feature.shortWidth = feature.shortName ? widths.get(feature.shortName) || 0 : 0;
+    });
     // Big territories claim text space first; small ones are drawn last (on top).
     this.labelOrder = this.labelNodes.nodes().slice().sort((a, b) => b.__data__.area - a.__data__.area);
     this.labelNodes.sort((a, b) => (a.properties.small ? 1 : 0) - (b.properties.small ? 1 : 0) || b.area - a.area);
     this.positionLabels();
+  }
+
+  // Text widths of label names (px, label font). Measured in one batch in a hidden label of
+  // their own (one layout for all; the old way, read-write per label, forced a layout per name,
+  // ~70 ms a switch) and kept per font, so a name already seen in any frame costs nothing.
+  // Nothing is kept while web fonts are still loading (the fallback font has other widths).
+  textWidths(strings) {
+    const out = new Map();
+    const cache = this.widthCache ??= new Map();
+    const probe = document.createElementNS(SVG, 'g');
+    probe.setAttribute('class', 'history-label history-measure');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.visibility = 'hidden';
+    const sample = probe.appendChild(document.createElementNS(SVG, 'text'));
+    this.labels.node().append(probe);
+    const font = getComputedStyle(sample).font;
+    const keep = document.fonts?.status !== 'loading';
+    const missing = [];
+    for (const s of strings) {
+      const hit = cache.get(`${font}|${s}`);
+      if (hit !== undefined) out.set(s, hit); else missing.push(s);
+    }
+    const texts = missing.map((s, i) => {
+      const t = i ? probe.appendChild(document.createElementNS(SVG, 'text')) : sample;
+      t.textContent = s;
+      return t;
+    });
+    missing.forEach((s, i) => {
+      const w = texts[i].getComputedTextLength();
+      out.set(s, w);
+      if (keep) cache.set(`${font}|${s}`, w);
+    });
+    probe.remove();
+    if (cache.size > 4000) cache.clear();
+    return out;
   }
 
   // The label point for a unit in this frame: a catalog labelPoints rule, else the source's.
@@ -1692,6 +1823,14 @@ export class HistoricalMap {
   landCenter(feature) {
     const key = `${this.app.width}x${this.app.height}`;
     if (feature.centerFor === key) return feature.landCenter;
+    // Same geometry, same screen size, same point: kept per geometry signature too, so a unit
+    // whose border carries over to the next frame (most CShapes units) is not sampled again.
+    const centers = this.centerCache ??= new Map();
+    if (this.centerKey !== key) { centers.clear(); this.centerKey = key; }
+    if (feature.sig && centers.has(feature.sig)) {
+      feature.centerFor = key;
+      return (feature.landCenter = centers.get(feature.sig));
+    }
     const { path, projection } = this.app;
     const d3 = this.d3, g = feature.geometry;
     let point = null;
@@ -1718,6 +1857,7 @@ export class HistoricalMap {
     }
     feature.centerFor = key;
     feature.landCenter = point;
+    if (feature.sig) centers.set(feature.sig, point);
     return point;
   }
 
@@ -1734,6 +1874,8 @@ export class HistoricalMap {
     this.clearPowerPreview();
     this.expireMarks();
     this.dCache.clear();
+    this.maskCache?.clear();
+    this.centerCache?.clear();
     this.shapes.selectAll('path').filter(function () { return !this.closest('g.history-flags'); })
       .attr('d', d => this.pathFor(d).d);
     if (this.group) this.drawFlags(this.group);
