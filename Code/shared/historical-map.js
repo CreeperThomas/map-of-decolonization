@@ -277,6 +277,27 @@ export class HistoricalMap {
     this.powerPreview.tabIndex = -1;
     this.powerPreview.addEventListener('pointerenter', () => clearTimeout(this.powerPreviewTimer));
     this.powerPreview.addEventListener('pointerleave', () => this.showPowerPreview(this.pinnedPowerKey));
+    // A hovered list carried onto a rebuilt legend (year change under a resting pointer) sits on
+    // a key that never saw the pointer arrive, so it gets no pointerleave: once the pointer moves
+    // off the key and the list, the unpinned list goes as it would on leaving the key.
+    document.addEventListener('pointermove', event => {
+      const key = this.shownPowerKey;
+      if (!key || this.powerPreview.hidden || key === this.pinnedPowerKey || event.pointerType === 'touch') return;
+      if (document.activeElement === key) return;          // a keyboard-focused list stays
+      const over = event.target?.closest?.('.history-power-key, .history-power-preview');
+      if (over === key || over === this.powerPreview) return;
+      if (over?.classList.contains('history-power-key')) return;   // that key's own hover intent decides
+      this.pointerOff = true;
+      if (this.hoverExitTimer) return;
+      this.hoverExitTimer = setTimeout(() => {
+        this.hoverExitTimer = 0;
+        if (this.pointerOff && this.shownPowerKey === key && key !== this.pinnedPowerKey) this.showPowerPreview(this.pinnedPowerKey);
+      }, 180);
+    });
+    // Back on a key or the list before that: it stays.
+    document.addEventListener('pointerover', event => {
+      if (event.target?.closest?.('.history-power-key, .history-power-preview')) this.pointerOff = false;
+    });
     this.powerPreview.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
       event.preventDefault();

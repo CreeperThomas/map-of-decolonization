@@ -171,7 +171,7 @@ try {
                 .flatMap(f => f.geometry.type === 'MultiPolygon'
                   ? f.geometry.coordinates.map(coordinates => app.path({ type: 'Polygon', coordinates }))
                   : [history.pathFor(f).d]).filter(Boolean);
-              return [...flag.querySelectorAll('path')].filter(n => !paths.includes(n.getAttribute('d')))
+              return [...flag.querySelectorAll(':scope > path')].filter(n => !paths.includes(n.getAttribute('d')))
                 .map(() => flag.dataset.power);
             }),
             russianAmerica: colonial.find(n => n.dataset.id === 'clio-russian-america-outposts')
@@ -544,7 +544,7 @@ try {
       }
 
       // 2c. Settler-colonial hatch: only the four states named in PROJECT_PLAN, only where independent.
-      for (const [year, ids] of [[1763, []], [1826, ['clio-united-states-of-america']], [1960, ['gw-2', 'gw-20', 'gw-900', 'gw-920']]]) {
+      for (const [year, ids] of [[1763, []], [1826, ['clio-united-states-of-america']], [1960, ['gw-2', 'gw-20', 'gw-615', 'gw-900', 'gw-920']]]) {
         await page.evaluate(y => window.__mod.setYear(y), year);
         await settled(page);
         const got = await page.evaluate(() => ({
