@@ -11,6 +11,8 @@
 //          origin; the card stays for afterMs
 //   tail   camera back to the world, counter → end, the real `end` frame is switched in and
 //          the beat overlays fade under it; the map unlocks.
+// A beat may set its own readMs (data timing.readMs otherwise). A beat with several dated units
+// (beat.units) runs its counter at an even pace and lets each unit spread for its full partMs.
 // Skip story (or Escape) jumps straight to `end` and unlocks. Reduced motion: no flights, no
 // spread, counters jump; the cards still wait for reading. ?story=0 turns the mode off.
 // The overlays are display only: the shapes come unchanged from the frame snapshot named in
@@ -400,7 +402,7 @@ export class Story {
   // ── Year counter and playhead ───────────────────────────────────────────────
   // Moves the counter (header year) and the playhead between two years, resolving true when
   // done or false when the story was skipped meanwhile.
-  runYears(from, to, ms, onYear = null) {
+  runYears(from, to, ms, onYear = null, easing = ease) {
     const token = this.token;
     const app = this.app;
     const show = y => {
@@ -416,7 +418,7 @@ export class Story {
       const tick = now => {
         if (token !== this.token) return resolve(false);
         const t = Math.min(1, (now - t0) / ms);
-        show(from + (to - from) * ease(t));
+        show(from + (to - from) * easing(t));
         if (t < 1) requestAnimationFrame(tick); else resolve(true);
       };
       requestAnimationFrame(tick);
@@ -461,13 +463,12 @@ export class Story {
     const specs = beat.units || (beat.unit ? [beat] : []);
     const parts = frame ? specs.map(spec => ({ spec, shape: this.drawOverlay(spec, frame, beat) })).filter(p => p.shape) : [];
     const timed = parts.filter(p => !p.spec.keep);
-    const span = Math.max(1, beat.to - from);
     const partMs = beat.units ? Math.min(changeMs, beat.partMs ?? changeMs * 0.3) : changeMs;
     this.pin(beat);
     this.el.card.classList.add('is-on');
     // Reading: ring counts down, Continue cuts it short.
     this.el.phase.textContent = 'Reading';
-    if (!(await this.wait(this.timing.readMs, token, true))) return false;
+    if (!(await this.wait(beat.readMs ?? this.timing.readMs, token, true))) return false;
     // Focus only: the card was the beat.
     if (!beat.switch && !parts.length && from === beat.to) { this.hideBeat(); return true; }
     // Change: the counter runs while the unit spreads from the origin (overlay), or while the real
@@ -476,13 +477,15 @@ export class Story {
     this.el.next.hidden = true;
     this.setRing(1);
     const started = new Set();
+    let revealEnd = 0;
     const onYear = y => {
       for (const part of timed) {
         if (started.has(part) || y < (part.spec.at ?? from)) continue;
         started.add(part);
-        // A part never runs past the end of the change.
-        const left = changeMs * (1 - Math.min(1, (y - from) / span));
-        part.shape.reveal(beat.units ? Math.min(partMs, left) : partMs);
+        // Every part spreads for its full partMs, also one dated at the end year (Africa 1884):
+        // clipped to the time left, those popped in with no spread. The beat waits for them below.
+        part.shape.reveal(partMs);
+        revealEnd = Math.max(revealEnd, performance.now() + partMs);
         // tags: "labelled" names only the parts that carry their own label (Africa: many units).
         if (beat.units && (beat.tags !== 'labelled' || part.spec.label)) this.tag(part.spec.tagAt || part.shape.at, part.shape.label);
       }
@@ -497,7 +500,12 @@ export class Story {
       app.el.year.textContent = beat.to;
     } else {
       onYear(from);
-      if (!(await this.runYears(from, beat.to, changeMs, onYear))) return false;
+      // Several units dated in turn: the counter runs at an even pace, so each one arrives at its
+      // own year's share of the change (eased, the Berlin fill crawled 1884 → 1885 for 4 s and
+      // then crowded 28 of its 34 units into 7 s).
+      if (!(await this.runYears(from, beat.to, changeMs, onYear, beat.units ? d3.easeLinear : ease))) return false;
+      const rest = revealEnd - performance.now();
+      if (rest > 30 && !(await this.wait(rest, token))) return false;
     }
     parts.forEach(p => { if (!p.spec.keep) p.shape.settle(); });
     for (const part of parts.filter(p => p.spec.keep)) {

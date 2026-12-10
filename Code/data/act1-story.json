@@ -187,6 +187,7 @@
       "from": 1826,
       "to": 1884,
       "changeMs": 14000,
+      "readMs": 20000,
       "era": {
         "kicker": "Act I",
         "year": "1826 – 1914",
