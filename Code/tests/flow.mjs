@@ -232,7 +232,8 @@ async function runEntry(browser, theme, vp, tag) {
 
   try {
     // 1. Share entry: plain link → the map itself, Act I, 1763, world, no dev chrome.
-    await page.goto(`${base}/?theme=${theme}`, { waitUntil: 'load' });
+    // story=0: this flow checks plain playback from 1763; story mode has tests/story.mjs.
+    await page.goto(`${base}/?theme=${theme}&story=0`, { waitUntil: 'load' });
     await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
     await settled();
     let s = await st();

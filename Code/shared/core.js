@@ -156,6 +156,8 @@ export class MapApp {
       else this.flyToRegion(init.region, null, { instant: true });
     }
     this.root.classList.add('is-ready');
+    // Opening (story.js): a plain link to Act I plays the era card and empire tour once.
+    if (init.intro && this.story) setTimeout(() => this.story.intro(), 350);
   }
 
   // ── Public context handed to theme hooks ───────────────────────────────────
@@ -1253,6 +1255,14 @@ export class MapApp {
     const f = this.frames();
     const i = f.findIndex(k => k.year === this.state.year);
     if (i < f.length - 1) {
+      // A stop keyframe (story data "stops") reached by playback hands the map back.
+      if (this.state.act === 1 && this.state.year !== this.playFrom && this.story?.isStop(this.state.year)) {
+        this.stop();
+        this.story.toast(`${this.state.year} · The map is yours again`);
+        return;
+      }
+      // A story segment (story.js) leads into the next keyframe: it takes over from here.
+      if (this.story?.takeOver()) return;
       if (this.playSegment) this.playSegment.changing = true;
       this.setYear(f[i + 1].year);
       this.holdCurrent(token);
@@ -1269,6 +1279,7 @@ export class MapApp {
     if (this.story?.active) return;
     clearTimeout(this.playTimer);
     const token = ++this.playToken;
+    this.playFrom = this.state.year;
     this.state.playing = true;
     this.root.classList.add('is-playing');
     this.el.play.querySelector('.mod-play-text').textContent = 'Pause';
@@ -1396,6 +1407,8 @@ export async function boot(root) {
     fly: params.get('fly') === '1',
     history,
     story,
+    // The opening plays only on a plain link (no year, region or act) and not with ?intro=0.
+    intro: !params.has('year') && !params.has('region') && !params.has('act') && params.get('intro') !== '0',
   });
   window.__mod = app;
   return app;

@@ -102,7 +102,7 @@ const OTHER_STATUSES = new Set(['disputed', 'indeterminate']);
 const COLONIAL_ADMINISTRATION = new Set(['colony', 'protectorate', 'mandate', 'dependency']);
 const POWER_RELATIONS = new Map([
   ['colony', 'Colony'], ['protectorate', 'Protectorate'], ['mandate', 'Mandate'],
-  ['dependency', 'Dependency'], ['occupied', 'Occupation'],
+  ['dependency', 'Dependency'], ['occupied', 'Occupation'], ['department', 'Overseas department'],
 ]);
 // Change marks as shares of cfg.timing.transition: the outline rises with the incoming shapes,
 // holds past the end of the switch and fades during the frame's hold; the ghost of an old outline
@@ -221,6 +221,10 @@ export class HistoricalMap {
     // units whose source status is independent.
     this.settlerRules = (Array.isArray(catalog.settler) ? catalog.settler : catalog.settler?.rules || [])
       .filter(rule => rule && typeof rule.id === 'string');
+    // Status overrides (catalog "statusOverrides", author decisions): [{ id, from?, to?, status,
+    // statusLabel? }] replace a unit's source status inside the period, e.g. Martinique as an
+    // overseas department of France from 1946. Applied once per loaded frame (applyOverrides).
+    this.statusOverrides = (catalog.statusOverrides || []).filter(rule => rule && typeof rule.id === 'string' && rule.status);
     // Outline-only homeland mapping: powers[].outlineHomes = [{ id, from?, to? }] (FRG / GDR → Germany).
     this.outlineRules = this.configuredPowers.filter(p => p.core && Array.isArray(p.outlineHomes))
       .flatMap(p => p.outlineHomes.map(r => ({ ...(typeof r === 'string' ? { id: r } : r), power: p.id })))
@@ -428,7 +432,7 @@ export class HistoricalMap {
       return JSON.parse(new TextDecoder().decode(bytes));
     }).then(json => {
       t1 = performance.now();
-      const frame = parseFrame(json, this.d3);
+      const frame = this.applyOverrides(parseFrame(json, this.d3));
       frame.file = file;
       frame.timing = { loadMs: Math.round(t1 - t0), parseMs: Math.round(performance.now() - t1) };
       this.parsed.set(file, frame);
@@ -601,13 +605,27 @@ export class HistoricalMap {
     return feature?.displayName || this.displayName(feature?.properties) || feature?.properties?.name || '';
   }
 
-  // Settler-colonial marking (catalog "settler", for the author to confirm): only units whose
-  // source status is independent, so colonies before statehood are never marked.
+  // Settler-colonial marking (catalog "settler", for the author to confirm): units whose source
+  // status is independent, plus colonies whose rule says colonial: true (French Algeria until
+  // independence, author decision 2026-12-09). Other colonies before statehood are never marked.
   isSettler(p, frame = this.frame) {
     if (p.settler === true) return true;
-    if (p.status !== 'independent') return false;
     const date = this.frameDate(frame);
-    return this.settlerRules.some(r => r.id === p.id && HistoricalMap.inPeriod(r, date));
+    return this.settlerRules.some(r => r.id === p.id && HistoricalMap.inPeriod(r, date)
+      && (p.status === 'independent' || (r.colonial === true && p.status !== 'unknown' && !!p.status)));
+  }
+
+  // Catalog status overrides for this frame's date (properties are copied, never shared).
+  applyOverrides(frame) {
+    if (!this.statusOverrides?.length) return frame;
+    const date = this.frameDate(frame);
+    for (const f of frame.features) {
+      const rule = this.statusOverrides.find(r => r.id === f.properties.id && HistoricalMap.inPeriod(r, date));
+      if (!rule) continue;
+      f.properties = { ...f.properties, sourceStatus: f.properties.status, status: rule.status,
+        statusLabel: rule.statusLabel || f.properties.statusLabel };
+    }
+    return frame;
   }
 
   homeOf(p) {
@@ -2326,7 +2344,8 @@ export class HistoricalMap {
     if (features.some(d => this.isSettler(d.properties))) {
       const hatch = span('history-settler-key');
       if (this.frameDate() < '1914-01-01') hatch.style.filter = 'grayscale(1)';
-      row('settler', hatch, 'Settler-colonial state');
+      row('settler', hatch, features.some(d => d.properties.status !== 'independent' && this.isSettler(d.properties))
+        ? 'Settler-colonial state or colony' : 'Settler-colonial state');
     }
     // Present only when this frame arrived with change marks; names the other snapshot, not a year.
     if (this.changeInfo) {

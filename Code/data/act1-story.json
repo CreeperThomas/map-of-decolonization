@@ -1,0 +1,824 @@
+{
+  "_note": "Act I story mode (shared/story.js). Pressing Play at the first frame (1763) runs these beats with the map locked, then stops at `end` and unlocks. Years between keyframes are shown by the year counter and the playhead only; the map itself has frames for 1763 and 1826. Each beat lays one unit of the `frame` snapshot over the 1763 map (its polygons whose centroid lies in `clipBox` [w, s, e, n], or in the longitude range `clipLon`), revealed from `origin` while the counter runs from `from` to `to`; `paint: \"independent\"` draws it as an independent state whatever its status in that frame, and `endPin` moves the pin when the change is done. Overlays stay until the real `end` frame replaces them. Text is the author's own wording (2026-12-09). ?story=0 turns story mode off. A beat with `units` changes several units in turn: each is revealed when the counter reaches its `at` year (partMs each, beat changeMs in all) with a name tag at `tagAt` or its origin; a `keep` unit only gets a dashed outline at the end. Spanish America: the `at` years and tag names are AI-chosen common dates (2026-12-09) for the author to confirm. Opening (`opening`): on a plain link to Act I (no year, region or act in the URL; ?intro=0 turns it off) an era card, an overview and a tour of the empires play once with the map locked, then the map waits at 1763 for Play. The tour highlights each power's 1763 units (its homeland and the units it administers) and draws flows from colony points to its home port with tags (a flow's `tagAt` moves its tag off a crowded point). Opening text: the author's own wording, verbatim (second version, 2026-12-10). Flows follow the text: Barbados replaces Gold Coast for Britain, Martinique replaces Senegal for France. Segments (2026-12-09): every beat names the keyframe it leads into (`into`); the beats with the same `into` play between the keyframe before it and that keyframe, when Play starts on that earlier keyframe or normal playback reaches it. At a year in `stops` the map unlocks and waits; otherwise playback goes on. A beat with `switch: true` switches the real `into` keyframe in under the camera; a beat with neither unit nor switch is a card only.  RULE (author, 2026-12-10): every title, paragraph and opening text is the author's wording exactly as written; do not correct spelling, grammar or facts in it, only point issues out. Author-approved fixes (2026-12-10): Haiti (Jean-Jacques, On January 1, 1804, Gonaïves, western third, state), Guinea-Bissau ('Reading.' removed), Ukraine ('On the map, at the 1991 keyframe'). Transition 'africa-turn' (2026-12-10): body is the author's text verbatim; era subtitle, card title 'The Scramble for Africa', kicker and the Algiers pin are AI choices. It switches the 1914 frame in over Africa while the counter runs 1826 → 1884; the Berlin card after it is a card on the 1914 map (no switch). An `era` on a beat shows an era card before its card. Africa fill (2026-12-10): 'africa-turn' (1826 → 1884) and the Berlin card (1884 → 1914) reveal each African unit of the 1914 CShapes frame when the counter reaches its `at` year; only parts with a `label` get a tag (tags: 'labelled'). The years are AI-chosen from standard dates of a formal colony, protectorate or conquest (e.g. Algiers 1830, Treaty of Bardo 1881, British occupation of Egypt 1882, German protectorates 1884, Congo Free State 1885, Anglo-Portuguese Treaty 1891, Madagascar 1896, Omdurman 1898, Libya 1911, Treaty of Fez 1912) for the author to confirm; the shapes are the 1914 borders, so a unit fills in whole at its year although conquest of its interior often took longer. The real 1914 frame replaces the overlays at the end. Stops (author, 2026-12-10): every Act I keyframe but Present hands the map back (story end or plain playback), so the viewer presses Play for each next step.",
+  "start": 1763,
+  "timing": {
+    "lead": 2600,
+    "tail": 3200,
+    "readMs": 30000,
+    "changeMs": 5200,
+    "afterMs": 4000
+  },
+  "beats": [
+    {
+      "id": "us-independence",
+      "from": 1776,
+      "to": 1783,
+      "kicker": "1776 – 1783 · North America",
+      "title": "US Declare Independence, 1776-1783",
+      "body": [
+        "On July 4, 1776, the Continental Congress in Philadelphia adopted the Declaration of Independence, declaring that the thirteen British colonies were now \"Free and Independent States.\" After eight years of war, Britain recognized United States independence in the Treaty of Paris (1783). As shown on the map, U.S. territory changes from British color to independent, and by this keyframe it already stretches west to the Rocky Mountains.",
+        "Unfortunately, independence did not end the taking of Native land. The Louisiana Purchase in 1803 doubled the size of the country, and the Indian Removal Act of 1830 forcibly displaced Indigenous nations to the West. This is why the settler texture remains on the United States. As historian Dane Kennedy notes, the \"People\" in whose name independence was declared did not include Native Americans or enslaved Africans, and the new republic was \"a nation with imperial ambitions\"; Thomas Jefferson even called it an \"empire of liberty\" (Kennedy 5)."
+      ],
+      "camera": [
+        -104,
+        23,
+        -60,
+        50
+      ],
+      "frame": 1826,
+      "unit": "clio-united-states-of-america",
+      "clipLon": [
+        -130,
+        -50
+      ],
+      "origin": [
+        -75.16,
+        39.95
+      ],
+      "originLabel": "Philadelphia · 4 July 1776",
+      "mapNote": "Shape shown: the United States in the 1826 Cliopatria snapshot.",
+      "into": 1826
+    },
+    {
+      "id": "haitian-revolution",
+      "from": 1791,
+      "to": 1804,
+      "kicker": "1791 – 1804 · Caribbean",
+      "title": "The Haitian Revolution, 1791-1804",
+      "body": [
+        "On the night of August 22, 1791, enslaved people in the French sugar colony of Saint-Domingue rose in revolt. Napoleon sent an army in 1802 to suppress the revolution and restore French control, but the rebels defeated it at the Battle of Vertières in November 1803. On January 1, 1804, Jean-Jacques Dessalines declared independence at Gonaïves, and renamed the country Haiti, after the Taíno name Ayiti. As shown on the map, the western third of Hispaniola changes from French color to independent Haiti, the first independent state founded by formerly enslaved people. Interestingly, as Robert Young notes, almost every colony in the Americas gained independence under its settler or Creole upper classes, and Haiti was the only exception (Young 56)."
+      ],
+      "camera": [
+        -80,
+        14.5,
+        -64,
+        23.5
+      ],
+      "frame": 1763,
+      "unit": "clio-first-french-colonial-empire",
+      "clipBox": [
+        -75,
+        17,
+        -71,
+        20.5
+      ],
+      "paint": "independent",
+      "origin": [
+        -72.25,
+        19.65
+      ],
+      "originLabel": "Northern Plain · August 1791",
+      "endPin": {
+        "at": [
+          -72.69,
+          19.45
+        ],
+        "label": "Gonaïves · 1 January 1804"
+      },
+      "mapNote": "Shape shown: French Saint-Domingue as drawn in the 1763 Cliopatria snapshot. From 1822 to 1844 Haiti also held the eastern part of the island, so the 1826 map shows the whole island as Haiti.",
+      "into": 1826
+    },
+    {
+      "id": "spanish-america",
+      "from": 1810,
+      "to": 1826,
+      "kicker": "1810 – 1826 · Spanish America",
+      "title": "Spanish American wars of independence, 1821",
+      "body": [
+        "On 28 July 1821, General José de San Martín proclaimed Peru's independence in Lima, but the Spanish colonizers held out in the highlands until their defeat at the Battle of Ayacucho in December 1824. On the map, between 1810 - 1826, the formerly contiguous Spanish America fragmented into several new independent republics, with Spain keeping only Cuba and Puerto Rico.",
+        "However, by the 1840s, Peru's economy came to depend on exporting guano fertilizer, with the trade largely handled by British merchants. As historian Dane Kennedy notes, neither the Monroe Doctrine nor Britain's trade treaties recognizing these states was disinterested: both reflected \"a determination to exert informal imperial influence over these fragile new countries\" (Kennedy 7–8)."
+      ],
+      "camera": [
+        -118,
+        -56,
+        -34,
+        33
+      ],
+      "frame": 1826,
+      "changeMs": 12000,
+      "partMs": 2200,
+      "units": [
+        {
+          "unit": "clio-paraguay",
+          "at": 1811,
+          "label": "Paraguay · 1811"
+        },
+        {
+          "unit": "clio-rio-de-la-plata",
+          "at": 1816,
+          "label": "Río de la Plata · 1816"
+        },
+        {
+          "unit": "clio-republic-of-chile",
+          "at": 1818,
+          "label": "Chile · 1818",
+          "tagAt": [
+            -73.5,
+            -37
+          ]
+        },
+        {
+          "unit": "clio-gran-colombia",
+          "at": 1819,
+          "label": "Gran Colombia · 1819"
+        },
+        {
+          "unit": "clio-federated-republic-of-mexico",
+          "at": 1821,
+          "label": "Mexico · 1821"
+        },
+        {
+          "unit": "clio-united-provinces-of-central-america",
+          "at": 1821,
+          "label": "Central America · 1821"
+        },
+        {
+          "unit": "clio-republic-of-peru",
+          "at": 1821,
+          "label": "Peru · 1821",
+          "origin": [
+            -77.04,
+            -12.05
+          ],
+          "tagAt": [
+            -76.2,
+            -7.2
+          ]
+        },
+        {
+          "unit": "clio-bolivia",
+          "at": 1825,
+          "label": "Bolivia · 1825"
+        },
+        {
+          "unit": "clio-spanish-empire",
+          "keep": true,
+          "clipBox": [
+            -86,
+            17,
+            -64,
+            24
+          ],
+          "origin": [
+            -72,
+            21.6
+          ],
+          "label": "Spain keeps Cuba & Puerto Rico"
+        }
+      ],
+      "origin": [
+        -77.04,
+        -12.05
+      ],
+      "originLabel": "Lima · 28 July 1821",
+      "endPin": {
+        "at": [
+          -74.22,
+          -13.16
+        ],
+        "label": "Ayacucho · December 1824"
+      },
+      "mapNote": "Shapes shown: the new republics in the 1826 Cliopatria snapshot, each changing at its year of independence. Brazil (independent from Portugal in 1822) changes when the 1826 map comes in.",
+      "into": 1826
+    },
+    {
+      "id": "africa-turn",
+      "into": 1914,
+      "from": 1826,
+      "to": 1884,
+      "changeMs": 14000,
+      "era": {
+        "kicker": "Act I",
+        "year": "1826 – 1914",
+        "subtitle": "The Scramble for Africa"
+      },
+      "kicker": "1826 – 1914 · Africa",
+      "title": "The Scramble for Africa",
+      "body": [
+        "As Spain and Portugal lost most of their American colonies, European empires turned towards colonization in Africa and Asia. It started with France's invasion of Algiers in 1830. Technologically, steamships on the rivers and the machine gun put heavy pressure on local African states. Around 1870, Europeans controlled roughly a tenth of the continent; by 1914, only Ethiopia and Liberia remained independent."
+      ],
+      "camera": [
+        -20,
+        -36,
+        52,
+        38
+      ],
+      "origin": [
+        3.06,
+        36.75
+      ],
+      "originLabel": "Algiers · 1830",
+      "frame": 1914,
+      "units": [
+        {
+          "unit": "gw-615",
+          "at": 1830
+        },
+        {
+          "unit": "gw-433",
+          "at": 1854
+        },
+        {
+          "unit": "gw-570",
+          "at": 1868
+        },
+        {
+          "unit": "gw-452",
+          "at": 1874,
+          "label": "Gold Coast · 1874"
+        },
+        {
+          "unit": "gw-404",
+          "at": 1879
+        },
+        {
+          "unit": "gw-484",
+          "at": 1880
+        },
+        {
+          "unit": "gw-616",
+          "at": 1881,
+          "label": "Tunisia · 1881"
+        },
+        {
+          "unit": "gw-651",
+          "at": 1882,
+          "label": "Egypt · 1882"
+        },
+        {
+          "unit": "gw-565",
+          "at": 1884,
+          "label": "German South West Africa · 1884"
+        },
+        {
+          "unit": "gw-470",
+          "at": 1884,
+          "label": "Kamerun · 1884"
+        },
+        {
+          "unit": "gw-460",
+          "at": 1884
+        },
+        {
+          "unit": "gw-522",
+          "at": 1884
+        },
+        {
+          "unit": "gw-610",
+          "at": 1884
+        }
+      ],
+      "tags": "labelled",
+      "partMs": 1600
+    },
+    {
+      "id": "berlin-conference",
+      "into": 1914,
+      "from": 1884,
+      "to": 1914,
+      "kicker": "1884 – 1885 · Africa",
+      "title": "Berlin Conference, 1884-1885",
+      "body": [
+        "From November 1884 to February 1885, 14 states met in Berlin to establish rules for European claims in Africa. Ironically, no African ruler was invited; a nation's sovereignty was treated as a diplomatic bargaining chip for others at the negotiating table. The General Act required notification to other Act states for taking over new coastal territory and establish authority to protect existing rights. In the era of this key frame, almost all of Africa carries a colonial color, only Ethiopia and Liberia remain the last independent states in Africa.",
+        "American literary scholar John Rieder brings this irony into sharp focus. He quotes Paschal Grousset's 1894 novel The Conquest of the Moon, whose characters complain that \"a recent conference had internationalized Central Africa,\" leaving no new land on Earth to conquer, so they set their sights on the Moon. Rieder calls this the \"fantasy of discovery\" behind colonialism: \"we know very well that there are people living in this land, but we act as if it were empty before our arrival\" (Rieder 375–76)."
+      ],
+      "camera": [
+        -20,
+        -36,
+        55,
+        56
+      ],
+      "origin": [
+        13.4,
+        52.52
+      ],
+      "originLabel": "Berlin · Nov 1884 – Feb 1885",
+      "frame": 1914,
+      "units": [
+        {
+          "unit": "gw-490",
+          "at": 1885,
+          "label": "Congo Free State · 1885"
+        },
+        {
+          "unit": "gw-510",
+          "at": 1885,
+          "label": "German East Africa · 1885"
+        },
+        {
+          "unit": "gw-571",
+          "at": 1885
+        },
+        {
+          "unit": "gw-481",
+          "at": 1886
+        },
+        {
+          "unit": "gw-521",
+          "at": 1887
+        },
+        {
+          "unit": "gw-5200",
+          "at": 1889
+        },
+        {
+          "unit": "gw-531",
+          "at": 1890
+        },
+        {
+          "unit": "gw-511",
+          "at": 1890
+        },
+        {
+          "unit": "gw-552",
+          "at": 1890,
+          "label": "Rhodesia · 1890"
+        },
+        {
+          "unit": "gw-438",
+          "at": 1891
+        },
+        {
+          "unit": "gw-553",
+          "at": 1891
+        },
+        {
+          "unit": "gw-551",
+          "at": 1891
+        },
+        {
+          "unit": "gw-541",
+          "at": 1891
+        },
+        {
+          "unit": "gw-540",
+          "at": 1891
+        },
+        {
+          "unit": "gw-432",
+          "at": 1892
+        },
+        {
+          "unit": "gw-434",
+          "at": 1892
+        },
+        {
+          "unit": "gw-437",
+          "at": 1893
+        },
+        {
+          "unit": "gw-500",
+          "at": 1894
+        },
+        {
+          "unit": "gw-420",
+          "at": 1894
+        },
+        {
+          "unit": "gw-482",
+          "at": 1894
+        },
+        {
+          "unit": "gw-501",
+          "at": 1895
+        },
+        {
+          "unit": "gw-451",
+          "at": 1896
+        },
+        {
+          "unit": "gw-580",
+          "at": 1896,
+          "label": "Madagascar · 1896"
+        },
+        {
+          "unit": "gw-625",
+          "at": 1898,
+          "label": "Sudan · 1898"
+        },
+        {
+          "unit": "gw-475",
+          "at": 1900,
+          "label": "Nigeria · 1900"
+        },
+        {
+          "unit": "gw-483",
+          "at": 1900
+        },
+        {
+          "unit": "gw-436",
+          "at": 1900
+        },
+        {
+          "unit": "gw-411",
+          "at": 1900
+        },
+        {
+          "unit": "gw-435",
+          "at": 1903
+        },
+        {
+          "unit": "gw-572",
+          "at": 1903
+        },
+        {
+          "unit": "gw-560",
+          "at": 1910,
+          "label": "Union of South Africa · 1910"
+        },
+        {
+          "unit": "gw-620",
+          "at": 1911,
+          "label": "Libya · 1911"
+        },
+        {
+          "unit": "gw-600",
+          "at": 1912,
+          "label": "Morocco · 1912"
+        },
+        {
+          "unit": "gw-602",
+          "at": 1912
+        }
+      ],
+      "tags": "labelled",
+      "changeMs": 22000,
+      "partMs": 1600
+    },
+    {
+      "id": "palestine-mandate",
+      "into": 1923,
+      "switch": true,
+      "from": 1922,
+      "to": 1923,
+      "kicker": "1922 – 1923 · Middle East",
+      "title": "Mandate of Palestine, 1922-1923",
+      "body": [
+        "After the Ottoman Empire’s defeat in WWI, the League of Nations approved a British Mandate for Palestine in July 1922, which came into force in September 1923. The mandate provided Britain the power to govern the territory and committed it to the 1917 Balfour Declaration’s promise of a Jewish national home, while safeguarding the civil and religious rights of all inhabitants. On the map, Palestine changes from Ottoman color to British mandate color, while Syria and Lebanon are given to France. As historian Dane Kennedy notes, self-determination after the war was \"qualified by a civilizational standard that the great powers deemed most non-European peoples unable to meet\"; outside Europe, \"the victors shared the imperial spoils of war\" (Kennedy 11)."
+      ],
+      "camera": [
+        25,
+        25,
+        50,
+        40
+      ],
+      "origin": [
+        35.21,
+        31.77
+      ],
+      "originLabel": "Jerusalem"
+    },
+    {
+      "id": "martinique-department",
+      "into": 1950,
+      "switch": true,
+      "from": 1946,
+      "to": 1946,
+      "kicker": "1946 · Caribbean",
+      "title": "Martinique became an Overseas Department of France, 1946",
+      "body": [
+        "On 19 March 1946, France passed Law 46-451, turning Martinique, Guadeloupe and Réunion from colonies into Overseas departments of France. The law was championed by Aimé Césaire, Martinique's deputy and mayor of Fort-de-France. The color of those places does not change; instead, they become departments rather than colonies. As Robin D. G. Kelley explains in his introduction to Césaire's Discourse on Colonialism, Césaire expected departmental status to bring equal rights. Instead, more officials arrived from France, displacing local Martinicans, and by 1955 Césaire had become a critic of the policy (Kelley 24–25)."
+      ],
+      "camera": [
+        -68,
+        1,
+        -47,
+        19
+      ],
+      "origin": [
+        -61.07,
+        14.6
+      ],
+      "originLabel": "Fort-de-France"
+    },
+    {
+      "id": "congo-independence",
+      "into": 1960,
+      "switch": true,
+      "from": 1960,
+      "to": 1960,
+      "kicker": "30 June 1960 · Central Africa",
+      "title": "Congo Independence Day and Lumumba's Speech, 1960",
+      "body": [
+        "On June 30, 1960, at the ceremony in Léopoldville, the Belgian Congo became independent, marking the end of decades of brutal Belgian rule, and King Baudouin praised Belgium's colonial record. As shown on the map, the Congo turns independent, one of seventeen African states to gain independence in 1960. Prime Minister Patrice Lumumba delivered an unscheduled speech recalling the forced labor, humiliation, and violence of colonial rule. However, two weeks later, the army mutinied, and mineral-rich Katanga seceded with Belgian support. Lumumba was then dismissed and arrested and, on January 17, 1961, killed in Katanga by Katangan forces with Belgian officers present. As Robert Young notes, his murder gave many a sense that \"formal independence was only the beginning of a new era of a different kind of domination by the West\" (Young 123)."
+      ],
+      "camera": [
+        -2,
+        -20,
+        45,
+        14
+      ],
+      "origin": [
+        15.31,
+        -4.33
+      ],
+      "originLabel": "Léopoldville · 30 June 1960"
+    },
+    {
+      "id": "algerian-war",
+      "into": 1975,
+      "from": 1954,
+      "to": 1962,
+      "kicker": "1954 – 1962 · North Africa",
+      "title": "Algerian War of Independence, 1954-1962",
+      "body": [
+        "On November 1, 1954, the National Liberation Front (FLN) launched coordinated attacks across Algeria, beginning a war of independence against French rule. After the signing of the Évian Accords in March 1962 and an independence referendum that summer, Algeria formally became independent on July 5, 1962. As shown on the map, Algeria changes from French color to independent, and the settler texture over Algeria disappears. That year, about 800,000 European settlers left for France. Yet the end of French rule did not end its shadow. Writing in 1961, while the war was still going on, the psychiatrist Frantz Fanon predicted that Algerians \"will have to bind up for years to come the many, sometimes ineffaceable, wounds that the colonialist onslaught has inflicted\" (Fanon 249)."
+      ],
+      "camera": [
+        -12,
+        17,
+        16,
+        39
+      ],
+      "frame": 1975,
+      "unit": "gw-615",
+      "origin": [
+        3.06,
+        36.75
+      ],
+      "originLabel": "Algiers",
+      "endPin": {
+        "at": [
+          3.06,
+          36.75
+        ],
+        "label": "Algiers · 5 July 1962"
+      },
+      "mapNote": "Shape shown: Algeria in the 1975 CShapes snapshot; the settler hatch of French Algeria ends with independence."
+    },
+    {
+      "id": "guinea-bissau-war",
+      "into": 1975,
+      "switch": true,
+      "from": 1963,
+      "to": 1974,
+      "kicker": "1963 – 1974 · West Africa",
+      "title": "Guinea-Bissau War of Independence, 1963-1974",
+      "body": [
+        "In 1963, the PAIGC, led by Amílcar Cabral, began an armed struggle against Portuguese rule in Guinea-Bissau. Then in January 1973, Cabral was assassinated. The PAIGC declared independence that September, and Portugal recognized it in September 1974. As shown on the map, the Guinea-Bissau changes from Portuguese color to independent, the first piece of Portugal's African empire to break away. Cape Verde, which the PAIGC had fought to free together with Guinea-Bissau, became a separate state in 1975. Plans to unite the two ended after a 1980 coup in Bissau. In a 1970 lecture, Cabral argued that foreign rule depends on repressing a people's culture, so national liberation is \"necessarily an act of culture\" (Cabral 3–4)."
+      ],
+      "camera": [
+        -27,
+        7,
+        -10,
+        18
+      ],
+      "origin": [
+        -15.6,
+        11.86
+      ],
+      "originLabel": "Bissau"
+    },
+    {
+      "id": "ukraine-referendum",
+      "into": 1991,
+      "switch": true,
+      "from": 1991,
+      "to": 1991,
+      "kicker": "1 December 1991 · Eastern Europe",
+      "title": "Ukrainian Independence Referendum, 1991",
+      "body": [
+        "On 1 December 1991, more than 90 percent of voters in Ukraine approved the parliament's declaration of independence of 24 August. A week later, the leaders of Russia, Ukraine and Belarus agreed that the Soviet Union had ceased to exist. On the map, at the 1991 keyframe, the Soviet Union breaks into fifteen independent states, Ukraine among them. Ukraine gave up the Soviet nuclear weapons on its territory under the 1994 Budapest Memorandum. Russia annexed Crimea in 2014 and launched a full-scale invasion in 2022. Kennedy treats the collapse of the Soviet Union as a fourth wave of decolonization, and describes the USSR as the Bolsheviks' rebuilding of the Russian Empire on new ideological grounds (Kennedy 3, 10)."
+      ],
+      "camera": [
+        18,
+        36,
+        82,
+        60
+      ],
+      "origin": [
+        30.52,
+        50.45
+      ],
+      "originLabel": "Kyiv · 1 December 1991"
+    }
+  ],
+  "opening": {
+    "timing": {
+      "eraMs": 4200,
+      "overviewMs": 30000,
+      "powerMs": 17000
+    },
+    "era": {
+      "kicker": "Act I",
+      "year": "1763",
+      "subtitle": "The Era Before First Colonization"
+    },
+    "overview": {
+      "kicker": "1763 · A world of empires",
+      "title": "The Colonization…",
+      "body": [
+        "On this map, each color represents the European imperial power of different times throughout history. But behind each power is the flow of resources behind these colors: silver from the Andes, gold from Brazil, and sugar from the Caribbean, as well as millions of people who had little or no control over their own lives.",
+        "Over the next sixty years, you will notice how these territories change; many of these territories would gain political independence. But does simply gaining political independence necessarily mean freedom? And most importantly, freedom for whom?"
+      ]
+    },
+    "tour": [
+      {
+        "power": "gw-230",
+        "name": "Spain",
+        "home": {
+          "at": [
+            -6.29,
+            36.53
+          ],
+          "label": "Cádiz"
+        },
+        "text": "In Spain, under the forced Indigenous labor mita system, minerals like silver were consistently extracted from Potosí in the Viceroyalty of Peru, while the Mexican mines also produced vast amounts of silver; meanwhile, colonies like Cuba at the time were major producers of sugar and tobacco for Spain.",
+        "flows": [
+          {
+            "at": [
+              -65.75,
+              -19.58
+            ],
+            "label": "Silver · Potosí"
+          },
+          {
+            "at": [
+              -102.57,
+              22.77
+            ],
+            "label": "Silver · Zacatecas",
+            "tagAt": [
+              -112,
+              26
+            ]
+          },
+          {
+            "at": [
+              -79.5,
+              22.0
+            ],
+            "label": "Sugar, tobacco · Cuba",
+            "tagAt": [
+              -70,
+              25.5
+            ]
+          }
+        ],
+        "draft": false
+      },
+      {
+        "power": "gw-235",
+        "name": "Portugal",
+        "home": {
+          "at": [
+            -9.14,
+            38.72
+          ],
+          "label": "Lisbon"
+        },
+        "text": "In Portugal, Brazil received more enslaved Africans than any other colony, many of whom were brought from Luanda. Gold and diamonds were constantly extracted from Minas Gerais, while sugar was produced along the northeastern coast of Brazil.",
+        "flows": [
+          {
+            "at": [
+              -43.94,
+              -19.92
+            ],
+            "label": "Gold · Minas Gerais"
+          },
+          {
+            "at": [
+              -38.5,
+              -12.97
+            ],
+            "label": "Sugar · Bahia"
+          },
+          {
+            "at": [
+              13.23,
+              -8.84
+            ],
+            "label": "Enslaved people · Luanda"
+          }
+        ],
+        "draft": false
+      },
+      {
+        "power": "gw-200",
+        "name": "Britain",
+        "home": {
+          "at": [
+            -0.13,
+            51.51
+          ],
+          "label": "London"
+        },
+        "text": "After the Treaty of Paris in 1763, Britain gained all French mainland territory east of the Mississippi River, including Canada, and gained Florida from Spain. This established Britain as the dominant overseas empire. Colonies like Jamaica and Barbados were producing sugar at the time, Virginia was producing tobacco, and Carolina was producing rice and indigo.",
+        "flows": [
+          {
+            "at": [
+              -77.3,
+              18.1
+            ],
+            "label": "Sugar · Jamaica"
+          },
+          {
+            "at": [
+              -77.4,
+              37.5
+            ],
+            "label": "Tobacco · Virginia"
+          },
+          {
+            "at": [
+              -79.93,
+              32.78
+            ],
+            "label": "Rice · Carolina"
+          },
+          {
+            "at": [
+              -59.55,
+              13.15
+            ],
+            "label": "Sugar · Barbados"
+          }
+        ],
+        "draft": false
+      },
+      {
+        "power": "gw-220",
+        "name": "France",
+        "home": {
+          "at": [
+            -1.55,
+            47.22
+          ],
+          "label": "Nantes"
+        },
+        "text": "After the Treaty of Paris, France, despite losing most of North America's colonies in 1763, retained its sugar islands (Guadeloupe and Martinique), as well as Saint-Domingue, which was becoming one of the most profitable plantation colonies in the world and relied heavily on enslaved African labor.",
+        "flows": [
+          {
+            "at": [
+              -72.3,
+              19.3
+            ],
+            "label": "Sugar, coffee · Saint-Domingue"
+          },
+          {
+            "at": [
+              -61.55,
+              16.2
+            ],
+            "label": "Sugar · Guadeloupe"
+          },
+          {
+            "at": [
+              -61.02,
+              14.64
+            ],
+            "label": "Sugar · Martinique"
+          }
+        ],
+        "draft": false
+      },
+      {
+        "power": "gw-210",
+        "name": "Netherlands",
+        "home": {
+          "at": [
+            4.9,
+            52.37
+          ],
+          "label": "Amsterdam"
+        },
+        "text": "In the Netherlands, the Dutch East India Company (VOC) maintained its monopoly over spice trade in Moluccas through violence and coercion. Similar forms of labor exploitation were widespread across colonies, including forced coffee cultivation in Java and slavery on sugar plantations in Suriname.",
+        "flows": [
+          {
+            "at": [
+              128.0,
+              -3.6
+            ],
+            "label": "Spices · Moluccas"
+          },
+          {
+            "at": [
+              107.0,
+              -6.9
+            ],
+            "label": "Coffee · Java"
+          },
+          {
+            "at": [
+              -55.2,
+              5.8
+            ],
+            "label": "Sugar · Suriname"
+          }
+        ],
+        "draft": false
+      }
+    ],
+    "end": "Press Play to begin"
+  },
+  "stops": [
+    1826,
+    1914,
+    1923,
+    1945,
+    1950,
+    1960,
+    1975,
+    1991
+  ]
+}

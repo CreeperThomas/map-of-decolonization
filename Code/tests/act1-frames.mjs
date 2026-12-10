@@ -59,7 +59,8 @@ async function openPage(context, url) {
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(`${base}${url}`);
+  // story=0: these checks drive plain frame switches (story mode has tests/story.mjs).
+  await page.goto(`${base}${url}${url.includes('?') ? '&' : '?'}story=0`);
   await page.locator('.mod-app.is-ready').waitFor();
   await settled(page);
   return { page, errors };

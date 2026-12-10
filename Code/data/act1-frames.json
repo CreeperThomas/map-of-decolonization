@@ -407,6 +407,14 @@
       "name": "New Zealand",
       "review": true,
       "note": "PROJECT_PLAN names these four; author to confirm years. The Natural Earth Present unit gw-920 merges map units NZL and TKL (Tokelau), so the hatch also covers Tokelau."
+    },
+    {
+      "id": "gw-615",
+      "name": "French Algeria (CShapes 1914–1960)",
+      "to": "1962-07-04",
+      "colonial": true,
+      "review": true,
+      "note": "Author decision 2026-12-09: Algeria under French rule carries the settler hatch (story card 'Algerian War of Independence'); it ends with independence on 1962-07-05, so the 1975 frame has none."
     }
   ],
   "_settlerNote": "Settler-colonial hatch (the same url(#pat-settler) as Act II). Drawn only where a frame has one of these ids with source status \"independent\", so colonies before statehood are never marked: 1763 has none, 1826 only the USA; CShapes 2.1 already lists Canada, Australia (record from 1901-01-01) and New Zealand (record from 1907-09-01) as independent in the 1914 snapshot. Optional from/to (YYYY-MM-DD) limit an entry. review: true = for the author to confirm; no other state is marked.",
@@ -421,5 +429,34 @@
     "1975": "act1/1975-cshapes-review.geojson",
     "1991": "act1/1991-cshapes-review.geojson",
     "Present": "act1/present-naturalearth-review.geojson"
-  }
+  },
+  "statusOverrides": [
+    {
+      "id": "gw-66",
+      "name": "Martinique",
+      "from": "1946-03-19",
+      "status": "department",
+      "statusLabel": "Overseas department",
+      "review": true,
+      "note": "Author decision 2026-12-09: Law 46-451 of 19 March 1946 made Martinique, Guadeloupe, French Guiana and Réunion overseas departments of France. CShapes 2.1 keeps status colony; the colour (France) does not change. French Guiana has no unit in the CShapes frames."
+    },
+    {
+      "id": "gw-65",
+      "name": "Guadeloupe",
+      "from": "1946-03-19",
+      "status": "department",
+      "statusLabel": "Overseas department",
+      "review": true,
+      "note": "Author decision 2026-12-09: Law 46-451 of 19 March 1946 made Martinique, Guadeloupe, French Guiana and Réunion overseas departments of France. CShapes 2.1 keeps status colony; the colour (France) does not change. French Guiana has no unit in the CShapes frames."
+    },
+    {
+      "id": "gw-585",
+      "name": "Réunion",
+      "from": "1946-03-19",
+      "status": "department",
+      "statusLabel": "Overseas department",
+      "review": true,
+      "note": "Author decision 2026-12-09: Law 46-451 of 19 March 1946 made Martinique, Guadeloupe, French Guiana and Réunion overseas departments of France. CShapes 2.1 keeps status colony; the colour (France) does not change. French Guiana has no unit in the CShapes frames."
+    }
+  ]
 }
