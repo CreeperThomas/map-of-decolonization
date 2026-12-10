@@ -36,8 +36,14 @@ export class Story {
     this.buildDom();
     // While the story runs, keys are the story's: Escape skips, arrows and the like do nothing
     // (Tab, Enter and Space still work on the story's own buttons).
+    // Last input kind, so focus goes back to Play after the story only for keyboard users
+    // (a self-starting opening or a pointer start leaves no ring on Play).
+    window.addEventListener('pointerdown', () => { this.lastInput = 'pointer'; }, true);
     window.addEventListener('keydown', e => {
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.lastInput = 'key';
       if (!this.active) return;
+      // Focus rests on the story layer, not on Skip: Space / Enter there do nothing (no skip, no scroll).
+      if ((e.key === ' ' || e.key === 'Enter') && e.target === this.layer) { e.preventDefault(); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.skip(); return; }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', '+', '-', '='].includes(e.key)) {
         e.preventDefault(); e.stopImmediatePropagation();
@@ -219,6 +225,8 @@ export class Story {
 
   lock(on) {
     const { root, el } = this.app;
+    // Taken before the layer / Skip are hidden, which drops focus to the body.
+    const focused = document.activeElement;
     this.active = on;
     root.classList.toggle('is-story', on);
     this.layer.hidden = !on && !this.toastShown;
@@ -233,7 +241,9 @@ export class Story {
     if (on) {
       this.layer.hidden = false;
       this.el.skip.hidden = false;
-      this.el.skip.focus({ preventScroll: true });
+      // Not on Skip: a Space meant as "play / continue" would end the whole story.
+      this.layer.tabIndex = -1;
+      this.layer.focus({ preventScroll: true });
     } else {
       this.el.skip.hidden = true;
       this.hideBeat();
@@ -243,7 +253,9 @@ export class Story {
       root.classList.remove('is-intro');
       delete root.dataset.storyYear;
       this.app.updateChrome();
-      if (this.layer.contains(document.activeElement)) el.play.focus({ preventScroll: true });
+      const inLayer = this.layer.contains(focused) || this.layer.contains(document.activeElement);
+      if (inLayer && (focused !== this.layer || this.lastInput === 'key')) el.play.focus({ preventScroll: true });
+      else if (document.activeElement === this.layer) this.layer.blur();
     }
   }
 

@@ -142,7 +142,7 @@ await run('esc-1914-switch', async () => {
 // ── Play pressed many times ───────────────────────────────────────────────
 await run('play-spam', async () => {
   const page = await open();
-  // (Space would press the focused Skip button, which is what it is for.)
+  // (Pointer on purpose: keyboard starts are the space-* cases.)
   await page.evaluate(() => { for (let i = 0; i < 6; i++) window.__mod.el.play.click(); });
   for (let i = 0; i < 3; i++) { await page.mouse.click(...await page.evaluate(() => { const r = window.__mod.el.play.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })); await page.waitForTimeout(150); }
   await waitCard(page, 'US Declare');
@@ -154,6 +154,54 @@ await run('play-spam', async () => {
   check('one US overlay while it changes', await page.evaluate(() => document.querySelectorAll('.story-overlay[data-beat="us-independence"]').length) === 1);
   await esc(page);
   await settledAt(page, 'Play spam then Escape', 1826);
+  await page.context().close();
+});
+
+// ── Space / Enter while the story runs (focus rests on the story layer, not on Skip) ──
+const focusOn = page => page.evaluate(() => {
+  const a = document.activeElement, st = window.__mod.story;
+  return { on: a === st.layer ? 'layer' : a === document.body ? 'body' : a === window.__mod.el.play ? 'play' : a?.className,
+    story: window.__mod.root.classList.contains('is-story'), intro: window.__mod.root.classList.contains('is-intro'),
+    token: st.token, year: window.__mod.state.year };
+});
+for (const reduced of [false, true]) {
+  const tag = reduced ? ' (reduced motion)' : '';
+  await run(`space-story${reduced ? '-reduced' : ''}`, async () => {
+    const page = await open('intro=0', { reduced });
+    await page.focus('.mod-play');
+    await page.keyboard.press('Space');                       // Play from the keyboard
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Space');
+    await page.keyboard.down('Enter'); await page.keyboard.down('Enter'); await page.keyboard.up('Enter');   // held: repeat
+    await page.waitForTimeout(300);
+    let f = await focusOn(page);
+    check(`Space / Enter right after a keyboard start do not skip${tag}`, f.story && f.token === 1 && f.on === 'layer', f);
+    await waitCard(page, 'US Declare');
+    await page.keyboard.press('Space');
+    f = await focusOn(page);
+    check(`Space during the first card does not skip${tag}`, f.story && f.token === 1, f);
+    await esc(page);
+    await settledAt(page, `Keyboard story then Escape${tag}`, 1826);
+    f = await focusOn(page);
+    check(`after a keyboard story, focus is back on Play${tag}`, f.on === 'play', f);
+    await page.context().close();
+  });
+}
+await run('space-intro', async () => {
+  const page = await open('');
+  await page.waitForSelector('.story-era.is-on', { timeout: 8000 });
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(300);
+  const f = await focusOn(page);
+  check('Space on the self-starting opening does not skip it', f.intro && f.story && f.on === 'layer', f);
+  await page.context().close();
+});
+await run('focus-no-input', async () => {
+  const page = await open('');
+  await page.waitForSelector('.story-era.is-on', { timeout: 8000 });
+  await page.evaluate(() => window.__mod.story.skip());          // ends with no user input at all
+  await settledAt(page, 'Opening skipped by script', 1763);
+  const f = await focusOn(page);
+  check('no input: focus is not moved to Play (no ring on it)', f.on === 'body', f);
   await page.context().close();
 });
 
