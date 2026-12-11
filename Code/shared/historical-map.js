@@ -119,6 +119,9 @@ const RECORD_START = /(\d{4}-\d{2}-\d{2})→/;
 // is fully opaque) instead of a blur filter, so the GPU does not re-filter dozens of masks on
 // every animation frame (perf, 2026-12-09; max was 80).
 const SPREAD = { max: 40, soft: 6, softMax: 12, disc: 0.87 };
+// Thinning of a spread mask's old outline (screen px; see maskPaths): a stage is used once the
+// stroke is 10× its tolerance wide.
+const MASK_STAGES = [0.5, 2, 6, 18];
 
 // FNV-1a over rounded coordinates: identical source geometry → identical signature.
 function geometrySignature(g) {
@@ -136,12 +139,83 @@ function geometrySignature(g) {
   return `${g.type[0]}${n}:${h.toString(36)}`;
 }
 
-function parseFrame(data, d3) {
+// Early end of a spread mask (perf, 2026-12-10): once a growing mask is opaque over the whole
+// shape it masks, the shape looks the same unmasked, so the mask is dropped there instead of
+// being re-rendered on every frame until the end of the switch. Both bounds below are
+// conservative (they may only keep a mask a few frames longer than needed).
+// Farthest vertex of a projected path ("M x,yLx,y…Z", map space) from a point: a disc centred
+// there covers the shape once its opaque core reaches it. Hull kept so it is cheap per switch.
+function pathHull(d, d3) {
+  const nums = d.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi);
+  if (!nums || nums.length < 6) return null;
+  const points = [];
+  for (let i = 0; i + 1 < nums.length; i += 2) points.push([+nums[i], +nums[i + 1]]);
+  return d3.polygonHull(points) || points;
+}
+function farthest(hull, [x, y]) {
+  let max = 0;
+  for (const [px, py] of hull) max = Math.max(max, (px - x) ** 2 + (py - y) ** 2);
+  return Math.sqrt(max);
+}
+// Largest distance (map units) from a point of the new shape to the old one: a mask grown from
+// the old outline by more than this covers the new shape. Rasterised on a small grid (cells of
+// the new shape against cells wholly inside the old one, exact distance transform), plus the
+// grid error; Infinity when unsure.
+const COVER_GRID = 160;
+function coverDistance(oldD, newD, [[x0, y0], [x1, y1]], canvas) {
+  const c = Math.max(0.5, (x1 - x0) / COVER_GRID, (y1 - y0) / COVER_GRID);
+  const w = Math.ceil((x1 - x0) / c) + 4, h = Math.ceil((y1 - y0) / c) + 4;
+  if (!(w > 0 && h > 0) || w * h > 60000) return Infinity;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const raster = d => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.setTransform(1 / c, 0, 0, 1 / c, 2 - x0 / c, 2 - y0 / c);
+    ctx.fill(new Path2D(d));
+    return ctx.getImageData(0, 0, w, h).data;
+  };
+  const inOld = raster(oldD), inNew = raster(newD);
+  const INF = 1e10;   // "no seed" (grid distances stay far below; exact in doubles)
+  const f = new Float64Array(w * h);
+  let seeds = 0;
+  for (let i = 0; i < w * h; i++) { const full = inOld[i * 4 + 3] === 255; f[i] = full ? 0 : INF; seeds += full; }
+  if (!seeds) return Infinity;
+  // Squared Euclidean distance transform (Felzenszwalb & Huttenlocher), columns then rows.
+  const n = Math.max(w, h), line = new Float64Array(n), out = new Float64Array(n);
+  const v = new Int32Array(n), z = new Float64Array(n + 1);
+  const pass = len => {
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    const cross = (q, p) => ((line[q] + q * q) - (line[p] + p * p)) / (2 * q - 2 * p);
+    for (let q = 1; q < len; q++) {
+      let s = cross(q, v[k]);
+      while (k > 0 && s <= z[k]) { k--; s = cross(q, v[k]); }
+      k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; out[q] = (q - v[k]) ** 2 + line[v[k]]; }
+  };
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) line[y] = f[y * w + x];
+    pass(h);
+    for (let y = 0; y < h; y++) f[y * w + x] = out[y];
+  }
+  let max = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) line[x] = f[y * w + x];
+    pass(w);
+    for (let x = 0; x < w; x++) if (inNew[(y * w + x) * 4 + 3] && out[x] > max) max = out[x];
+  }
+  return max >= INF / 2 ? Infinity : Math.sqrt(max) * c + 1.5 * c;
+}
+
+// Checks a frame file and splits the 1826 Russian Pacific outposts (cheap); the per-unit work
+// (winding, signature) is prepareFeature, which loadFrame runs in slices.
+function frameUnits(data) {
   if (data?.type !== 'FeatureCollection' || !data.features?.length || !data.snapshotDate || !data.source?.label) {
     throw new Error('Expected a FeatureCollection with features, snapshotDate and source.label');
   }
-  const ids = new Set();
-  const features = data.features.flatMap(feature => {
+  return data.features.flatMap(feature => {
     // Cliopatria groups the Pacific outposts and the Russian mainland under one 1826 ID.
     // Split only its existing disconnected polygons for display. No boundary is traced.
     if (String(data.snapshotDate) !== '1826' || feature.properties?.id !== 'clio-russian-empire'
@@ -164,24 +238,42 @@ function parseFrame(data, d3) {
     const geometry = coordinates => ({ type: 'MultiPolygon', coordinates });
     return [{ ...feature, geometry: geometry(mainland) },
       { type: 'Feature', geometry: geometry(pacific), properties }];
-  }).map(feature => {
-    const p = feature.properties;
-    const g = feature.geometry;
-    if (!p?.id || !p.name || ids.has(p.id) || !['Polygon', 'MultiPolygon'].includes(g?.type)) {
-      throw new Error('Each territory needs a unique id, name and polygon geometry');
-    }
-    ids.add(p.id);
-    // D3's spherical path expects small exterior rings wound clockwise. Read
-    // both RFC 7946 GeoJSON and files exported with D3's winding convention.
-    const rewind = polygon => polygon.map((ring, i) => {
-      const large = d3.geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI;
-      return large !== (i > 0) ? ring.slice().reverse() : ring;
-    });
-    const coordinates = g.type === 'Polygon' ? rewind(g.coordinates) : g.coordinates.map(rewind);
-    const geometry = { ...g, coordinates };
-    return { ...feature, geometry, sig: geometrySignature(geometry) };
   });
-  return { ...data, features };
+}
+
+function prepareFeature(feature, ids, d3) {
+  const p = feature.properties;
+  const g = feature.geometry;
+  if (!p?.id || !p.name || ids.has(p.id) || !['Polygon', 'MultiPolygon'].includes(g?.type)) {
+    throw new Error('Each territory needs a unique id, name and polygon geometry');
+  }
+  ids.add(p.id);
+  // D3's spherical path expects small exterior rings wound clockwise. Read
+  // both RFC 7946 GeoJSON and files exported with D3's winding convention.
+  const rewind = polygon => polygon.map((ring, i) => {
+    const large = d3.geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI;
+    return large !== (i > 0) ? ring.slice().reverse() : ring;
+  });
+  const coordinates = g.type === 'Polygon' ? rewind(g.coordinates) : g.coordinates.map(rewind);
+  const geometry = { ...g, coordinates };
+  return { ...feature, geometry, sig: geometrySignature(geometry) };
+}
+
+// The units of a 4 MB CShapes frame take ~25 ms to prepare (spherical areas for the winding,
+// signatures): done in slices, `slice()` resolves with the ms the next slice may take, so a
+// first switch or a prefetch never adds one long task (perf, 2026-12-10). Returns the busy ms.
+async function parseFrameSliced(data, d3, slice) {
+  const units = frameUnits(data);
+  const ids = new Set(), features = [];
+  let busy = 0;
+  for (let i = 0; i < units.length;) {
+    const ms = await slice();
+    const t0 = performance.now(), end = t0 + ms;
+    do features.push(prepareFeature(units[i++], ids, d3));
+    while (i < units.length && performance.now() < end);
+    busy += performance.now() - t0;
+  }
+  return { frame: { ...data, features }, busy };
 }
 
 function setSource(element, source) {
@@ -242,6 +334,7 @@ export class HistoricalMap {
     this.settledRevision = -1;        // sync revision whose 'history-frame' was emitted
     this.parsed = new Map();          // file → parsed frame (LRU, CACHE_FRAMES)
     this.loading = new Map();         // file → in-flight promise
+    this.loadJobs = new Map();        // file → { urgent } of its in-flight load (idleSlice)
     this.activity = new Map();        // file → performance.now() of its last received chunk
     this.dCache = new Map();          // geometry signature → { d, area }
     this.metrics = [];
@@ -274,6 +367,27 @@ export class HistoricalMap {
     this.powerPreview.tabIndex = -1;
     this.powerPreview.addEventListener('pointerenter', () => clearTimeout(this.powerPreviewTimer));
     this.powerPreview.addEventListener('pointerleave', () => this.showPowerPreview(this.pinnedPowerKey));
+    // A hovered list carried onto a rebuilt legend (year change under a resting pointer) sits on
+    // a key that never saw the pointer arrive, so it gets no pointerleave: once the pointer moves
+    // off the key and the list, the unpinned list goes as it would on leaving the key.
+    document.addEventListener('pointermove', event => {
+      const key = this.shownPowerKey;
+      if (!key || this.powerPreview.hidden || key === this.pinnedPowerKey || event.pointerType === 'touch') return;
+      if (document.activeElement === key) return;          // a keyboard-focused list stays
+      const over = event.target?.closest?.('.history-power-key, .history-power-preview');
+      if (over === key || over === this.powerPreview) return;
+      if (over?.classList.contains('history-power-key')) return;   // that key's own hover intent decides
+      this.pointerOff = true;
+      if (this.hoverExitTimer) return;
+      this.hoverExitTimer = setTimeout(() => {
+        this.hoverExitTimer = 0;
+        if (this.pointerOff && this.shownPowerKey === key && key !== this.pinnedPowerKey) this.showPowerPreview(this.pinnedPowerKey);
+      }, 180);
+    });
+    // Back on a key or the list before that: it stays.
+    document.addEventListener('pointerover', event => {
+      if (event.target?.closest?.('.history-power-key, .history-power-preview')) this.pointerOff = false;
+    });
     this.powerPreview.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -399,25 +513,33 @@ export class HistoricalMap {
     return null;
   }
 
-  load(file) {
+  // `idle`: a prefetch. Its parse runs only in idle time while no switch or flight is under way
+  // (idleSlice); a later plain load of the same file makes it urgent (slices back to back).
+  load(file, { idle = false } = {}) {
     if (this.parsed.has(file)) {
       const frame = this.parsed.get(file);
       this.parsed.delete(file);
       this.parsed.set(file, frame);          // refresh LRU position
       return Promise.resolve(frame);
     }
-    if (this.loading.has(file)) return this.loading.get(file);
+    if (this.loading.has(file)) {
+      if (!idle) this.loadJobs.get(file).urgent = true;
+      return this.loading.get(file);
+    }
     const url = new URL(file, DATA);
     if (!url.href.startsWith(DATA.href)) return Promise.reject(new Error('Historical frame must be in the data directory'));
     const t0 = performance.now();
-    let t1;
+    let t1, busy = 0;
+    const job = { urgent: !idle };
+    // The parse counts as progress for playback's stall check (loadIdleMs).
+    const slice = async () => { const ms = await this.idleSlice(job); this.activity.set(file, performance.now()); return ms; };
     // Download progress (time of the last chunk) lets playback tell a slow but live download
     // from a stalled one (loadIdleMs); the body is read in chunks for that.
     this.activity.set(file, t0);
     const task = fetch(url).then(async response => {
       if (!response.ok) throw new Error(`Map request failed (${response.status})`);
       this.activity.set(file, performance.now());
-      if (!response.body?.getReader) return response.json();
+      if (!response.body?.getReader) { const json = await response.json(); t1 = performance.now(); return json; }
       const reader = response.body.getReader(), chunks = [];
       let size = 0;
       for (;;) {
@@ -426,21 +548,48 @@ export class HistoricalMap {
         chunks.push(value); size += value.length;
         this.activity.set(file, performance.now());
       }
+      t1 = performance.now();
+      await slice();
+      const t2 = performance.now();
       const bytes = new Uint8Array(size);
       let at = 0;
       for (const c of chunks) { bytes.set(c, at); at += c.length; }
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }).then(json => {
-      t1 = performance.now();
-      const frame = this.applyOverrides(parseFrame(json, this.d3));
+      const json = JSON.parse(new TextDecoder().decode(bytes));
+      busy += performance.now() - t2;
+      return json;
+    }).then(async json => {
+      const parsed = await parseFrameSliced(json, this.d3, slice);
+      const t3 = performance.now();
+      const frame = this.applyOverrides(parsed.frame);
+      busy += parsed.busy + performance.now() - t3;
       frame.file = file;
-      frame.timing = { loadMs: Math.round(t1 - t0), parseMs: Math.round(performance.now() - t1) };
+      // parseMs: main-thread time of the parse (its slices), not the wall time they spread over.
+      frame.timing = { loadMs: Math.round(t1 - t0), parseMs: Math.round(busy) };
       this.parsed.set(file, frame);
       this.evict();
       return frame;
-    }).finally(() => { this.loading.delete(file); this.activity.delete(file); });
+    }).finally(() => { this.loading.delete(file); this.loadJobs.delete(file); this.activity.delete(file); });
     this.loading.set(file, task);
+    this.loadJobs.set(file, job);
     return task;
+  }
+
+  // Waits for the next slice of background work and resolves with its budget (ms). Urgent
+  // work only yields to the event loop (frames still paint in between). Otherwise it waits for
+  // an idle period while no switch, flight or loading state is on screen, and keeps within it.
+  async idleSlice(job) {
+    for (;;) {
+      if (job?.urgent) {
+        await (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : sleep(0));
+        return 8;
+      }
+      const deadline = await new Promise(resolve => (window.requestIdleCallback
+        || (fn => setTimeout(() => fn({ didTimeout: true, timeRemaining: () => 0 }), 30)))(resolve, { timeout: 1000 }));
+      if (job?.urgent) return 8;
+      const busy = this.transition || this.app.state.flying || this.app.root.dataset.history === 'loading';
+      if (!busy) return Math.min(10, Math.max(4, deadline.timeRemaining()));
+      await sleep(100);
+    }
   }
 
   // For playback's stall check: ms since the current year's frame last made progress while it
@@ -493,7 +642,7 @@ export class HistoricalMap {
           if (this.loading.size) { await Promise.allSettled([...this.loading.values()]); continue; }
           const file = this.prefetchQueue.shift();
           if (this.parsed.has(file)) continue;
-          try { await this.warmPaths(await this.load(file)); } catch { /* reported when that year is opened */ }
+          try { await this.warmPaths(await this.load(file, { idle: true })); } catch { /* reported when that year is opened */ }
           await sleep(60);
         }
       } finally { this.prefetching = false; }
@@ -1015,7 +1164,10 @@ export class HistoricalMap {
     this.hint.textContent = this.changeInfo
       ? `${staticMarks ? 'Outlined' : 'Outlined briefly'}: what changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots. Select a territory for its record.`
       : HistoricalMap.SELECT_HINT;
-    this.layoutLabels();
+    // Animated switches: the label layout runs on the next animation frame (positionLabels has
+    // queued it), which splits the switch's work in two instead of one long task; the names that
+    // arrive are still transparent then. An instant switch lays them out at once.
+    if (info.mode === 'instant') this.layoutLabels();
     const renderMs = Math.round(performance.now() - t0);
     this.metrics.push({ year: this.app.state.year, file: frame.file, ...frame.timing, renderMs, mode: info.mode, kept: info.kept, faded: info.faded, added: info.added });
     if (this.metrics.length > 60) this.metrics.shift();
@@ -1187,7 +1339,7 @@ export class HistoricalMap {
       return a !== b && !isPaint(a) && !isPaint(b);
     }).sort((a, b) => this.pathFor(b).area - this.pathFor(a).area).slice(0, SPREAD.max);
     for (const [rank, d] of list.entries()) {
-      const [[x0, y0], [x1, y1]] = path.bounds(d);
+      const [[x0, y0], [x1, y1]] = this.boundsFor(d);
       if (![x0, y0, x1, y1].every(Number.isFinite)) continue;
       const at = this.labelAt(d);
       let origin = Array.isArray(at) && at.length === 2 && at.every(Number.isFinite) ? projection(at) : null;
@@ -1195,14 +1347,64 @@ export class HistoricalMap {
       if (!origin?.every(Number.isFinite)) continue;
       const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) + 4;
       const id = d.properties.id;
-      const oldD = !kept.has(id) && oldNodes.get(id)?.getAttribute('d') || null;
+      const oldNode = !kept.has(id) && oldNodes.get(id);
+      const oldD = oldNode ? this.maskPaths(oldNode.__data__) || [{ tol: 0, at: 0, d: oldNode.getAttribute('d') }] : null;
       // The mask region hugs the masked shape (bounds + the soft edge): the growing disc or old
       // outline reaches far beyond it, but nothing outside the shape is drawn, and a box padded
       // by R on every side (about 9x the unit's area) made every masked frame much dearer.
       const pad = 2 * SPREAD.soft;
-      plan.set(id, { origin, R, box: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad], oldD, soft: !!oldD && rank < SPREAD.softMax });
+      const soft = !!oldD && rank < SPREAD.softMax;
+      plan.set(id, { origin, R, box: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad], oldD, soft,
+        cover: oldD ? this.outlineCover(oldNode.__data__, d, oldD, soft) : this.discCover(d, origin) });
     }
     return plan;
+  }
+
+  // The old outline a spread grows from, thinned for the mask. The mask strokes this outline
+  // with a width that grows to hundreds of px (round joins) on every frame; on the full CShapes
+  // detail that stroking held every world switch at ~40 fps. A dilated outline loses detail
+  // finer than its stroke anyway, so the mask uses a copy whose vertices closer than `tol` screen
+  // px to the last kept one are dropped, coarser as the stroke widens (stages below, all built
+  // in one projection pass). The mask's edge moves by under a pixel at the start and by under a
+  // tenth of the stroke later; the drawn shapes keep their full detail.
+  maskPaths(feature) {
+    if (!feature?.geometry) return null;
+    const k = this.app.transform?.k || 1;
+    const step = 2 ** Math.round(Math.log2(k));          // one set per zoom octave
+    const key = `${feature.sig}|${step}`;
+    const cache = this.maskCache ??= new Map();
+    if (cache.has(key)) return cache.get(key);
+    // box: bounds of the thinned outline (a blurred mask is cut to a region around it).
+    const stages = MASK_STAGES.map(px => ({ tol: px / step, at: px * 10 / step, d: '', box: [Infinity, Infinity, -Infinity, -Infinity] }));
+    const r = v => Math.round(v * 10) / 10;
+    const sinks = stages.map(stage => {
+      const tol2 = stage.tol * stage.tol;
+      let lx, ly, px, py, held = false, poly = false, first = true;
+      const box = stage.box;
+      const put = (x, y) => {
+        const X = r(x), Y = r(y);
+        stage.d += `${first ? 'M' : 'L'}${X},${Y}`; first = false; lx = x; ly = y;
+        if (X < box[0]) box[0] = X; if (Y < box[1]) box[1] = Y; if (X > box[2]) box[2] = X; if (Y > box[3]) box[3] = Y;
+      };
+      return {
+        point(x, y) {
+          if (lx === undefined || (x - lx) ** 2 + (y - ly) ** 2 >= tol2) { put(x, y); held = false; }
+          else { px = x; py = y; held = true; }
+        },
+        lineStart() { lx = undefined; held = false; first = true; },
+        lineEnd() { if (held) put(px, py); held = false; if (poly) stage.d += 'Z'; },
+        polygonStart() { poly = true; },
+        polygonEnd() { poly = false; },
+        sphere() {},
+      };
+    });
+    const tee = {};
+    for (const m of ['point', 'lineStart', 'lineEnd', 'polygonStart', 'polygonEnd', 'sphere']) tee[m] = (...a) => { for (const sink of sinks) sink[m](...a); };
+    this.d3.geoStream(feature, this.app.projection.stream(tee));
+    const out = stages.filter(stage => stage.d);
+    if (cache.size > 600) cache.clear();
+    cache.set(key, out.length ? out : null);
+    return cache.get(key);
   }
 
   // soft: blur the mask's edge (only for a mask grown from an old outline; a disc carries its
@@ -1210,8 +1412,10 @@ export class HistoricalMap {
   spreadMask(defs, plan, soft = false) {
     const id = `history-spread-${++this.spreadSerial}`;
     const [x, y, w, h] = plan.box;
+    // mask-type alpha: the mask is white with a soft alpha edge, so alpha and luminance give the
+    // same picture, and alpha spares the GPU a luminance pass per masked shape and frame.
     const g = defs.append('mask').attr('id', id).attr('maskUnits', 'userSpaceOnUse')
-      .attr('x', x).attr('y', y).attr('width', w).attr('height', h)
+      .attr('x', x).attr('y', y).attr('width', w).attr('height', h).style('mask-type', 'alpha')
       .append('g');
     if (soft) g.attr('filter', 'url(#history-spread-soft)');
     return { id, g };
@@ -1221,28 +1425,111 @@ export class HistoricalMap {
   // outward) or, for a unit that had none, a disc growing from its label point.
   spreadShape(defs, node, d, plan, duration) {
     const { id, g } = this.spreadMask(defs, plan, plan.soft);
-    const grow = plan.oldD
-      ? g.append('path').attr('d', plan.oldD).attr('fill', '#fff').attr('stroke', '#fff')
-        .attr('stroke-linejoin', 'round').attr('stroke-width', 0).transition('frame').attr('stroke-width', plan.R * 2)
-      : g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
-        .transition('frame').attr('r', plan.R * 1.15);
+    const release = () => this.releaseMask(node, g);
+    const grow = plan.oldD ? this.growOutline(g, plan, release) : this.growDisc(g, plan, release);
     const lead = duration * SPREAD_LEAD;
     grow.delay(lead).duration(duration - lead).ease(this.d3.easeCubicOut);
-    node.setAttribute('mask', `url(#${id})`);
+    this.attachMask(node, id, grow, !plan.oldD);
+  }
+
+  // A disc mask is empty until its growth starts: the shape is held at opacity 0 meanwhile (the
+  // same picture, without an empty mask rendered on every frame of the lead).
+  attachMask(node, id, grow, disc) {
+    if (!disc) { node.setAttribute('mask', `url(#${id})`); return; }
+    node.style.opacity = '0';
+    grow.on('start.mask', () => { node.setAttribute('mask', `url(#${id})`); node.style.opacity = ''; });
+  }
+
+  // The mask has grown opaque over the whole shape: drop it (same picture, no mask to render).
+  releaseMask(node, g) {
+    if (!node.hasAttribute('mask')) return;
+    node.removeAttribute('mask');
+    g.node().closest('mask')?.remove();
+  }
+
+  // Distances a mask must reach before it is opaque over the shape it masks (map units), or
+  // null to keep it to the end. Disc: its opaque core (SPREAD.disc of the radius) must pass the
+  // farthest vertex. Old outline: the stroke's half width, less the thinning tolerance, must pass
+  // the farthest point of the new shape from the old one, plus the soft edge (3 sigma, where the
+  // blur's tail is under a thousandth) when blurred; a blurred mask is also cut to its filter
+  // region (thinned outline's bounds + 50% per side), so the new shape must lie that far inside
+  // it at the stage in use (fits). Margin: anti-aliasing and the hover / focus stroke of the
+  // shape (non-scaling, up to 2.4 px).
+  coverMargin() { return 3 / (this.app.transform?.k || 1); }
+  discCover(feature, origin) {
+    const entry = this.pathFor(feature);
+    const hull = entry.hull;
+    return hull ? (farthest(hull, origin) + this.coverMargin()) / SPREAD.disc : null;
+  }
+  outlineCover(oldFeature, feature, stages, soft) {
+    const H = this.pathFor(feature).cover?.get(oldFeature.sig);
+    if (!Number.isFinite(H)) return null;
+    if (!soft) return { need: H + this.coverMargin() };
+    const m = 3 * SPREAD.soft;
+    const [[x0, y0], [x1, y1]] = this.boundsFor(feature);
+    const fits = stages.map(({ box }) => {
+      if (!box) return false;
+      const [bx0, by0, bx1, by1] = box, bw = bx1 - bx0, bh = by1 - by0;
+      return x0 - m >= bx0 - bw / 2 && x1 + m <= bx1 + bw / 2 && y0 - m >= by0 - bh / 2 && y1 + m <= by1 + bh / 2;
+    });
+    return fits.some(Boolean) ? { need: H + this.coverMargin() + m, fits } : null;
+  }
+
+  // Cover data for a switch into `feature` (idle, see warmPaths): its hull, and its distance
+  // from the old outline of the same unit when that differs.
+  warmCover(feature, old) {
+    const entry = this.pathFor(feature);
+    if (entry.hull === undefined) entry.hull = entry.d ? pathHull(entry.d, this.d3) : null;
+    if (!old || old.sig === feature.sig) return;
+    const cover = entry.cover ??= new Map();
+    if (cover.has(old.sig)) return;
+    const a = this.boundsFor(feature);
+    let H = Infinity;
+    try {
+      if (Number.isFinite(a[0][0])) H = coverDistance(this.pathFor(old).d, entry.d, a, this.coverCanvas ??= document.createElement('canvas'));
+    } catch { /* no canvas: masks run to the end */ }
+    cover.set(old.sig, H);
+  }
+
+  // The old outline (maskPaths stages) stroked ever wider, the border pushing outward.
+  growOutline(g, plan, release) {
+    const stages = plan.oldD, W = plan.R * 2, cover = plan.cover;
+    const path = g.append('path').attr('d', stages[0].d).attr('fill', '#fff').attr('stroke', '#fff')
+      .attr('stroke-linejoin', 'round').attr('stroke-width', 0);
+    let shown = 0;
+    return path.transition('frame').tween('stroke-width', function () {
+      return t => {
+        const w = W * t;
+        let i = shown;
+        while (i + 1 < stages.length && w >= stages[i + 1].at) i++;
+        if (i !== shown) { shown = i; this.setAttribute('d', stages[i].d); }
+        this.setAttribute('stroke-width', w);
+        if (cover && w / 2 - stages[shown].tol >= cover.need && (!cover.fits || cover.fits[shown])) release();
+      };
+    });
+  }
+
+  // A disc growing from the unit's label point (transition 'frame', timing set by the caller).
+  growDisc(g, plan, release) {
+    const grow = g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0)
+      .attr('fill', 'url(#history-spread-disc)').transition('frame').attr('r', plan.R * 1.15);
+    const cover = plan.cover;
+    if (cover != null) grow.tween('cover', function () { return () => { if (+this.getAttribute('r') >= cover) release(); }; });
+    return grow;
   }
 
   // A kept outline whose wash changes: the new colour spreads from the label point over the old
   // one (a transient copy of the shape above it, masked by a growing disc).
   spreadWash(defs, node, d, plan, duration) {
     const { id, g } = this.spreadMask(defs, plan);
-    g.append('circle').attr('cx', plan.origin[0]).attr('cy', plan.origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)')
-      .transition('frame').delay(duration * SPREAD_LEAD).duration(duration * (1 - SPREAD_LEAD)).ease(this.d3.easeCubicOut).attr('r', plan.R * 1.15);
     const copy = document.createElementNS(SVG, 'path');
+    const grow = this.growDisc(g, plan, () => this.releaseMask(copy, g))
+      .delay(duration * SPREAD_LEAD).duration(duration * (1 - SPREAD_LEAD)).ease(this.d3.easeCubicOut);
     copy.setAttribute('class', 'history-spread history-transient');
     copy.setAttribute('aria-hidden', 'true');
     copy.setAttribute('d', node.getAttribute('d'));
     copy.setAttribute('fill', d.fillTarget);
-    copy.setAttribute('mask', `url(#${id})`);
+    this.attachMask(copy, id, grow, true);
     node.after(copy);
   }
 
@@ -1250,22 +1537,56 @@ export class HistoricalMap {
   pathWidth(feature) {
     const entry = this.pathFor(feature);
     if (entry.bw === undefined) {
-      const b = this.app.path.bounds(feature);
+      const b = this.boundsFor(feature);
       entry.bw = Number.isFinite(b[0][0]) ? b[1][0] - b[0][0] : 0;
     }
     return entry.bw;
+  }
+
+  // A homeland's landmasses as separate paths (the flag watermark scales one flag across each),
+  // cached with the unit's path.
+  homeParts(feature) {
+    const entry = this.pathFor(feature);
+    if (!entry.parts) {
+      const g = feature.geometry;
+      entry.parts = (g?.type === 'MultiPolygon'
+        ? g.coordinates.map(coordinates => this.app.path({ type: 'Polygon', coordinates }))
+        : [entry.d]).filter(Boolean);
+    }
+    return entry.parts;
+  }
+
+  // Projected bounds of a unit (map space, cached with its path).
+  boundsFor(feature) {
+    const entry = this.pathFor(feature);
+    return entry.bounds ??= this.app.path.bounds(feature);
   }
 
   // Projects a prefetched frame's shapes in small idle slices, so its first switch does not
   // stall the main thread (and eat the start of the crossfade) with path building.
   async warmPaths(frame) {
     const features = frame?.features || [];
+    // Units of the frame on screen whose border differs in this one: a switch between the two
+    // grows their spread mask from that old border (maskPaths). Same source family only.
+    const shown = this.frame;
+    const before = shown && shown !== frame && shown.source?.label === frame?.source?.label
+      ? new Map(shown.features.map(f => [f.properties.id, f])) : null;
+    const homes = frame ? this.buildHomes(frame) : new Map();   // flag silhouettes (homeParts)
     let i = 0;
     while (i < features.length) {
-      await new Promise(resolve => (window.requestIdleCallback || (fn => setTimeout(fn, 30)))(resolve, { timeout: 400 }));
+      const ms = await this.idleSlice(null);
       if (this.app.state.act !== 1 || !this.parsed.has(frame.file)) return;
-      const end = performance.now() + 12;
-      while (i < features.length && performance.now() < end) this.pathWidth(features[i++]);
+      const end = performance.now() + ms;
+      // Path, bounds and label centre: what the first switch into this frame would build.
+      while (i < features.length && performance.now() < end) {
+        const f = features[i++];
+        this.pathWidth(f);
+        if (!f.properties.small) this.landCenter(f);
+        if (homes.has(f.properties.id)) this.homeParts(f);
+        const old = before?.get(f.properties.id);
+        if (old && old.sig !== f.sig && this.frame === shown) this.maskPaths(old);
+        this.warmCover(f, this.frame === shown ? old : null);
+      }
     }
   }
 
@@ -1643,12 +1964,7 @@ export class HistoricalMap {
     if (!this.labelNodes || !this.frame) return;
     const { path, projection } = this.app;
     const self = this;
-    // Text in a dot or off-screen label is display:none and measures 0 px, which let later
-    // names overprint it ("Norwayedenssia"). Measure with those classes lifted, then restore.
-    const hidden = [];
-    this.labelNodes.each(function () {
-      for (const c of ['is-dot', 'is-offscreen']) if (this.classList.contains(c)) { hidden.push([this, c]); this.classList.remove(c); }
-    });
+    const names = new Set();
     this.labelNodes.each(function (feature) {
       const anchor = self.labelAt(feature);
       const point = Array.isArray(anchor) && anchor.length === 2 && anchor.every(Number.isFinite)
@@ -1658,22 +1974,57 @@ export class HistoricalMap {
       const ruled = anchor !== feature.properties.label;
       feature.labelPoint = (!ruled && !feature.properties.small && feature.area >= 40 && self.landCenter(feature)) || point;
       const text = this.querySelector('text');
-      text.textContent = self.nameOf(feature);
-      feature.labelWidth = text.getComputedTextLength();
-      feature.shortWidth = 0;
-      if (feature.shortName) {
-        text.textContent = feature.shortName;
-        feature.shortWidth = text.getComputedTextLength();
-        text.textContent = self.nameOf(feature);
-      }
+      const name = self.nameOf(feature);
+      if (text.textContent !== name) text.textContent = name;
+      names.add(name);
+      if (feature.shortName) names.add(feature.shortName);
       // Screen width of the unit (at k = 1), for names that spill over its neighbours.
       feature.bw = self.pathWidth(feature);
     });
-    for (const [node, c] of hidden) node.classList.add(c);
+    const widths = this.textWidths(names);
+    this.labelNodes.each(function (feature) {
+      feature.labelWidth = widths.get(self.nameOf(feature)) || 0;
+      feature.shortWidth = feature.shortName ? widths.get(feature.shortName) || 0 : 0;
+    });
     // Big territories claim text space first; small ones are drawn last (on top).
     this.labelOrder = this.labelNodes.nodes().slice().sort((a, b) => b.__data__.area - a.__data__.area);
     this.labelNodes.sort((a, b) => (a.properties.small ? 1 : 0) - (b.properties.small ? 1 : 0) || b.area - a.area);
     this.positionLabels();
+  }
+
+  // Text widths of label names (px, label font). Measured in one batch in a hidden label of
+  // their own (one layout for all; the old way, read-write per label, forced a layout per name,
+  // ~70 ms a switch) and kept per font, so a name already seen in any frame costs nothing.
+  // Nothing is kept while web fonts are still loading (the fallback font has other widths).
+  textWidths(strings) {
+    const out = new Map();
+    const cache = this.widthCache ??= new Map();
+    const probe = document.createElementNS(SVG, 'g');
+    probe.setAttribute('class', 'history-label history-measure');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.visibility = 'hidden';
+    const sample = probe.appendChild(document.createElementNS(SVG, 'text'));
+    this.labels.node().append(probe);
+    const font = getComputedStyle(sample).font;
+    const keep = document.fonts?.status !== 'loading';
+    const missing = [];
+    for (const s of strings) {
+      const hit = cache.get(`${font}|${s}`);
+      if (hit !== undefined) out.set(s, hit); else missing.push(s);
+    }
+    const texts = missing.map((s, i) => {
+      const t = i ? probe.appendChild(document.createElementNS(SVG, 'text')) : sample;
+      t.textContent = s;
+      return t;
+    });
+    missing.forEach((s, i) => {
+      const w = texts[i].getComputedTextLength();
+      out.set(s, w);
+      if (keep) cache.set(`${font}|${s}`, w);
+    });
+    probe.remove();
+    if (cache.size > 4000) cache.clear();
+    return out;
   }
 
   // The label point for a unit in this frame: a catalog labelPoints rule, else the source's.
@@ -1692,6 +2043,14 @@ export class HistoricalMap {
   landCenter(feature) {
     const key = `${this.app.width}x${this.app.height}`;
     if (feature.centerFor === key) return feature.landCenter;
+    // Same geometry, same screen size, same point: kept per geometry signature too, so a unit
+    // whose border carries over to the next frame (most CShapes units) is not sampled again.
+    const centers = this.centerCache ??= new Map();
+    if (this.centerKey !== key) { centers.clear(); this.centerKey = key; }
+    if (feature.sig && centers.has(feature.sig)) {
+      feature.centerFor = key;
+      return (feature.landCenter = centers.get(feature.sig));
+    }
     const { path, projection } = this.app;
     const d3 = this.d3, g = feature.geometry;
     let point = null;
@@ -1718,6 +2077,7 @@ export class HistoricalMap {
     }
     feature.centerFor = key;
     feature.landCenter = point;
+    if (feature.sig) centers.set(feature.sig, point);
     return point;
   }
 
@@ -1734,6 +2094,8 @@ export class HistoricalMap {
     this.clearPowerPreview();
     this.expireMarks();
     this.dCache.clear();
+    this.maskCache?.clear();
+    this.centerCache?.clear();
     this.shapes.selectAll('path').filter(function () { return !this.closest('g.history-flags'); })
       .attr('d', d => this.pathFor(d).d);
     if (this.group) this.drawFlags(this.group);

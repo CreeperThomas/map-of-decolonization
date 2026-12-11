@@ -129,9 +129,8 @@ export function drawFlagLayer(map, group) {
     } else {
       for (const shape of entry.shapes) put(art, shape);
     }
-    const silhouettes = homes.flatMap(home => home.geometry.type === 'MultiPolygon'
-      ? home.geometry.coordinates.map(coordinates => path({ type: 'Polygon', coordinates }))
-      : [map.pathFor(home).d]).filter(Boolean);
+    // One silhouette per landmass (each gets the whole flag), cached with the unit's path.
+    const silhouettes = homes.flatMap(home => map.homeParts(home));
     const flag = layer.append('g').attr('class', 'history-flag').attr('data-power', reg.id)
       .attr('fill', `url(#${id})`).style('opacity', .33);
     flag.selectAll('path').data(silhouettes).join('path').attr('d', d => d);
@@ -144,7 +143,7 @@ export function drawFlagLayer(map, group) {
       flag.attr('mask', `url(#${id}-homeland)`);
     }
     // Same art on the same outline: a switch keeps this flag steady instead of fading it.
-    flag.node().__flagSig = `${entry.file || JSON.stringify(entry.shapes)}|${silhouettes.join('|')}${outline ? `|${outline}` : ''}`;
+    flag.node().__flagSig = `${entry.file || JSON.stringify(entry.shapes)}|${homes.map(h => h.sig).join('|')}${outline ? `|${outline}` : ''}`;
   }
   return layer;
 }

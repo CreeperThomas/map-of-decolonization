@@ -11,6 +11,8 @@
 //          origin; the card stays for afterMs
 //   tail   camera back to the world, counter → end, the real `end` frame is switched in and
 //          the beat overlays fade under it; the map unlocks.
+// A beat may set its own readMs (data timing.readMs otherwise). A beat with several dated units
+// (beat.units) runs its counter at an even pace and lets each unit spread for its full partMs.
 // Skip story (or Escape) jumps straight to `end` and unlocks. Reduced motion: no flights, no
 // spread, counters jump; the cards still wait for reading. ?story=0 turns the mode off.
 // The overlays are display only: the shapes come unchanged from the frame snapshot named in
@@ -34,15 +36,26 @@ export class Story {
     this.buildDom();
     // While the story runs, keys are the story's: Escape skips, arrows and the like do nothing
     // (Tab, Enter and Space still work on the story's own buttons).
+    // Last input kind, so focus goes back to Play after the story only for keyboard users
+    // (a self-starting opening or a pointer start leaves no ring on Play).
+    window.addEventListener('pointerdown', () => { this.lastInput = 'pointer'; }, true);
     window.addEventListener('keydown', e => {
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.lastInput = 'key';
       if (!this.active) return;
+      // Focus rests on the story layer, not on Skip: Space / Enter there do nothing (no skip, no scroll).
+      if ((e.key === ' ' || e.key === 'Enter') && e.target === this.layer) { e.preventDefault(); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.skip(); return; }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', '+', '-', '='].includes(e.key)) {
         e.preventDefault(); e.stopImmediatePropagation();
       }
     }, true);
-    // A resize during a beat: keep the pin on its place.
-    window.addEventListener('resize', () => this.placePin());
+    // A resize while the story runs: the engine refits the projection and puts the camera back
+    // on the world. Once it has (next frame), the beat's camera box comes back and every overlay,
+    // tag and the pin are projected again, so nothing is left where the old map was.
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(this.resizeRaf);
+      this.resizeRaf = requestAnimationFrame(() => this.onResize());
+    });
   }
 
   // Segments: the beats leading into one Act I keyframe (beat.into), played between the keyframe
@@ -212,6 +225,8 @@ export class Story {
 
   lock(on) {
     const { root, el } = this.app;
+    // Taken before the layer / Skip are hidden, which drops focus to the body.
+    const focused = document.activeElement;
     this.active = on;
     root.classList.toggle('is-story', on);
     this.layer.hidden = !on && !this.toastShown;
@@ -226,13 +241,21 @@ export class Story {
     if (on) {
       this.layer.hidden = false;
       this.el.skip.hidden = false;
-      this.el.skip.focus({ preventScroll: true });
+      // Not on Skip: a Space meant as "play / continue" would end the whole story.
+      this.layer.tabIndex = -1;
+      this.layer.focus({ preventScroll: true });
     } else {
       this.el.skip.hidden = true;
       this.hideBeat();
+      // Whatever was up when the story ended or was skipped (an era card and its veil mid-way,
+      // the tour caption) goes too; it would come back with the layer next time.
+      for (const n of [this.el.era, this.el.overview, this.el.caption, this.el.veil]) n.classList.remove('is-on', 'is-deep');
+      root.classList.remove('is-intro');
       delete root.dataset.storyYear;
       this.app.updateChrome();
-      if (this.layer.contains(document.activeElement)) el.play.focus({ preventScroll: true });
+      const inLayer = this.layer.contains(focused) || this.layer.contains(document.activeElement);
+      if (inLayer && (focused !== this.layer || this.lastInput === 'key')) el.play.focus({ preventScroll: true });
+      else if (document.activeElement === this.layer) this.layer.blur();
     }
   }
 
@@ -313,30 +336,42 @@ export class Story {
     const units = frame.features.filter(f => f.properties.administeringPower === stop.power || history.homeOf(f.properties) === stop.power);
     if (!units.length) { console.warn(`Story: no 1763 units for ${stop.power}`); return true; }
     const g = this.group.append('g').attr('class', 'story-tour').attr('data-power', stop.power);
-    const d = units.map(f => history.pathFor(f).d).join(' ');
     // Veil over everything but the power's units (map space, so it follows the map exactly).
-    const [[x0, y0], [x1, y1]] = app.path.bounds({ type: 'Sphere' });
     const id = `story-tour-mask-${++this.serial}`;
-    const mask = app.svg.select('defs').append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse')
-      .attr('x', x0 - 50).attr('y', y0 - 50).attr('width', x1 - x0 + 100).attr('height', y1 - y0 + 100);
-    mask.append('rect').attr('x', x0 - 50).attr('y', y0 - 50).attr('width', x1 - x0 + 100).attr('height', y1 - y0 + 100).attr('fill', '#fff');
-    mask.append('path').attr('d', d).attr('fill', '#000');
-    g.append('path').attr('class', 'story-tour-veil').attr('d', app.path({ type: 'Sphere' })).attr('mask', `url(#${id})`);
-    g.append('path').attr('class', 'story-tour-rim').attr('d', d).attr('fill', 'none').attr('filter', 'url(#history-glow)');
+    const mask = app.svg.select('defs').append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse');
+    const maskRect = mask.append('rect').attr('fill', '#fff');
+    const maskHole = mask.append('path').attr('fill', '#000');
+    const veil = g.append('path').attr('class', 'story-tour-veil').attr('mask', `url(#${id})`);
+    const rim = g.append('path').attr('class', 'story-tour-rim').attr('fill', 'none').attr('filter', 'url(#history-glow)');
     // Flows: curved arrows from each colony point to the home port, drawn in turn.
+    const flowSpecs = stop.home ? (stop.flows || []) : [];
+    const flowPaths = flowSpecs.map((f, i) => g.append('path').attr('class', 'story-flow')
+      .attr('marker-end', 'url(#story-arrow)').style('animation-delay', `${400 + i * 350}ms`));
+    // Projected geometry; drawn again by reproject() after a resize.
+    const draw = () => {
+      const d = units.map(f => history.pathFor(f).d).join(' ');
+      const [[x0, y0], [x1, y1]] = app.path.bounds({ type: 'Sphere' });
+      for (const node of [mask, maskRect]) node.attr('x', x0 - 50).attr('y', y0 - 50).attr('width', x1 - x0 + 100).attr('height', y1 - y0 + 100);
+      maskHole.attr('d', d);
+      veil.attr('d', app.path({ type: 'Sphere' }));
+      rim.attr('d', d);
+      const home = stop.home && app.projection(stop.home.at);
+      flowSpecs.forEach((f, i) => {
+        const p = home && app.projection(f.at);
+        if (!p) { flowPaths[i].attr('d', null); return; }
+        const [ax, ay] = p, [bx, by] = home;
+        const len = Math.hypot(bx - ax, by - ay);
+        const nx = -(by - ay) / (len || 1), ny = (bx - ax) / (len || 1);
+        const bend = 0.18 * len * (ny > 0 ? -1 : 1);   // bow the curve upwards (north) on screen
+        const cx = (ax + bx) / 2 + nx * bend, cy = (ay + by) / 2 + ny * bend;
+        flowPaths[i].attr('d', `M${ax},${ay} Q${cx},${cy} ${bx},${by}`);
+      });
+    };
+    draw();
     const home = stop.home && app.projection(stop.home.at);
-    const flows = (stop.flows || []).map(f => ({ f, p: app.projection(f.at) })).filter(x => x.p && home);
-    flows.forEach(({ p }, i) => {
-      const [ax, ay] = p, [bx, by] = home;
-      const len = Math.hypot(bx - ax, by - ay);
-      const nx = -(by - ay) / (len || 1), ny = (bx - ax) / (len || 1);
-      const bend = 0.18 * len * (ny > 0 ? -1 : 1);   // bow the curve upwards (north) on screen
-      const cx = (ax + bx) / 2 + nx * bend, cy = (ay + by) / 2 + ny * bend;
-      g.append('path').attr('class', 'story-flow').attr('d', `M${ax},${ay} Q${cx},${cy} ${bx},${by}`)
-        .attr('marker-end', 'url(#story-arrow)').style('animation-delay', `${400 + i * 350}ms`);
-    });
+    const flows = flowSpecs.map(f => ({ f, p: app.projection(f.at) })).filter(x => x.p && home);
     this.ensureArrow();
-    const entry = { wrap: g, mask };
+    const entry = { wrap: g, mask, reproject: draw };
     this.overlays.push(entry);
     g.style('opacity', 0).transition('story').duration(reducedMotion() ? 0 : 500).style('opacity', 1);
     if (stop.home) this.tag(stop.home.at, stop.home.label, 'home');
@@ -379,7 +414,7 @@ export class Story {
   // ── Year counter and playhead ───────────────────────────────────────────────
   // Moves the counter (header year) and the playhead between two years, resolving true when
   // done or false when the story was skipped meanwhile.
-  runYears(from, to, ms, onYear = null) {
+  runYears(from, to, ms, onYear = null, easing = ease) {
     const token = this.token;
     const app = this.app;
     const show = y => {
@@ -395,7 +430,7 @@ export class Story {
       const tick = now => {
         if (token !== this.token) return resolve(false);
         const t = Math.min(1, (now - t0) / ms);
-        show(from + (to - from) * ease(t));
+        show(from + (to - from) * easing(t));
         if (t < 1) requestAnimationFrame(tick); else resolve(true);
       };
       requestAnimationFrame(tick);
@@ -428,8 +463,11 @@ export class Story {
     this.fillCard(beat);
     const T = this.boxTransform(beat.camera);
     if (T) {
+      this.cameraBox = beat.camera;
       await app.animateTo(T, { duration: reducedMotion() ? 1 : 1900 });
       if (!alive()) return false;
+      // A resize during the flight interrupted it (the engine reset the camera): land now.
+      if (!app.state.flying && !this.sameTransform(app.transform, this.boxTransform(beat.camera))) this.onResize();
     }
     // A beat changes one unit (the beat's own unit fields) or several in turn (beat.units, each
     // revealed when the counter reaches its `at` year); `keep` parts only get an outline, at the end.
@@ -437,13 +475,12 @@ export class Story {
     const specs = beat.units || (beat.unit ? [beat] : []);
     const parts = frame ? specs.map(spec => ({ spec, shape: this.drawOverlay(spec, frame, beat) })).filter(p => p.shape) : [];
     const timed = parts.filter(p => !p.spec.keep);
-    const span = Math.max(1, beat.to - from);
     const partMs = beat.units ? Math.min(changeMs, beat.partMs ?? changeMs * 0.3) : changeMs;
     this.pin(beat);
     this.el.card.classList.add('is-on');
     // Reading: ring counts down, Continue cuts it short.
     this.el.phase.textContent = 'Reading';
-    if (!(await this.wait(this.timing.readMs, token, true))) return false;
+    if (!(await this.wait(beat.readMs ?? this.timing.readMs, token, true))) return false;
     // Focus only: the card was the beat.
     if (!beat.switch && !parts.length && from === beat.to) { this.hideBeat(); return true; }
     // Change: the counter runs while the unit spreads from the origin (overlay), or while the real
@@ -452,13 +489,15 @@ export class Story {
     this.el.next.hidden = true;
     this.setRing(1);
     const started = new Set();
+    let revealEnd = 0;
     const onYear = y => {
       for (const part of timed) {
         if (started.has(part) || y < (part.spec.at ?? from)) continue;
         started.add(part);
-        // A part never runs past the end of the change.
-        const left = changeMs * (1 - Math.min(1, (y - from) / span));
-        part.shape.reveal(beat.units ? Math.min(partMs, left) : partMs);
+        // Every part spreads for its full partMs, also one dated at the end year (Africa 1884):
+        // clipped to the time left, those popped in with no spread. The beat waits for them below.
+        part.shape.reveal(partMs);
+        revealEnd = Math.max(revealEnd, performance.now() + partMs);
         // tags: "labelled" names only the parts that carry their own label (Africa: many units).
         if (beat.units && (beat.tags !== 'labelled' || part.spec.label)) this.tag(part.spec.tagAt || part.shape.at, part.shape.label);
       }
@@ -473,7 +512,12 @@ export class Story {
       app.el.year.textContent = beat.to;
     } else {
       onYear(from);
-      if (!(await this.runYears(from, beat.to, changeMs, onYear))) return false;
+      // Several units dated in turn: the counter runs at an even pace, so each one arrives at its
+      // own year's share of the change (eased, the Berlin fill crawled 1884 → 1885 for 4 s and
+      // then crowded 28 of its 34 units into 7 s).
+      if (!(await this.runYears(from, beat.to, changeMs, onYear, beat.units ? d3.easeLinear : ease))) return false;
+      const rest = revealEnd - performance.now();
+      if (rest > 30 && !(await this.wait(rest, token))) return false;
     }
     parts.forEach(p => { if (!p.spec.keep) p.shape.settle(); });
     for (const part of parts.filter(p => p.spec.keep)) {
@@ -540,8 +584,13 @@ export class Story {
     this.app.root.classList.remove('is-story-beat');
   }
 
+  sameTransform(a, b) {
+    return !!a && !!b && Math.abs(a.k - b.k) < 1e-3 && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
+  }
+
   async backToWorld(instant = false) {
     const app = this.app;
+    this.cameraBox = null;
     if (instant || reducedMotion()) { app.stopCamera(); app.svg.call(app.zoom.transform, d3.zoomIdentity); return true; }
     return app.animateTo(d3.zoomIdentity, { isBack: true, duration: 1500 });
   }
@@ -568,6 +617,18 @@ export class Story {
     const k = Math.max(1, Math.min(app.cfg.camera.maxScale, Math.min(aw / (x1 - x0), ah / (y1 - y0))));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     return d3.zoomIdentity.translate(ins.left + aw / 2 - k * cx, ins.top + ah / 2 - k * cy).scale(k);
+  }
+
+  onResize() {
+    if (!this.active && !this.overlays.length) return;
+    const app = this.app;
+    if (this.active && this.cameraBox && !app.state.flying) {
+      const T = this.boxTransform(this.cameraBox);
+      if (T) { app.stopCamera(); app.svg.call(app.zoom.transform, T); }
+    }
+    for (const o of this.overlays) o.reproject?.();
+    this.placePin();
+    this.placeTags();
   }
 
   pin(beat) {
@@ -611,50 +672,76 @@ export class Story {
     });
     if (!kept.length) return null;
     const shape = { type: 'Feature', properties: feature.properties, geometry: { type: 'MultiPolygon', coordinates: kept } };
-    const d = app.path(shape);
     const at = spec.origin || feature.properties.label || d3.geoCentroid(shape);
+    // Everything projected lives in `geo`, rebuilt by reproject() after a resize; the reveal
+    // reads geo.R on every tick, so a disc still growing keeps growing on the new map.
+    const pad = 20;
+    const measure = () => {
+      const d = app.path(shape);
+      const [[x0, y0], [x1, y1]] = app.path.bounds(shape);
+      const origin = app.projection(at) || app.path.centroid(shape);
+      const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) * 1.2 + 8;
+      return { d, box: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad], origin, R };
+    };
+    let geo = measure();
     const wrap = this.group.append('g').attr('class', 'story-overlay').attr('data-beat', beat.id).attr('data-unit', spec.unit);
     const label = spec.label || feature.properties.name;
     if (spec.keep) {
-      const rim = wrap.append('path').attr('class', 'story-keep').attr('d', d).attr('fill', 'none').style('opacity', 0);
-      this.overlays.push({ wrap, mask: null, beat });
+      const rim = wrap.append('path').attr('class', 'story-keep').attr('d', geo.d).attr('fill', 'none').style('opacity', 0);
+      this.overlays.push({ wrap, mask: null, beat, reproject() { geo = measure(); rim.attr('d', geo.d); } });
       return {
         at, label,
         reveal(ms) { rim.transition('story').duration(ms).style('opacity', 1); },
         settle() { rim.interrupt('story').style('opacity', 1); },
       };
     }
-    const [[x0, y0], [x1, y1]] = app.path.bounds(shape);
-    const origin = app.projection(at) || app.path.centroid(shape);
-    const R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - origin[0], y - origin[1]))) * 1.2 + 8;
     const id = `story-mask-${beat.id}-${++this.serial}`;
     const defs = app.svg.select('defs');
-    const pad = 20;
-    const disc = defs.append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse')
-      .attr('x', x0 - pad).attr('y', y0 - pad).attr('width', x1 - x0 + 2 * pad).attr('height', y1 - y0 + 2 * pad)
-      .append('circle').attr('cx', origin[0]).attr('cy', origin[1]).attr('r', 0).attr('fill', 'url(#history-spread-disc)');
+    // mask-type alpha: a white disc with a soft alpha edge (same picture, no luminance pass).
+    const mask = defs.append('mask').attr('id', id).attr('class', 'story-mask').attr('maskUnits', 'userSpaceOnUse').style('mask-type', 'alpha');
+    const disc = mask.append('circle').attr('r', 0).attr('fill', 'url(#history-spread-disc)');
+    const placeMask = () => {
+      const [x, y, w, h] = geo.box;
+      mask.attr('x', x).attr('y', y).attr('width', w).attr('height', h);
+      disc.attr('cx', geo.origin[0]).attr('cy', geo.origin[1]);
+    };
+    placeMask();
     const body = wrap.append('g').attr('mask', `url(#${id})`);
+    // Once the disc covers the shape (its opaque core reaches past every corner of the bounds)
+    // the mask changes nothing: drop it, so a settled overlay paints as a plain path (47 masked
+    // groups made every camera frame over Africa re-rasterise 47 masks).
+    let masked = true;
+    const unmask = () => { masked = false; body.attr('mask', null); mask.remove(); };
     // paint "independent": the shape is drawn as an independent state whatever its status in
     // the frame it was taken from (Saint-Domingue's 1763 outline for Haiti in 1804).
     const paint = spec.paint ?? beat.paint;
     const independent = paint === 'independent' || feature.properties.status === 'independent';
     const fill = independent ? app.theme.palette?.independent || '#f4ecd6' : history.fill(feature.properties);
-    body.append('path').attr('class', 'story-fill').attr('d', d).attr('fill', fill);
+    const washPath = body.append('path').attr('class', 'story-fill').attr('d', geo.d).attr('fill', fill);
     const settler = paint === 'independent' ? !!spec.settler : history.isSettler(feature.properties, frame);
-    const hatch = settler ? body.append('path').attr('class', 'story-settler history-settler').attr('d', d)
+    const hatch = settler ? body.append('path').attr('class', 'story-settler history-settler').attr('d', geo.d)
       .attr('fill', 'url(#pat-settler)').style('filter', frame.snapshotDate < '1914' ? 'grayscale(1)' : null).style('opacity', 0) : null;
-    const rim = wrap.append('path').attr('class', 'story-rim').attr('d', d).attr('fill', 'none')
-      .attr('filter', 'url(#history-glow)').style('opacity', 0);
-    this.overlays.push({ wrap, mask: defs.select(`#${id}`), beat });
+    // Rims share one glow filter (one group above every overlay wash) instead of one each.
+    const rim = this.rimLayer().append('path').attr('class', 'story-rim').attr('d', geo.d).attr('fill', 'none')
+      .attr('data-beat', beat.id).attr('data-unit', spec.unit).style('opacity', 0);
+    const reproject = () => {
+      geo = measure();
+      for (const node of [washPath, hatch, rim]) node?.attr('d', geo.d);
+      if (masked) placeMask();
+    };
+    this.overlays.push({ wrap, mask, rim, beat, reproject });
     return {
       at, label,
       reveal(ms) {
-        disc.transition('story').duration(ms).ease(d3.easeCubicInOut).attr('r', R);
+        if (!ms) { this.settle(); return; }
+        disc.transition('story').duration(ms).ease(d3.easeCubicInOut)
+          .tween('r', function () { return t => this.setAttribute('r', geo.R * t); }).on('end', unmask);
         hatch?.transition('story').delay(ms * 0.55).duration(ms * 0.45).style('opacity', 1);
         rim.transition('story').delay(ms * 0.7).duration(ms * 0.3).style('opacity', 1);
       },
       settle() {
-        disc.interrupt('story').attr('r', R);
+        disc.interrupt('story');
+        unmask();
         hatch?.interrupt('story').style('opacity', 1);
         rim.interrupt('story').style('opacity', 1);
       },
@@ -674,20 +761,47 @@ export class Story {
     node.className = `story-tag${keep === 'home' ? ' is-home' : keep ? ' is-keep' : ''}`;
     node.setAttribute('aria-hidden', 'true');
     node.textContent = text;
+    node.__lonlat = lonlat;
     node.style.left = `${stage.left - root.left + t.applyX(p[0])}px`;
     node.style.top = `${stage.top - root.top + t.applyY(p[1])}px`;
     this.layer.append(node);
     requestAnimationFrame(() => node.classList.add('is-on'));
   }
 
+  // Tags back on their map points (after a resize or a camera change).
+  placeTags() {
+    const app = this.app;
+    const tags = this.layer.querySelectorAll('.story-tag');
+    if (!tags.length) return;
+    const t = app.transform || d3.zoomIdentity;
+    const stage = app.el.stage.getBoundingClientRect(), root = app.root.getBoundingClientRect();
+    for (const node of tags) {
+      const p = node.__lonlat && app.projection(node.__lonlat);
+      if (!p) continue;
+      node.style.left = `${stage.left - root.left + t.applyX(p[0])}px`;
+      node.style.top = `${stage.top - root.top + t.applyY(p[1])}px`;
+    }
+  }
+
   clearTags() { this.layer.querySelectorAll('.story-tag').forEach(n => n.remove()); }
+
+  // The shared rim group (one glow filter for every overlay rim), kept above the washes.
+  rimLayer() {
+    if (!this.rims?.node()?.isConnected) {
+      this.rims = this.group.append('g').attr('class', 'story-rims').attr('filter', 'url(#history-glow)');
+    }
+    this.group.node().append(this.rims.node());
+    return this.rims;
+  }
 
   fadeOverlays(ms) {
     const list = this.overlays;
     this.overlays = [];
-    for (const { wrap, mask } of list) {
-      if (!ms) { wrap.remove(); mask?.remove(); continue; }
-      wrap.transition('story-out').duration(ms).style('opacity', 0).on('end', () => { wrap.remove(); mask?.remove(); });
+    for (const { wrap, mask, rim } of list) {
+      const drop = () => { wrap.remove(); rim?.remove(); mask?.remove(); };
+      if (!ms) { wrap.interrupt('story-out'); rim?.interrupt('story'); drop(); continue; }
+      rim?.interrupt('story').transition('story-out').duration(ms).style('opacity', 0);
+      wrap.transition('story-out').duration(ms).style('opacity', 0).on('end.drop', drop).on('interrupt.drop', drop);
     }
   }
 

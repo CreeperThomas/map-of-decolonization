@@ -43,11 +43,19 @@
   background-color: var(--paper);
   background-image: radial-gradient(ellipse at 50% 46%, rgba(255,250,236,.55) 0%, rgba(255,250,236,0) 55%, rgba(120,84,40,.12) 100%), var(--pl-paper-soft);
   --pl-sea-t: 1s ease-in-out;
-  transition: --pl-sea-0 var(--pl-sea-t), --pl-sea-1 var(--pl-sea-t), --pl-sea-2 var(--pl-sea-t), --pl-shelf-w var(--pl-sea-t), --pl-shelf-n var(--pl-sea-t),
+  --pl-sea-tr: --pl-sea-0 var(--pl-sea-t), --pl-sea-1 var(--pl-sea-t), --pl-sea-2 var(--pl-sea-t), --pl-shelf-w var(--pl-sea-t), --pl-shelf-n var(--pl-sea-t),
     --pl-grat var(--pl-sea-t), --pl-sea-ink var(--pl-sea-t), --pl-sea-halo var(--pl-sea-t), --pl-sea-ink-v var(--pl-sea-t), --pl-sea-halo-v var(--pl-sea-t);
 }
-.mod-app[data-theme="plate"].pl-sea-instant, .mod-app[data-theme="plate"].is-scrubbing { transition: none; }
-@media (prefers-reduced-motion: reduce) { .mod-app[data-theme="plate"] { transition: none; } }
+/* The sea colours ease with each year change on the few nodes that read them (stops, graticule,
+   shelves, sea names, degree numbers), not on the app root: an inherited property animating on
+   the root restyled every node of the page on every frame of a frame switch (~22 ms a frame). */
+[data-theme="plate"] :is(.pl-sea-stop-0, .pl-sea-stop-1, .pl-sea-stop-2, .mod-graticule, .pl-shelf, .pl-degrees text) { transition: var(--pl-sea-tr); }
+.mod-app[data-theme="plate"]:is(.pl-sea-instant, .is-scrubbing) :is(.pl-sea-stop-0, .pl-sea-stop-1, .pl-sea-stop-2, .mod-graticule, .pl-shelf, .pl-degrees text) { transition: none; }
+.mod-app[data-theme="plate"]:is(.pl-sea-instant, .is-scrubbing) .pl-sea-label { transition: fill .45s ease, stroke .45s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-app[data-theme="plate"] :is(.pl-sea-stop-0, .pl-sea-stop-1, .pl-sea-stop-2, .mod-graticule, .pl-shelf, .pl-degrees text) { transition: none; }
+  .mod-app[data-theme="plate"] .pl-sea-label { transition: fill .45s ease, stroke .45s ease; }
+}
 [data-theme="plate"] button:focus { outline: none; }
 [data-theme="plate"] button:focus-visible:not(.is-pointer-focus) { outline: 1.5px solid var(--carmine); outline-offset: 3px; }
 
@@ -143,7 +151,7 @@
   font-family: var(--f-fell); font-style: italic; text-anchor: middle; dominant-baseline: middle; letter-spacing: .18em;
   font-size: min(calc(var(--fs) * 1px), calc(var(--inv-k, 1) * 14px));
   fill: var(--pl-sea-ink); paint-order: stroke; stroke: var(--pl-sea-halo); stroke-width: .26em; stroke-linejoin: round;
-  opacity: clamp(0, calc((var(--k, 1) - 1.45) * .55), .95); transition: fill .45s ease, stroke .45s ease;
+  opacity: clamp(0, calc((var(--k, 1) - 1.45) * .55), .95); transition: fill .45s ease, stroke .45s ease, var(--pl-sea-tr);
 }
 [data-theme="plate"] .pl-sea-label.is-ocean { letter-spacing: .3em; opacity: clamp(0, calc(1.5 - var(--k, 1) * .42), .9); }
 /* names switch to the veiled ink only where the veil is drawn (the Act I source layer hides it) */

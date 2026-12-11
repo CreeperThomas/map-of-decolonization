@@ -430,8 +430,7 @@ export class MapApp {
   onZoom(t) {
     this.transform = t;
     this.viewport.attr('transform', t);
-    this.root.style.setProperty('--k', t.k.toFixed(3));
-    this.root.style.setProperty('--inv-k', (1 / t.k).toFixed(4));
+    this.setZoomVars(t.k);
     const minArea = this.cfg.labels.minArea;
     this.labelSel.attr('transform', d => d.xy ? `translate(${t.applyX(d.xy[0])},${t.applyY(d.xy[1])})` : null)
       .classed('is-big-enough', d => d.kind !== 'country' || (d.area || 0) * t.k * t.k > minArea * 400);
@@ -439,6 +438,28 @@ export class MapApp {
     if (this.state.cardId) this.positionCard();
     if (this.theme.onZoom) this.theme.onZoom(t, this.ctx());
     this.history?.positionLabels();
+  }
+
+  // --k / --inv-k (CSS zoom vars). Written on the app root, an inherited custom property
+  // restyles every node of the page (3 000+ map paths and labels, ~18 ms a frame in a flight).
+  // Each frame they go only to the map layers that may read them (the direct children of the
+  // viewport and the overlay, minus the big layers that never do); the root copy follows once
+  // the motion pauses, for any other reader.
+  setZoomVars(k) {
+    const K = k.toFixed(3), inv = (1 / k).toFixed(4);
+    const skip = '.history-shapes, .history-labels, .story-overlays, .layer-land, .layer-settler, .layer-labels, .layer-markers';
+    for (const parent of [this.viewport.node(), this.overlay.node()]) {
+      for (const node of parent.children) {
+        if (node.matches(skip)) continue;
+        node.style.setProperty('--k', K);
+        node.style.setProperty('--inv-k', inv);
+      }
+    }
+    clearTimeout(this.zoomVarTimer);
+    this.zoomVarTimer = setTimeout(() => {
+      this.root.style.setProperty('--k', K);
+      this.root.style.setProperty('--inv-k', inv);
+    }, 160);
   }
 
   regionTransform(regionId, focusLonLat) {
