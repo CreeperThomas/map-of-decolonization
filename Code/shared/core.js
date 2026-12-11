@@ -9,6 +9,7 @@ import {
 } from './demo-data.js';
 import { HistoricalMap } from './historical-map.js';
 import { Story } from './story.js';
+import { TradeLayer } from './act2.js';
 
 const d3 = window.d3;
 const topojson = window.topojson;
@@ -113,13 +114,16 @@ export class MapApp {
     this.regions = REGIONS.map(r => ({ ...r, countries: this.countries.filter(c =>
       r.overview ? REGION_GROUPS[r.overview].includes(c.historyRegion) : (r.legacy ? c.region : c.historyRegion) === r.id) }));
     this.regionById = new Map(this.regions.map(r => [r.id, r]));
-    this.events = EVENTS;
-    this.eventById = new Map(EVENTS.map(e => [e.id, e]));
+    // Act II (act2.js): the author's trade data and story; its entries replace the demo events.
+    this.trade = init.trade?.countries ? new TradeLayer(this, init.trade, init.act2Story) : null;
+    this.events = this.trade?.events.length ? this.trade.events : EVENTS;
+    this.eventById = new Map(this.events.map(e => [e.id, e]));
 
     // A plain link opens at the start of the story (Act I, 1763); an explicit ?year= wins,
     // and Act II without a year opens at its first frame (1960).
     const act = init.act === 2 ? 2 : 1;
-    const year = KEYFRAMES.some(k => k.year === +init.year) ? +init.year : (act === 2 ? ACT2_START : KEYFRAMES[0].year);
+    const startFrames = act === 2 && this.trade ? this.trade.frames : KEYFRAMES;
+    const year = startFrames.some(k => k.year === +init.year) ? +init.year : (act === 2 ? ACT2_START : KEYFRAMES[0].year);
     this.state = { act, year, view: 'world', regionId: null, cardId: null, flying: false, playing: false };
     this.playToken = 0;
     if (this.state.act === 2 && this.state.year < ACT2_START) this.state.year = ACT2_START;
@@ -150,6 +154,8 @@ export class MapApp {
     }
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    // Act II layer (act2.js): readout, territory marks, story; placed on the fitted projection.
+    this.trade?.mount();
 
     if (init.region && this.regionById.has(init.region)) {
       if (init.fly) setTimeout(() => this.flyToRegion(init.region, null), 450);
@@ -893,8 +899,8 @@ export class MapApp {
   }
 
   // ── Colours & legend ───────────────────────────────────────────────────────
-  colorFor(c, act) {
-    const st = statusFor(c, act);
+  colorFor(c, act, year = this.state.year) {
+    const st = act === 2 && this.trade ? this.trade.status(c, year) : statusFor(c, act);
     const P = this.theme.palette || {};
     if (this.theme.fill) { const f = this.theme.fill(c, st, act, this.ctx()); if (f) return { st, fill: f }; }
     let fill;
@@ -904,18 +910,19 @@ export class MapApp {
       else if (st.kind === 'other') fill = P.other;
       else fill = P.independent;
     } else {
-      if (st.kind === 'share') fill = P.trade(st.value);
+      if (st.kind === 'share') fill = st.bin && P.tradeBin ? P.tradeBin(st.bin) : P.trade(st.value);
       else if (st.kind === 'zero') fill = P.zero;
+      else if (st.kind === 'before') fill = P.before || P.na;
       else if (st.kind === 'nodata') fill = P.nodata || 'url(#pat-nodata)';
       else fill = P.na;
     }
     return { st, fill };
   }
 
-  applyColors() {
+  applyColors(year = this.state.year) {
     const act = this.state.act;
     this.landSel.each((d, i, nodes) => {
-      const { st, fill } = this.colorFor(d, act);
+      const { st, fill } = this.colorFor(d, act, year);
       d.status = st;
       const n = nodes[i];
       n.style.fill = fill;
@@ -923,6 +930,7 @@ export class MapApp {
       n.dataset.power = st.power || '';
     });
     this.root.dataset.act = act;
+    if (this.theme.onColors) this.theme.onColors(act, year, this.ctx());
   }
 
   // Phone, Act II in a region: an open legend (often carried over from Act I) would cover the
@@ -1068,6 +1076,9 @@ export class MapApp {
     if (act === 2 && inFinale) { this.state.year = ACT2_START; this.act1Return = null; }
     if (act === 1 && this.act1Return != null && this.state.year === ACT2_START) this.state.year = this.act1Return;
     if (act === 1) this.act1Return = null;
+    // A year the new act has no frame for (Act II's 2008 in Act I) goes to the frame before it.
+    const fr = this.frames();
+    if (!fr.some(k => k.year === this.state.year)) this.state.year = (fr.filter(k => k.year <= this.state.year).pop() || fr[0]).year;
     this.applyColors();
     this.renderLegend();
     this.buildTicks();
@@ -1078,7 +1089,10 @@ export class MapApp {
   }
 
   // ── Timeline ───────────────────────────────────────────────────────────────
-  frames() { return this.state.act === 2 ? KEYFRAMES.filter(k => k.year >= ACT2_START) : KEYFRAMES; }
+  frames() {
+    if (this.state.act !== 2) return KEYFRAMES;
+    return this.trade ? this.trade.frames : KEYFRAMES.filter(k => k.year >= ACT2_START);
+  }
 
   buildTimeline() {
     this.buildTicks();
@@ -1122,7 +1136,7 @@ export class MapApp {
 
   buildTicks() {
     const f = this.frames();
-    this.el.ticks.innerHTML = f.map((k, i) => `<button type="button" class="mod-tick${k.year === SCENE_YEAR ? ' is-scene' : ''}" data-year="${k.year}" style="left:${(i / (f.length - 1)) * 100}%"><span class="mod-tick-mark"></span><span class="mod-tick-label">${k.label}</span></button>`).join('');
+    this.el.ticks.innerHTML = f.map((k, i) => `<button type="button" class="mod-tick${k.year === SCENE_YEAR ? ' is-scene' : ''}${k.minor ? ' is-minor' : ''}" data-year="${k.year}" style="left:${(i / (f.length - 1)) * 100}%"><span class="mod-tick-mark"></span><span class="mod-tick-label">${k.label}</span></button>`).join('');
     // Pointer input on ticks is handled by the track (so drags can start on a tick);
     // keyboard activation of a tick button still selects its year.
     this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) { this.stop(); this.setYear(+b.dataset.year); } }));
@@ -1133,6 +1147,8 @@ export class MapApp {
   setYear(year) {
     if (year === this.state.year) return;
     this.state.year = year;
+    // Act II with real data changes with the year (the demo layer did not).
+    if (this.state.act === 2 && this.trade) this.applyColors();
     this.updateChrome();
     this.emit('year', { year });
   }
@@ -1276,7 +1292,8 @@ export class MapApp {
   // (also after a pause or a card). Act II at Present starts again from 1960.
   play() {
     if (this.story?.shouldRun()) { this.story.start(); return; }
-    if (this.story?.active) return;
+    if (this.trade?.story?.shouldRun()) { this.trade.story.start(); return; }
+    if (this.story?.active || this.trade?.story?.active) return;
     clearTimeout(this.playTimer);
     const token = ++this.playToken;
     this.playFrom = this.state.year;
@@ -1343,7 +1360,7 @@ export class MapApp {
 
   updateChrome() {
     const s = this.state;
-    const f = KEYFRAMES.find(k => k.year === s.year);
+    const f = this.frames().find(k => k.year === s.year) || KEYFRAMES.find(k => k.year === s.year);
     this.el.year.textContent = f ? f.label : s.year;
     this.el.yearKicker.textContent = ACTS[s.act].short;
     this.el.yearAct.textContent = ACTS[s.act].title;
@@ -1384,7 +1401,10 @@ export async function boot(root) {
   const cssLoaded = new Promise(r => { link.onload = r; link.onerror = r; });
   document.head.appendChild(link);
   const noHistory = params.get('history') === '0';
-  const [mod, topo, history, story] = await Promise.all([
+  // ?trade=0 (or ?history=0) keeps the demo trade layer in Act II.
+  const noTrade = noHistory || params.get('trade') === '0';
+  const json = file => fetch(new URL(`../data/${file}`, import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [mod, topo, history, story, trade, act2Story] = await Promise.all([
     import(new URL('theme.js', base).href),
     fetch(new URL('../data/world.topo.json', import.meta.url)).then(r => r.json()),
     // ?history=0 keeps the demo layer in every year (engine flow tests, comparison).
@@ -1395,6 +1415,8 @@ export async function boot(root) {
     noHistory || params.get('story') === '0' ? null : fetch(new URL('../data/act1-story.json', import.meta.url))
       .then(response => response.ok ? response.json() : null)
       .catch(() => null),
+    noTrade ? null : json('act2-trade.json'),
+    noTrade ? null : json('act2-story.json'),
     cssLoaded,
   ]);
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
@@ -1407,6 +1429,8 @@ export async function boot(root) {
     fly: params.get('fly') === '1',
     history,
     story,
+    trade,
+    act2Story,
     // The opening plays only on a plain link (no year, region or act) and not with ?intro=0.
     intro: !params.has('year') && !params.has('region') && !params.has('act') && params.get('intro') !== '0',
   });

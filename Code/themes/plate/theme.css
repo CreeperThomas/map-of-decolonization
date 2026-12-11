@@ -410,3 +410,68 @@
 [data-theme="plate"] .mod-card.is-sheet .pl-close { width: 44px; height: 44px; top: 8px; right: 8px; }
 [data-theme="plate"] .mod-card.is-sheet .pl-kicker { padding-right: 52px; min-height: 28px; }
 [data-theme="plate"] .mod-card.is-sheet .pl-title { padding-right: 40px; }
+
+/* ── Act II with the author's data (act2.js, 2026-12-10) ──────────────────── */
+/* the demo stamp does not apply; the scene note names the source */
+.mod-app[data-theme="plate"].has-trade[data-act="2"] .mod-demo-badge { display: none !important; }
+/* recolouring follows the year counter in the story, so the wash changes a little faster */
+.mod-app[data-theme="plate"].has-trade[data-act="2"] .country { transition: fill .45s ease, stroke .8s ease; }
+[data-theme="plate"] .pl-before-dot { fill: rgba(42,31,22,.42); }
+[data-theme="plate"] .pl-before-dots circle { fill: rgba(42,31,22,.5); }
+/* timeline: 1975 and 1991 are passing nodes */
+[data-theme="plate"] .mod-tick.is-minor .mod-tick-mark { height: 8px; margin-top: 10px; }
+[data-theme="plate"] .mod-tick.is-minor:not(.is-current) .mod-tick-label { font-size: calc(var(--t-note) * .92); opacity: .78; }
+[data-theme="plate"] .mod-timeline[data-count="5"] .mod-track-rail { background-image: repeating-linear-gradient(90deg, var(--ink) 0 25%, transparent 25% 50%); }
+
+/* legend: six classes in one row, then the other states in two columns */
+[data-theme="plate"] .a2-bins { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 2px; }
+[data-theme="plate"] .a2-bin { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--f-std); font-size: calc(var(--t-note) * .92); line-height: 1.1; text-align: center; white-space: nowrap; }
+[data-theme="plate"] .a2-bin .lg-swatch svg { width: 34px; height: 14px; }
+[data-theme="plate"] .a2-states { display: grid; grid-template-columns: 1fr 1fr; }
+[data-theme="plate"] .a2-states .a2-nsgt-key { grid-column: 1 / -1; }
+[data-theme="plate"] .a2-former-list { gap: 3px 10px; }
+[data-theme="plate"] .a2-former-list li { gap: 4px; }
+[data-theme="plate"] .a2-chip { display: inline-block; width: 8px; height: 8px; border: .75px solid var(--ink); }
+.mod-app[data-theme="plate"].is-narrow .a2-bin .lg-swatch svg { width: 100%; }
+
+/* hover readout: the country, its share that year, the region it opens */
+[data-theme="plate"] .a2-tip { position: absolute; left: 0; top: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .12s ease;
+  display: flex; flex-direction: column; gap: 1px; max-width: 340px; padding: 4px 12px 6px;
+  background-color: var(--panel); background-image: var(--pl-paper); border: 1px solid var(--ink); box-shadow: var(--rule), var(--lift); }
+[data-theme="plate"] .a2-tip.is-on { opacity: 1; }
+[data-theme="plate"] .a2-tip b { font-family: var(--f-sc); font-weight: 400; font-size: var(--t-body); letter-spacing: .12em; color: var(--ink); }
+[data-theme="plate"] .a2-tip-line { font-family: var(--f-std); font-size: var(--t-note); color: var(--ink); line-height: 1.3; }
+[data-theme="plate"] .a2-tip-hint { font-family: var(--f-fell); font-style: italic; font-size: var(--t-note); color: var(--carmine); }
+[data-theme="plate"] .a2-tip-hint:empty { display: none; }
+.mod-app[data-theme="plate"].has-trade[data-act="2"] .pl-tip { display: none; }
+.mod-app[data-theme="plate"].is-narrow .a2-tip { display: none; }
+
+/* Non-Self-Governing Territories (UN list, 2025): carmine rings at constant screen size */
+[data-theme="plate"] .a2-nsgt { display: none; pointer-events: none; }
+.mod-app[data-theme="plate"].has-trade[data-act="2"][data-year="2025"] .a2-nsgt { display: inline; }
+[data-theme="plate"] .a2-nsgt-mark { pointer-events: visiblePainted; }
+[data-theme="plate"] .a2-nsgt-halo { r: calc(var(--inv-k, 1) * 7px); fill: rgba(255,247,226,.55); }
+[data-theme="plate"] .a2-nsgt-ring { r: calc(var(--inv-k, 1) * 5px); fill: none; stroke: var(--carmine); stroke-width: calc(var(--inv-k, 1) * 1.6px); }
+[data-theme="plate"] .a2-nsgt-dot { r: calc(var(--inv-k, 1) * 1.7px); fill: var(--carmine); }
+.a2-nsgt-key .a2-nsgt-ring { fill: none; stroke: var(--carmine); stroke-width: 1.4; }
+.a2-nsgt-key .a2-nsgt-dot { fill: var(--carmine); }
+.mod-app[data-theme="plate"].is-a2-territories .a2-nsgt-mark { animation: a2-nsgt-in .7s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i) * 70ms); }
+.mod-app[data-theme="plate"].is-a2-territories .a2-nsgt-ring { animation: a2-nsgt-pulse 2.4s ease-in-out 1.4s 3; }
+@keyframes a2-nsgt-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes a2-nsgt-pulse { 50% { stroke-width: calc(var(--inv-k, 1) * 3px); } }
+
+/* story outlines (2008: the countries at 25 % and over; 2025: the settler-colonial states) */
+[data-theme="plate"] .a2-outline { fill: none; stroke: var(--carmine); stroke-width: calc(var(--inv-k, 1) * 2px); stroke-linejoin: round; vector-effect: none;
+  paint-order: stroke; animation: a2-outline-in .6s ease both; }
+[data-theme="plate"] .a2-outlines.is-named .a2-outline { stroke-dasharray: calc(var(--inv-k, 1) * 5px) calc(var(--inv-k, 1) * 3px); }
+@keyframes a2-outline-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* while the Act II story runs, its numbered entries stay out of the way */
+.mod-app[data-theme="plate"].is-act2-story .layer-markers { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.mod-app.is-act2-story .story-overview .story-title[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mod-app[data-theme="plate"].is-a2-territories :is(.a2-nsgt-mark, .a2-nsgt-ring), [data-theme="plate"] .a2-outline { animation: none; }
+}
+.a2-story-layer .story-tag.is-keep.is-flip, .a2-story-layer .story-tag.is-keep.is-flip.is-on { transform: translate(calc(-100% - 8px), -50%); }
+[data-theme="plate"] .a2-states .a2-before-key { grid-column: 1 / -1; }

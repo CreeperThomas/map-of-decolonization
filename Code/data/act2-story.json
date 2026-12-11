@@ -1,0 +1,379 @@
+{
+ "_note": "Act II story mode (shared/act2.js). Card titles and body text are the author's, copied verbatim from the author's draft (Section III: Act II and Section IV: End, pasted 2026-12-10); do not correct them here, ask the author. Everything else is display structure (AI-assisted): kicker lines, camera boxes [west, south, east, north], pins, tags (country ids whose share for the year on screen is printed beside them), outlines, map notes, entries (the numbered marks that reopen a card after the story) and the territory list. Play on 1960 in Act II runs the beats in order: the year counter runs to each beat's `year` while the map is recoloured year by year from data/act2-trade.json (holding briefly on the timeline nodes), the card is read (readMs, about 240 ms a word, Continue skips), then a beat with `to` runs on to that year. The ending panel closes the act at 2025 and the map unlocks.",
+ "start": 1960,
+ "end": 2025,
+ "frames": [
+  {
+   "year": 1960
+  },
+  {
+   "year": 1975,
+   "minor": true
+  },
+  {
+   "year": 1991,
+   "minor": true
+  },
+  {
+   "year": 2008
+  },
+  {
+   "year": 2025
+  }
+ ],
+ "timing": {
+  "eraMs": 4200,
+  "yearMs": 280,
+  "nodeMs": 1300,
+  "changeMs": 2600,
+  "afterMs": 3000
+ },
+ "opening": {
+  "era": {
+   "kicker": "Act II",
+   "year": "1960 – 2025",
+   "subtitle": "Is It Over?"
+  },
+  "overview": {
+   "kicker": "Act II · Trade Dependence",
+   "title": "Is It Over?",
+   "body": [
+    "By 2025, as you can see, almost every former colony on the map has become a sovereign state. However, gaining political independence doesn’t mean achieving economic independence. Now, let us look at the map from another perspective. This time the map shows how much of the proportion of each country’s exports still went to its former colonizer. The darker the color, the greater the country’s reliance on its former colonizer as an export market. This distinction between political independence and economic dependence has been widely discussed in post-colonial studies. Like Ania Loomba writes, a country \"may be both postcolonial (in the sense of being formally independent) and neocolonial (in the sense of remaining economically and/or culturally dependent) at the same time\" (Loomba 25)."
+   ],
+   "readMs": 30000
+  }
+ },
+ "beats": [
+  {
+   "id": "ghana",
+   "year": 1960,
+   "kicker": "1957 – 1966 · West Africa",
+   "title": "Ghana and Nkrumah, 1957–1966",
+   "body": [
+    "On March 6, 1957, under the leadership of prime minister Kwame Nkrumah, Ghana became one of the first colonies in sub-Saharan Africa to win independence. However, its colonial economic structure persisted. In 1960, 31% of Ghana’s exports still went to Britain (\"International Trade in Goods\"; Osmond 4), as indicated by its dark shade on the map. Moreover, during Ghana’s independence, two British banks accounted for approximately 90% of Ghana’s banking business (Esseks 59). Ghana remained economically dependent on its former colonizer in both trade and finance sector.",
+    "In 1965 Nkrumah published Neo-Colonialism: The Last Stage of Imperialism. And in the following year, in February 1966, he was overthrown in a military coup. Nkrumah defined a neo-colonial state as one that \"is, in theory, independent and has all the outward trappings of international sovereignty. In reality its economic system and thus its political policy is directed from outside\" (Nkrumah ix)."
+   ],
+   "camera": [
+    -9.5,
+    3.5,
+    6.5,
+    13.5
+   ],
+   "origin": [
+    -0.19,
+    5.56
+   ],
+   "originLabel": "Accra",
+   "tags": [
+    "GHA"
+   ],
+   "entry": {
+    "region": "west-africa",
+    "at": [
+     -0.19,
+     5.56
+    ],
+    "short": "Ghana and Nkrumah",
+    "date": "1957 – 1966",
+    "place": "Accra, Ghana"
+   },
+   "readMs": 36000
+  },
+  {
+   "id": "resolution-1514",
+   "year": 1960,
+   "kicker": "14 December 1960 · United Nations",
+   "title": "The Resolution 1514, 1960",
+   "body": [
+    "On December 14, 1960, the United Nations General Assembly approved the Declaration on the Granting of Independence to Colonial Countries and Peoples, 89 votes agreement to none, with nine states abstained (including Britain, France, Belgium, Portugal and Spain) (United Nations Digital Library). Formally declaring that “all peoples have the right to self-determination” (United Nations, General Assembly, art. 2)."
+   ],
+   "camera": null,
+   "origin": [
+    -73.97,
+    40.75
+   ],
+   "originLabel": "UN General Assembly · New York",
+   "entry": {
+    "region": "north-america",
+    "at": [
+     -73.97,
+     40.75
+    ],
+    "short": "Resolution 1514",
+    "date": "14 December 1960",
+    "place": "UN General Assembly, New York"
+   },
+   "readMs": 20000
+  },
+  {
+   "id": "cfa-franc",
+   "year": 1965,
+   "kicker": "1945 – today · West and Central Africa",
+   "title": "The CFA Franc and the Franc Zone, 1945-",
+   "body": [
+    "The CFA franc, a currency created by France in 1945, remained the currency of most of France’s former colonies in West and Central Africa after independence. Originally pegged to the French franc and to the euro by 1999, with convertibility guaranteed by the French Treasury (Banque de France). On the map, the franc zone is among the darkest areas: in 1965, 81% of Senegal's exports are toward France (“International Trade in Goods”), similarly with Niger, Benin, Cameroon, and Gabon, where around half of exports are toward France. Although 2019 monetary reform removed the requirement for West African member states to deposit half of their foreign exchange reserves with the French Treasury, fourteen African countries still use the CFA franc until today (Banque de France)."
+   ],
+   "camera": [
+    -19,
+    -7,
+    24,
+    21
+   ],
+   "tags": [
+    "SEN",
+    "NER",
+    "BEN",
+    "CMR",
+    "GAB"
+   ],
+   "entry": {
+    "region": "west-africa",
+    "at": [
+     -17.44,
+     14.69
+    ],
+    "short": "The CFA Franc",
+    "date": "1945 –",
+    "place": "Franc zone, West and Central Africa"
+   },
+   "readMs": 30000
+  },
+  {
+   "id": "transition-2008",
+   "year": 2008,
+   "kicker": "2008 · The world",
+   "title": "Transition of 2008",
+   "body": [
+    "By 2008 the median share has fallen to under 4 percent, and only 11 countries still send at least a quarter of their exports to their former colonizer (“International Trade in Goods”). Has the dependence ended? Or has it shifted to another way?"
+   ],
+   "camera": null,
+   "outline": "quarter",
+   "mapNote": "Outlined: the countries that sent at least 25% of their exports to their former colonial power in 2008.",
+   "readMs": 20000
+  },
+  {
+   "id": "niger-uranium",
+   "year": 2023,
+   "to": 2024,
+   "kicker": "1971 – 2025 · Niger",
+   "title": "Niger’s Uranium, 1971 - 2025",
+   "body": [
+    "Since 1971, a French company, Orano (named later in 2018), has mined uranium at Arlit in northern Niger to fuel France’s nuclear power plants (“Uranium in Niger”). In 2023, 44% of Niger’s exports still went to France (“International Trade in Goods”). After a military coup in July 2023, Niger’s new government expelled French troops (“Last Set of French Troops”). In 2025, it nationalized the Arlit mine (“Niger to Nationalise Uranium Mine”). On the map, over the decades, Niger was shaded as one of the darkest countries, then falling to almost 0 in 2024 (“Orano Suspends Operations”). This break came through a coup; unfortunately, it also left one of the world’s poorest countries, in a dispute with Orano over time (“Tribunal Decision Supports Orano”)."
+   ],
+   "camera": [
+    -5,
+    5,
+    21,
+    26
+   ],
+   "origin": [
+    7.39,
+    18.74
+   ],
+   "originLabel": "Arlit",
+   "tags": [
+    "NER"
+   ],
+   "entry": {
+    "region": "west-africa",
+    "at": [
+     7.39,
+     18.74
+    ],
+    "short": "Niger’s Uranium",
+    "date": "1971 – 2025",
+    "place": "Arlit, Niger"
+   },
+   "readMs": 29000
+  },
+  {
+   "id": "seventeen-territories",
+   "year": 2025,
+   "kicker": "2025 · Non-Self-Governing Territories",
+   "title": "Seventeen Territories, 2025",
+   "body": [
+    "More than 60 years after Resolution 1514, the UN still lists 17 Non-Self-Governing Territories: ten administered by Britain, three by the United States, two by France and one by New Zealand, and Western Sahara (“Non-Self-Governing Territories”). On the map, each one is marked, most islands are relatively small to spot on the Map.",
+    "In New Caledonia, voters rejected independence in three referendums (2018, 2020, 2021) (“New Caledonia Votes Against Independence”). However, the Kanak independence movement boycotted the final referendum, and in 2024 riots broke out over changes to who can vote (“Three Killed in Riots”).",
+    "Colonialism is not limited to these territories, as you might notice in map or the key corner left, countries such as United States, Canada, Australia, and New Zealand are shaded in both acts. These were often brought up as settler colonialism in scholarship. Although these countries gained independence, Indigenous struggle over land and sovereignty persist. As Patrick Wolfe argues, “invasion is a structure not an event” (388). Similarly, Tuck and Yang emphasize that decolonization requires the restoration of Indigenous land and life (1). For many Indigenous peoples, colonialism was never simply a chapter of history that ended with national independence."
+   ],
+   "camera": null,
+   "territories": true,
+   "outline": [
+    "USA",
+    "CAN",
+    "AUS",
+    "NZL"
+   ],
+   "places": [
+    {
+     "at": [
+      165.6,
+      -21.3
+     ],
+     "label": "New Caledonia"
+    }
+   ],
+   "mapNote": "Marked: the 17 territories on the UN list. Outlined: the four settler-colonial states named in the text.",
+   "entry": {
+    "region": "oceania",
+    "at": [
+     166.46,
+     -22.27
+    ],
+    "short": "Seventeen Territories",
+    "date": "2025",
+    "place": "New Caledonia and the UN list"
+   },
+   "readMs": 46000
+  }
+ ],
+ "ending": {
+  "kicker": "Map of Decolonization",
+  "title": "The End",
+  "body": [
+   "So… overall is colonialism over?",
+   "Across most of the map, formal colonial rule has ended. However, colonial power has not necessarily disappeared; its forms and mechanisms have changed. In settler colonial states, Indigenous communities still struggle over land and sovereignty. And some other territories have not even achieved full self-determination.",
+   "Perhaps the question is not simply whether colonialism has ended, but how its structures continue to shape the world we live in today.",
+   "As Robert Young asks, “In what ways are you still colonized?” (Young 32)"
+  ],
+  "readMs": 20000
+ },
+ "territories": [
+  {
+   "name": "Anguilla",
+   "power": "United Kingdom",
+   "at": [
+    -63.05,
+    18.22
+   ]
+  },
+  {
+   "name": "Bermuda",
+   "power": "United Kingdom",
+   "at": [
+    -64.75,
+    32.31
+   ]
+  },
+  {
+   "name": "British Virgin Islands",
+   "power": "United Kingdom",
+   "at": [
+    -64.62,
+    18.43
+   ]
+  },
+  {
+   "name": "Cayman Islands",
+   "power": "United Kingdom",
+   "at": [
+    -81.25,
+    19.31
+   ]
+  },
+  {
+   "name": "Falkland Islands (Malvinas)",
+   "power": "United Kingdom",
+   "at": [
+    -59.5,
+    -51.75
+   ]
+  },
+  {
+   "name": "Gibraltar",
+   "power": "United Kingdom",
+   "at": [
+    -5.35,
+    36.14
+   ]
+  },
+  {
+   "name": "Montserrat",
+   "power": "United Kingdom",
+   "at": [
+    -62.19,
+    16.74
+   ]
+  },
+  {
+   "name": "Pitcairn",
+   "power": "United Kingdom",
+   "at": [
+    -130.1,
+    -25.07
+   ]
+  },
+  {
+   "name": "Saint Helena",
+   "power": "United Kingdom",
+   "at": [
+    -5.72,
+    -15.95
+   ]
+  },
+  {
+   "name": "Turks and Caicos Islands",
+   "power": "United Kingdom",
+   "at": [
+    -71.8,
+    21.8
+   ]
+  },
+  {
+   "name": "American Samoa",
+   "power": "United States",
+   "at": [
+    -170.7,
+    -14.3
+   ]
+  },
+  {
+   "name": "Guam",
+   "power": "United States",
+   "at": [
+    144.79,
+    13.44
+   ]
+  },
+  {
+   "name": "United States Virgin Islands",
+   "power": "United States",
+   "at": [
+    -64.9,
+    18.34
+   ]
+  },
+  {
+   "name": "French Polynesia",
+   "power": "France",
+   "at": [
+    -149.4,
+    -17.6
+   ]
+  },
+  {
+   "name": "New Caledonia",
+   "power": "France",
+   "at": [
+    165.6,
+    -21.3
+   ]
+  },
+  {
+   "name": "Tokelau",
+   "power": "New Zealand",
+   "at": [
+    -171.85,
+    -9.2
+   ]
+  },
+  {
+   "name": "Western Sahara",
+   "power": null,
+   "at": [
+    -12.9,
+    24.2
+   ]
+  }
+ ]
+}

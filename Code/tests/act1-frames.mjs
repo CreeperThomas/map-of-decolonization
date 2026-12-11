@@ -1096,7 +1096,8 @@ try {
         await q.locator('.mod-app.is-ready').waitFor();
         check(tag, 'region menu names a combined region', await q.evaluate(() => document.querySelector('.mod-region-nav').selectedOptions[0].text) === 'Central & Southern Africa');
         // Act II in an Act I-only region: the combined region's events inside it are local.
-        await q.goto(`${base}/proto.html?theme=plate&act=2&region=central-africa`);
+        // Demo events (trade=0): the author's Act II entries have none in Central Africa.
+        await q.goto(`${base}/proto.html?theme=plate&act=2&region=central-africa&trade=0`);
         await q.locator('.mod-app.is-ready').waitFor(); await q.waitForFunction(() => !window.__mod.state.flying); await sleep(600);
         const ca = await q.evaluate(() => ({ local: [...document.querySelectorAll('.marker.is-local')].map(m => `${m.dataset.id}:${m.getAttribute('tabindex')}`),
           hint: document.querySelector('.mod-region-hint')?.textContent || '' }));
@@ -1220,7 +1221,8 @@ try {
         for (const [id, want] of [['north-africa', ['Algeria', 'Egypt']], ['central-africa', ['Chad', 'Angola']]]) {
           await q.goto(`${base}/proto.html?theme=plate&act=2&region=${id}`);
           await q.locator('.mod-app.is-ready').waitFor(); await q.waitForFunction(() => !window.__mod.state.flying); await sleep(900);
-          const names = await q.evaluate(() => [...document.querySelectorAll('.label-country')].filter(n => +getComputedStyle(n).opacity > 0.5).map(n => n.textContent));
+          // The name only: with the author's data a former colony's label also holds a chip whose <title> names the power.
+          const names = await q.evaluate(() => [...document.querySelectorAll('.label-country')].filter(n => +getComputedStyle(n).opacity > 0.5).map(n => (n.querySelector('text') || n).textContent));
           check(tag, `R4: Act II ${id} shows its country names`, want.every(n => names.includes(n)), JSON.stringify(names));
         }
         await q.goto(`${base}/proto.html?theme=plate&act=2&region=africa`);

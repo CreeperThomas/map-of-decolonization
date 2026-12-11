@@ -45,7 +45,7 @@ by copying the `camera` block of one and the `card` / `renderCard` / card CSS of
 |---|---|
 | `id`, `name`, `tagline` | identity |
 | `projection()` | returns a d3 projection (default `d3.geoEqualEarth()`), fitted to the world insets |
-| `palette` | `{ admin:{A..E}, home?:{A..E}, other, independent, trade(t∈[0,1]), zero, nodata?, na }` |
+| `palette` | `{ admin:{A..E}, home?:{A..E}, other, independent, trade(t∈[0,1]), tradeBin?(key '0'–'5'), zero, nodata?, before?, na }` — `tradeBin` colours the author's Act II classes, `before` the years before a country is counted |
 | `fill(country, status, act, ctx)` | optional override of a country fill; return falsy to fall back |
 | `worldInsets`, `regionInsets`, `cardInsets` | `{top,right,bottom,left}` or `(w,h,isNarrow) => {...}` |
 | `camera` | `duration` (ms or `'auto'`), `speed`, `minDuration`, `maxDuration`, `ease`, `rho`, `interpolate`, `maxScale`, `clickBias`, `backDuration`, `cardPanDuration` |
@@ -60,6 +60,7 @@ by copying the `camera` block of one and the `card` / `renderCard` / card CSS of
 | `renderCard(event, region, ctx)` | return HTML string or element; include an element with `[data-close]` |
 | `renderLegend(act, ctx)` | return HTML for `.mod-legend` (default legend is fine to restyle) |
 | `onZoom(transform, ctx)`, `onFlyStart(info, ctx)`, `onFlyEnd(info, ctx)`, `onState(evt, ctx)`, `onCardPosition(info, ctx)` | hooks |
+| `onColors(act, year, ctx)` | after every recolour (`applyColors`), e.g. to set per-year hatching in Act II |
 
 `ctx` = `{ app, d3, topojson, topo, root, svg, defs, layers, projection, path, state, countries, regions, events, powers, settler, acts, keyframes, width, height, transform, flyToRegion, openCard, closeCard, backToWorld, on, esc }`.
 

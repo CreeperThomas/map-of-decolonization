@@ -40,6 +40,14 @@ const WASH = {
 const RAMP = d3.scaleLinear().domain([0, 0.25, 0.5, 0.75, 1])
   .range(['#e5c992', '#d4ab74', '#b08354', '#764b2c', '#3b2414']).interpolate(d3.interpolateLab).clamp(true);
 const HATCH_BANDS = [0.25, 0.5, 0.75];
+// Act II with the author's data: the workbook's six fixed classes (方法与图例), drawn in the
+// same sepia ink (the workbook's own colours are blues, which would read as sea on this plate).
+// Classes 4 and 5 (25 % and over) also carry the engraved line-tint.
+const BIN_T = { 1: 0.03, 2: 0.2, 3: 0.4, 4: 0.64, 5: 0.92 };
+const BIN_FILL = Object.fromEntries(Object.entries(BIN_T).map(([b, t]) => [b, d3.color(RAMP(t)).formatHex()]));
+const BIN_HATCH = { 4: 1, 5: 2 };
+const BIN_SHORT = { 0: '0', 1: '&lt;5', 2: '5–15', 3: '15–25', 4: '25–50', 5: '50+' };
+const BEFORE_BG = '#ece3cb';     // Act II: not counted yet (before independence): stippled paper
 
 // Act II: the former colonial power's fixed colour. It is never a fill (fills are the
 // export-share ink): it is a thin band just inside the power's homeland outline, and a
@@ -56,11 +64,25 @@ const HOME_INK = {
   BEL: { gw: 'gw-211', color: '#b4c697', home: '#86a06b' },   // Belgium
   NLD: { gw: 'gw-210', color: '#c6afcb', home: '#9a7fa5' },   // Netherlands
   ESP: { gw: 'gw-230', color: '#e8cd85', home: '#cda44f' },   // Spain
+  // The other former powers in the Act II data (catalog colours as of 2026-12-10).
+  USA: { gw: 'gw-2', color: '#b8bfe2', home: '#8590c4' },     // United States
+  DNK: { gw: 'gw-390', color: '#a1d9e5', home: '#4eaec0' },   // Denmark
+  ITA: { gw: 'gw-325', color: '#88d38d', home: '#317247' },   // Italy
+  JPN: { gw: 'gw-740', color: '#db99b2', home: '#bd6288' },   // Japan
+  AUS: { gw: 'gw-900', color: '#a7a777', home: '#71743e' },   // Australia
+  NZL: { gw: 'gw-920', color: '#8ebcb2', home: '#388478' },   // New Zealand
+  ZAF: { gw: 'gw-560', color: '#b9a0bd', home: '#855c8b' },   // South Africa
 };
 // Demo power → its homelands (as in demo-data.js POWERS); a power is marked only if every
 // homeland has an Act I core colour.
 const FORMER = { A: ['GBR'], B: ['FRA'], C: ['PRT'], D: ['BEL'], E: ['NLD', 'ESP'] };
 function formerInk(pid, app, homeId) {
+  // Act II with the author's data: pid is the former power's code (GBR, FRA, …).
+  if (app && app.trade) {
+    const f = HOME_INK[pid]; if (!f) return null;
+    const reg = app.history && app.history.registry && app.history.registry.get(f.gw);
+    return { color: (reg && reg.color) || f.color, home: (reg && reg.home) || f.home };
+  }
   const homes = FORMER[pid]; if (!homes) return null;
   const f = HOME_INK[homeId && homes.includes(homeId) ? homeId : homes[0]]; if (!f) return null;
   const reg = app && app.history && app.history.registry && app.history.registry.get(f.gw);
@@ -240,7 +262,8 @@ const theme = {
     home: Object.fromEntries(Object.entries(WASH).map(([k, v]) => [k, v.home])),
     other: BUFF, independent: PAPER,
     trade: t => RAMP(t),
-    zero: PAPER, nodata: 'url(#pat-nodata)', na: NA,
+    tradeBin: b => BIN_FILL[b] || NA,
+    zero: PAPER, nodata: 'url(#pat-nodata)', na: NA, before: 'url(#pl-before)',
   },
 
   // Phone: the plate is drawn wider than the screen. The crop falls on the open
@@ -291,7 +314,8 @@ const theme = {
       <pattern id="pat-nodata" class="pl-zpat" data-extra="rotate(45)" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" class="pat-nodata-bg"/><line x1="0" y1="0" x2="0" y2="5" class="pat-nodata-line"/><line x1="0" y1="0" x2="5" y2="0" class="pat-nodata-line"/></pattern>
       <pattern id="pl-hatch-1" class="pl-zpat" data-extra="" patternUnits="userSpaceOnUse" width="6" height="6"><line x1="0" y1="0" x2="6" y2="0" class="pl-hatch-line"/></pattern>
       <pattern id="pl-hatch-2" class="pl-zpat" data-extra="" patternUnits="userSpaceOnUse" width="4" height="4"><line x1="0" y1="0" x2="4" y2="0" class="pl-hatch-line"/></pattern>
-      <pattern id="pl-hatch-3" class="pl-zpat" data-extra="" patternUnits="userSpaceOnUse" width="2.6" height="2.6"><line x1="0" y1="0" x2="2.6" y2="0" class="pl-hatch-line"/></pattern>`);
+      <pattern id="pl-hatch-3" class="pl-zpat" data-extra="" patternUnits="userSpaceOnUse" width="2.6" height="2.6"><line x1="0" y1="0" x2="2.6" y2="0" class="pl-hatch-line"/></pattern>
+      <pattern id="pl-before" class="pl-zpat" data-extra="" patternUnits="userSpaceOnUse" width="4.5" height="4.5"><rect width="4.5" height="4.5" fill="${BEFORE_BG}"/><circle cx="1.1" cy="1.1" r=".5" class="pl-before-dot"/><circle cx="3.35" cy="3.35" r=".5" class="pl-before-dot"/></pattern>`);
   },
 
   mount(ctx) {
@@ -344,10 +368,15 @@ const theme = {
     const geoms = ctx.topo.objects.countries;
     const byId = app.byId;
     const key = g => { const c = byId.get(g.properties.id); return c ? realmKey(c) : `C:${g.properties.id}`; };
+    // Act II former-imperial frontier: from the author's data (each former colony's first listed
+    // former power; a former power's homeland its own), else from the demo powers.
+    const trade = app.trade;
+    const tkey = g => { const id = g.properties.id; const r = trade.record(id); return r ? `P:${r.former[0]}` : trade.homeOf(id) ? `P:${id}` : `C:${id}`; };
+    const ikey = trade ? tkey : key;
     this.meshes = {
       realm: ctx.topojson.mesh(ctx.topo, geoms, (a, b) => a !== b && key(a) !== key(b)),
       imperial: ctx.topojson.mesh(ctx.topo, geoms, (a, b) => {
-        if (a === b) return false; const ka = key(a), kb = key(b);
+        if (a === b) return false; const ka = ikey(a), kb = ikey(b);
         return ka !== kb && (ka.startsWith('P:') || kb.startsWith('P:'));
       }),
     };
@@ -355,16 +384,27 @@ const theme = {
       const ids = new Set(r.countries.map(c => c.id));
       return [r.id, ctx.topojson.merge(ctx.topo, geoms.geometries.filter(g => ids.has(g.properties.id)))];
     }));
-    this.hatchRows = ctx.countries.map(c => ({ c, st: statusFor(c, 2) })).filter(r => r.st.kind === 'share' && r.st.value >= HATCH_BANDS[0]);
-    // Act II former-power marks: the demo powers' homelands, plus any country whose Act II
-    // status names its former power (st.former; the demo data has none yet, see report).
-    this.formerRows = ctx.countries.map(c => {
-      const home = ctx.powers.find(p => p.homes.includes(c.id));
-      const pid = home ? home.id : statusFor(c, 2).former;
-      return pid && FORMER[pid] ? { c, pid, home: !!home, homeId: home ? c.id : FORMER[pid][0] } : null;
-    }).filter(Boolean);
+    // Act II line-tint: with the author's data every country in it gets a path whose pattern
+    // follows the year (onColors); the demo layer has one fixed set.
+    this.hatchRows = trade
+      ? ctx.countries.filter(c => trade.record(c.id)).map(c => ({ c }))
+      : ctx.countries.map(c => ({ c, st: statusFor(c, 2) })).filter(r => r.st.kind === 'share' && r.st.value >= HATCH_BANDS[0]);
+    // Act II former-power marks. Author's data: a band inside each former power's homeland
+    // outline, and a chip beside every former colony's name in its (first) former power's colour.
+    // Demo: the demo powers' homelands.
+    this.formerRows = trade
+      ? ctx.countries.map(c => {
+        const home = trade.homeOf(c.id), rec = trade.record(c.id);
+        const pid = home || (rec && rec.former[0]);
+        return pid && HOME_INK[pid] ? { c, pid, home: !!home, homeId: pid } : null;
+      }).filter(Boolean)
+      : ctx.countries.map(c => {
+        const home = ctx.powers.find(p => p.homes.includes(c.id));
+        const pid = home ? home.id : statusFor(c, 2).former;
+        return pid && FORMER[pid] ? { c, pid, home: !!home, homeId: home ? c.id : FORMER[pid][0] } : null;
+      }).filter(Boolean);
     this.formerById = new Map(this.formerRows.map(r => [r.c.id, r]));
-    const powerName = id => (ctx.powers.find(p => p.id === id) || {}).name || id;
+    const powerName = id => trade ? trade.powerName(id) : (ctx.powers.find(p => p.id === id) || {}).name || id;
     app.labelSel.filter(d => d.kind === 'country' && this.formerById.has(d.id)).each(function (d) {
       const r = theme.formerById.get(d.id);
       // The basemap's label point for a dissolved country can fall on an outlying island
@@ -383,7 +423,9 @@ const theme = {
       chip.dataset.home = r.homeId;
       this.insertBefore(chip, this.firstChild);
       const t = document.createElementNS(SVGNS, 'title');
-      t.textContent = r.home ? `Homeland of ${powerName(r.pid)}, a former colonial power (demo)` : `Former colonial power: ${powerName(r.pid)} (demo)`;
+      const demo = trade ? '' : ' (demo)';
+      t.textContent = r.home ? `Homeland of ${powerName(r.pid)}, a former colonial power${demo}` : trade
+        ? `Former colonial power: ${trade.formerNames(trade.record(d.id))}` : `Former colonial power: ${powerName(r.pid)}${demo}`;
       chip.appendChild(t);
     });
 
@@ -623,9 +665,10 @@ const theme = {
     const W = ctx.width, H = ctx.height;
     this.bigRect = `M${-W * 4},${-H * 4}h${W * 9}v${H * 9}h${-W * 9}Z`;
     // engraved line-tint for Act II (shown only in Act II)
-    d3.select(this.g.hatch).selectAll('path').data(this.hatchRows, r => r.c.id).join('path')
-      .attr('d', r => path(r.c.feature))
-      .attr('fill', r => `url(#pl-hatch-${HATCH_BANDS.filter(t => r.st.value >= t).length})`);
+    const hatch = d3.select(this.g.hatch).selectAll('path').data(this.hatchRows, r => r.c.id).join('path')
+      .attr('d', r => path(r.c.feature));
+    if (app.trade) this.onColors(app.state.act, app.trade.shownYear ?? app.state.year, ctx);
+    else hatch.attr('fill', r => `url(#pl-hatch-${HATCH_BANDS.filter(t => r.st.value >= t).length})`);
     this.drawFormer(ctx);
     const [[sx0], [sx1]] = path.bounds({ type: 'Sphere' });
     this.mapScale = Math.min(1, (sx1 - sx0) / 1360);
@@ -642,10 +685,11 @@ const theme = {
     const { path, app } = ctx;
     if (!this.formerRows) return;
     const defs = ctx.defs;
-    defs.selectAll('clipPath.pl-former-clip').data(this.formerRows, r => r.c.id).join(enter => enter.append('clipPath').attr('class', 'pl-former-clip')
+    defs.selectAll('clipPath.pl-former-clip').data(app.trade ? this.formerRows.filter(r => r.home) : this.formerRows, r => r.c.id).join(enter => enter.append('clipPath').attr('class', 'pl-former-clip')
       .attr('id', r => `pl-fclip-${r.c.id}`).call(cp => cp.append('path')))
       .select('path').attr('d', r => path(r.c.feature));
-    d3.select(this.g.former).selectAll('path').data(this.formerRows, r => r.c.id).join('path')
+    const banded = app.trade ? this.formerRows.filter(r => r.home) : this.formerRows;
+    d3.select(this.g.former).selectAll('path').data(banded, r => r.c.id).join('path')
       .attr('class', r => `pl-former-band${r.home ? ' is-home' : ''}`)
       .attr('data-former', r => r.pid).attr('data-id', r => r.c.id)
       .attr('clip-path', r => `url(#pl-fclip-${r.c.id})`)
@@ -836,6 +880,7 @@ const theme = {
         </div>
         <div class="lg-foot">Deeper band: the homeland · Demo data, invented powers</div>`;
     }
+    if (ctx.app.trade) return this.tradeLegend(ctx);
     const uid = `pl${++uidSeq}`;
     const Wr = 200;
     const stops = d3.range(0, 1.0001, 0.1).map(t => `<stop offset="${t.toFixed(1)}" stop-color="${RAMP(t)}"/>`).join('');
@@ -871,6 +916,46 @@ const theme = {
       <div class="lg-foot">Demo data · invented shares and powers</div>`;
   },
 
+  // Act II legend with the author's data: the workbook's six classes, the other states, lines,
+  // and the former powers' colours (chips beside names, bands inside homelands).
+  tradeLegend(ctx) {
+    const trade = ctx.app.trade, esc = ctx.esc;
+    // Classes the data never uses are left out (no year has a verified 0 %).
+    const usedBins = new Set(Object.values(trade.rows).flatMap(r => [...r.bin]));
+    const bins = trade.data.bins.filter(b => usedBins.has(b.key));
+    const lines = n => { let d = ''; const gap = n === 1 ? 4 : 2.6; for (let y = gap / 2; y < 14; y += gap) d += `M0,${y.toFixed(1)}H22`; return `<path d="${d}" stroke="rgba(30,18,8,.5)" stroke-width=".6"/>`; };
+    const cell = b => {
+      const extra = b.key === '0' ? '<rect x="3.5" y="3.5" width="15" height="7" fill="none" class="pl-sw-dotted"/>' : BIN_HATCH[b.key] ? lines(BIN_HATCH[b.key]) : '';
+      return `<li class="a2-bin" data-bin="${b.key}" title="${esc(b.name ? `${b.name}: ${b.label}` : b.label)}">${swatch(b.key === '0' ? PAPER : BIN_FILL[b.key], extra)}<span>${BIN_SHORT[b.key] || esc(b.label)}</span></li>`;
+    };
+    const dots = '<g class="pl-before-dots">' + d3.range(0, 5).map(i => d3.range(0, 3).map(j => `<circle cx="${2.2 + i * 4.4 + (j % 2) * 2.2}" cy="${2.6 + j * 4.4}" r=".55"/>`).join('')).join('') + '</g>';
+    // Every power named in the data that has a colour, so each homeland band has a key entry
+    // (Italy, for one, is only ever a second former power, of Somalia).
+    const used = [...new Set(Object.values(trade.rows).flatMap(r => r.former))].filter(c => HOME_INK[c]);
+    const order = ['GBR', 'FRA', 'ESP', 'PRT', 'BEL', 'NLD', 'USA', 'ITA', 'DNK', 'JPN', 'AUS', 'NZL', 'ZAF'];
+    used.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return `
+      <div class="lg-head"><span class="lg-act">Act II · Trade Dependence</span><span class="lg-title">Share of exports going to the former colonial power</span></div>
+      <ul class="a2-bins">${bins.map(cell).join('')}</ul>
+      <div class="pl-ramp-note">Percent of goods exports${bins.some(b => b.key === '0') ? ' · 0 means a verified zero' : ' · very low to very high'}</div>
+      <ul class="lg-list a2-states">
+        <li class="lg-row lg-nodata">${swatch(PAPER, NODATA_LINES)}<span>No data</span></li>
+        <li class="lg-row a2-before-key">${swatch(BEFORE_BG, dots)}<span>Not yet counted: before the first full year of independence</span></li>
+        <li class="lg-row">${swatch(NA)}<span>Not in scope</span></li>
+        <li class="lg-row lg-settler">${swatch(NA, SETTLER_LINES)}<span>Settler-colonial state</span></li>
+        <li class="lg-row a2-nsgt-key"><span class="lg-swatch"><svg viewBox="0 0 22 14" aria-hidden="true"><circle cx="11" cy="7" r="4.4" class="a2-nsgt-ring"/><circle cx="11" cy="7" r="1.6" class="a2-nsgt-dot"/></svg></span><span>UN Non-Self-Governing Territory (2025)</span></li>
+      </ul>
+      <div class="lg-lines"><span><svg viewBox="0 0 26 8"><path d="M1 4H25" stroke="#6e2418" stroke-width="2.2" stroke-dasharray="5 2.6"/></svg>Former imperial frontier</span></div>
+      <section class="pl-former-key" aria-label="Former colonial power">
+        <div class="pl-former-head"><span>Former colonial power</span><em>chip by the name · band in the homeland</em></div>
+        <ul class="pl-former-list a2-former-list">${used.map(code => {
+          const ink = formerInk(code, ctx.app);
+          return `<li data-former="${code}"><span class="a2-chip" style="background:${ink.home}"></span><span>${esc(trade.powerName(code))}</span></li>`;
+        }).join('')}</ul>
+      </section>
+      <div class="lg-foot">${esc(trade.data.source.label)} · goods exports, current US$</div>`;
+  },
+
   renderCard(ev, region, ctx) {
     const n = ctx.events.filter(e => e.regionId === ev.regionId).findIndex(e => e.id === ev.id);
     const kind = ev.kind ? ev.kind.charAt(0).toUpperCase() + ev.kind.slice(1) : '';
@@ -883,8 +968,18 @@ const theme = {
         <div class="pl-meta"><span class="pl-date">${esc(ev.date)}</span><span class="pl-sep" aria-hidden="true">·</span><span class="pl-place">${esc(ev.place)}</span>${kind ? `<span class="pl-kind">${esc(kind)}</span>` : ''}</div>
         <div class="pl-rule" aria-hidden="true"></div>
         <div class="pl-body">${ev.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-        <div class="pl-foot"><span class="pl-source">${esc(ev.source)}</span><span class="pl-stamp">Demo data</span></div>
+        <div class="pl-foot"><span class="pl-source">${esc(ev.source || '')}</span>${ev.demo ? '<span class="pl-stamp">Demo data</span>' : ''}</div>
       </div>`;
+  },
+
+  // Act II, author's data: the line-tint follows the year's class (25 % and over).
+  onColors(act, year, ctx) {
+    const trade = ctx.app.trade;
+    if (!trade || !this.g || act !== 2) return;
+    d3.select(this.g.hatch).selectAll('path').attr('fill', r => {
+      const st = trade.status(r.c, year);
+      return st.kind === 'share' && BIN_HATCH[st.bin] ? `url(#pl-hatch-${BIN_HATCH[st.bin]})` : 'none';
+    });
   },
 
   onCardPosition(info, ctx) {

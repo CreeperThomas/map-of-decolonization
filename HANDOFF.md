@@ -1,6 +1,6 @@
 # 交接说明 · Map of Decolonization 前端
 
-更新：2026-12-09。本文写给接手前端的人（作者本人或 Codex）。
+更新：2026-12-10。本文写给接手前端的人（作者本人或 Codex）。
 项目计划见 [documentation/PROJECT_PLAN.md](documentation/PROJECT_PLAN.md)，分工和排期见 [documentation/ACTION_PLAN.md](documentation/ACTION_PLAN.md)。
 
 ## 1. 现在做到哪了
@@ -10,7 +10,7 @@
 - 第一幕视觉复核见 1.4 节。原四项的设计记录与待核事项见 1.3 节。图例预览、区域点击和切年动画的接手复测见 1.6 节。两幕排错、性能和奥斯曼行政图层（Ottoman Administration）见 1.8 节。
 - 两幕的交互已经能跑通，用的是虚构的 Demo data，包括：世界视图点击飞入区域、点标记开卡、关卡后留在局部视角、返回世界、时间轴播放和拖动、切换幕次、“Is it over?” 倒带到 1960、两幕图例、定居殖民纹理，以及手机上的底部卡片。
 - 第一幕十个关键帧都已接入**来源核对版**（页面标为 `Source preview`）：1763、1826 用 Cliopatria v0.2.2，1914–1991 用 CShapes 2.1，Present 用 Natural Earth 5.1.1。每帧只显示来源本身给出的边界、名称、状态和归属，逐项待核清单在 `Code/data/act1/review/<year>.json`。见下面 1.1 节。
-- 事件卡和第二幕贸易仍显示演示内容。
+- 第二幕已接入作者的 IMF 贸易数据（1960–2025 逐年）和故事模式（引言、六张卡、结尾，正文逐字取自作者稿）。见 1.12 节，验收清单见 [documentation/ACT2_REVIEW_2026-12-10.md](documentation/ACT2_REVIEW_2026-12-10.md)。加 `?history=0` 仍是原来的演示层。
 
 ## 1.1 早上看这里：第一幕十帧来源核对版（2026-12-02 夜间，AI 协助）
 
@@ -387,17 +387,42 @@ Ottoman Empire 图例现在在正式页显示 1914 年萨那行政中心点。�
 
 资料在 `Code/data/act1-habsburg.json` 和 `Code/data/act1-ottoman.json`，复用 `Code/shared/ottoman-admin.js` 的图例预览。原始 CShapes 和 Cliopatria 文件仍可独立核对。来源与边界口径见 [第一幕属地关联核查](documentation/ACT1_TERRITORY_AUDIT.md)。
 
+## 1.12 第二幕：作者的贸易数据与故事模式（2026-12-10，AI 协助）
+
+- **数据**：`Code/tools/act2/build_trade.py` 从 `outputs/act2-trade-20261201/第二幕贸易数据.xlsx` 的 `IMF逐年数据` 页生成 `Code/data/act2-trade.json`，共 124 国，覆盖 1960–2025。
+  - 字段：每国 66 年的占比、分档串（0–5，n 无数据，x 未计入），以及原宗主国。
+  - 和 `Trading Data.xlsx` 的 2025、2004 两页对过，124 国完全一致。
+  - 2008 只有逐年页有。以逐年页为展示源，待作者确认。
+- **故事**：`Code/data/act2-story.json` 存正文，作者原文逐字，未改；外加前端的镜头、图钉、标签和阅读时长。
+  - `Code/shared/act2.js` 有两个类：`TradeLayer` 负责配色、悬停读数、2025 年 17 个非自治领土标记和区域条目；`Act2Story` 继承第一幕的 `Story`，负责开场、逐年走动、六张卡和结尾。
+  - 进入第二幕 1960 的世界视图时自动开始，Esc 跳过。结束后停在 2025，交还地图。
+- **引擎和风格的改动**：
+  - `core.js` 只加了接入点：加载两份 JSON，第二幕时间轴用 1960 / 1975 / 1991 / 2008 / 2025（1975 和 1991 是次级刻度），按年重新着色；切回第一幕时年份对齐到第一幕的帧。
+  - `theme.js` 加了分档色、“未计入”点纸纹、按年更新的线纹和新图例。主题接口新增钩子 `onColors(act, year, ctx)`。
+- **键盘**：第二幕故事继承第一幕的 `Story`，空格、Enter、Esc 的处理都跟第一幕一样。
+  - 引言或结尾面板关上后，焦点回到故事层，按住 Enter 也不会连翻卡片。
+  - 现在的 main 上，故事一开始焦点落在 Skip，按空格会结束故事。合并 `claude/act1-polish-1763-1945` 之后这个问题就没了，因为那个分支改了 `Story.lock()`。
+- **测试**：`node Code/tests/act2.mjs --out <dir>`（36/36），截图放在 `review-screenshots/act2/`。
+- **与 `claude/act1-polish-1763-1945` 试合并（2026-12-10，临时副本，没动任何分支）**：
+  - `core.js` 和 `theme.css` 自动合并，没有冲突；Act II 故事和那个分支新的 `story.js` 也能配合。
+  - 六套测试全过：act2 36/36，act1-frames 288/288 和 273/273，flow、story、story-robust、historical-map。
+  - act1-frames 里有两处检查原先按演示版第二幕写，已经改了（工作区里也改了，和那个分支自动合并）：中非的演示标记改用 `&trade=0` 打开；读国名时只取名字，不含色块提示。
+  - flow、story、historical-map 全过。`flow.mjs` 改了两处：收尾后接第二幕故事；区域标签只取国名。
+  - act1-frames 的 1914 水印检查失败，之后超时。上一次提交上一样，是旧问题，未处理。
+- **原稿拼写**：作者批准后改了两轮。一是九处拼写，例如引文标题 “Uranium in Niger”、“Three Killed in Riots”，以及 Britain、Granting；二是十处括号前补空格和 Niger 卡的一处逗号连句。清单见验收文件，其余文字未动。现用全文见 `documentation/ACT2_TEXT_2026-12-10.md`。
+- **待作者处理**：验收清单里的展示决定，以及数据源确认。
+
 ## 2. 第二幕数据源与时间轴
 
 作者已指定 [Trading Data.xlsx](outputs/act2-trade-20261201/Trading%20Data.xlsx) 作为第二幕的展示数据源。工作簿的 `Citation` 页将 IMF IMTS 列为出口额和世界出口总额的来源，并列出 1960 年加纳的档案核对来源。前端使用作者表中已经算好的出口占比，按实际年份读取。
 
 | | 已确认方案 | 当前前端 |
 |---|---|---|
-| 数据 | `Trading Data.xlsx` 中作者已提供并核定的货物出口占比 | 演示值，`statusFor()` 用哈希生成 |
-| 年份 | 主节点 1960 / 2008 / 2025，次级刻度 1975 / 1991，见工作簿 `Map Timeline` | 关键帧 1960 / 1975 / 1991 / Present |
-| 叙事 | 倒带到 1960 后聚焦加纳，经过 2008 比较节点，2025 拉远到全球 | 倒带到 1960 后继续自动播放 |
-| 图例 | 固定色阶（文档写的是“固定色阶”；之前一版实现用的是分档），明确区分无数据和 0% | 连续墨水色阶，加 0% 和 No data |
-| 交互 | 点击国家，查看该年的占比 | 没有 |
+| 数据 | `Trading Data.xlsx` 中作者已提供并核定的货物出口占比 | 已接入：`第二幕贸易数据.xlsx` 逐年页（与 Trading Data 的 2025、2004 一致），见 1.12 |
+| 年份 | 主节点 1960 / 2008 / 2025，次级刻度 1975 / 1991，见工作簿 `Map Timeline` | 已按此实现，故事中逐年走动 |
+| 叙事 | 倒带到 1960 后聚焦加纳，经过 2008 比较节点，2025 拉远到全球 | 已实现：加纳 → 1514 号决议 → 非洲法郎 → 2008 → 尼日尔 → 17 个领土 → 结尾 |
+| 图例 | 固定色阶（文档写的是“固定色阶”；之前一版实现用的是分档），明确区分无数据和 0% | 工作簿五档（Very low – Very high），No data 与“未计入”分开；数据里没有核实 0%，该档自动隐藏 |
+| 交互 | 点击国家，查看该年的占比 | 悬停显示当年占比和分档名 |
 
 工作簿现有中间数据页是 `2004`，2008 的数值待作者提供。`1975` 和 `1991` 页的已保存数值目前与 `2025` 页一致，暂作视觉刻度。缺少已核定数值的年份使用无数据状态。接入时沿用 Atlas Plate 的单色墨水语言（见第 5 节）。
 
@@ -424,9 +449,14 @@ Map of Decolonization/
 │   ├── data/act1/            十帧来源核对图层（生成文件，不要手改）和 review/<year>.json 待核清单
 │   ├── tools/serve.py        本地预览服务器（不缓存）
 │   ├── tools/act1/           从 MapRefer/ 生成十帧的脚本
+│   ├── tools/act2/           从第二幕工作簿生成 act2-trade.json
+│   ├── data/act2-trade.json  第二幕逐年占比（生成文件，不要手改）
+│   ├── data/act2-story.json  第二幕故事：作者正文（逐字）和前端镜头设置
+│   ├── shared/act2.js        第二幕：贸易配色、悬停、领土标记、故事模式
 │   ├── vendor/               d3、topojson-client、自托管字体（不依赖外网）
 │   ├── tests/flow.mjs        端到端测试（演示层流程 + 分享入口和播放节奏）
 │   ├── tests/historical-map.mjs、tests/act1-frames.mjs  第一幕历史图层测试
+│   ├── tests/act2.mjs        第二幕：数据配色、图例、故事逐字比对、两幕交接
 │   └── COMPARISON.md         风格来源、已知问题、AI 协助记录
 ├── MapRefer/                 原始地图包和参考史料（不进 git，见第 8 节）
 └── Reading/                  课程阅读 PDF（不进 git，版权材料）

@@ -202,7 +202,7 @@ async function runFlow(browser, theme, vp, tag) {
 // share link (/?theme=…) → map itself at Act I 1763, no dev chrome → Play holds every frame
 // in full (key 6 s, normal 4 s, clock starts when the frame has settled) → a territory card
 // pauses, Play continues from the same year → arrows / drag stop play → phone legend toggle →
-// deep links → finale rewinds into Act II 1960 and keeps playing → ?dev=1 hub.
+// deep links → finale rewinds into Act II 1960 (the Act II story) → ?dev=1 hub.
 async function runEntry(browser, theme, vp, tag) {
   const phone = vp.width < 640;
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
@@ -363,11 +363,14 @@ async function runEntry(browser, theme, vp, tag) {
     s = await st();
     check('finale plate after Present', s.year === 2025 && s.act === 1 && s.playing, JSON.stringify(s));
     await shot('7-finale');
-    await page.waitForFunction(() => window.__mod.state.act === 2 && window.__mod.state.playing && window.__mod.root.dataset.playPhase === 'hold', null, { timeout: 15000 });
+    // With the author's trade data loaded the Act II story takes over at 1960 (tests/act2.mjs
+    // walks it); the demo layer (?trade=0) keeps playing through the Act II frames instead.
+    await page.waitForFunction(() => { const a = window.__mod; return a.state.act === 2 && (a.trade?.story?.active || (a.state.playing && a.root.dataset.playPhase === 'hold')); }, null, { timeout: 15000 });
     s = await st();
-    check('finale rewinds into Act II 1960 and keeps playing', s.act === 2 && s.year === 1960 && s.playing, JSON.stringify(s));
-    await page.evaluate(() => window.__mod.stop());
+    const storyOn = await page.evaluate(() => !!window.__mod.trade?.story?.active);
+    check('finale rewinds into Act II 1960 and keeps going (the Act II story, or play on the demo layer)', s.act === 2 && s.year === 1960 && (storyOn || s.playing), JSON.stringify({ ...s, storyOn }));
     await shot('8-act2-1960');
+    await page.evaluate(() => { const a = window.__mod; if (a.trade?.story?.active) a.trade.story.skip(); else a.stop(); });
 
     // 7. Deep links keep working.
     await page.goto(`${base}/?theme=${theme}&year=1914`, { waitUntil: 'load' });
@@ -400,7 +403,8 @@ async function runEntry(browser, theme, vp, tag) {
     await page.goto(`${base}/proto.html?theme=${theme}&act=2&region=north-africa`, { waitUntil: 'load' });
     await page.waitForSelector('.mod-app.is-ready', { timeout: 15000 });
     await page.waitForFunction(() => !window.__mod.state.flying); await sleep(700);
-    const na = await page.evaluate(() => [...document.querySelectorAll('.label-country.in-region')].map(n => n.textContent));
+    // The name only: with the author's data a former colony's label also holds a chip whose <title> names the power.
+    const na = await page.evaluate(() => [...document.querySelectorAll('.label-country.in-region')].map(n => (n.querySelector('text') || n).textContent));
     check('Act II North Africa marks its countries in-region (labels can show)', ['Algeria', 'Egypt', 'Libya'].every(n => na.includes(n)) && !na.includes('Iraq'), JSON.stringify(na));
     // 7c. Phone, Act II in a region (author, 2026-12-09): opening the legend keeps every numbered
     // mark clear of it; closing it returns to the reader's frame.
