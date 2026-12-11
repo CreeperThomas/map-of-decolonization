@@ -141,6 +141,10 @@ export function drawFlagLayer(map, group) {
       exclusion.append('rect').attr('x', x0).attr('y', y0).attr('width', x1 - x0).attr('height', y1 - y0).attr('fill', '#fff');
       exclusion.append('path').attr('d', outline).attr('fill', '#000');
       flag.attr('mask', `url(#${id}-homeland)`);
+      // The joint territory stands on its own (author, 2026-12-10): Bosnia-Herzegovina in the
+      // power's pale territory colour with its own ink border, apart from the dark homeland.
+      layer.append('path').attr('class', 'history-joint-unit').attr('data-power', reg.id)
+        .attr('d', outline).attr('fill', map.display(reg.id).color);
     }
     // Same art on the same outline: a switch keeps this flag steady instead of fading it.
     flag.node().__flagSig = `${entry.file || JSON.stringify(entry.shapes)}|${homes.map(h => h.sig).join('|')}${outline ? `|${outline}` : ''}`;

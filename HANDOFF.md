@@ -10,6 +10,7 @@
 - 第一幕视觉复核见 1.4 节。原四项的设计记录与待核事项见 1.3 节。图例预览、区域点击和切年动画的接手复测见 1.6 节。两幕排错、性能和奥斯曼行政图层（Ottoman Administration）见 1.8 节。
 - 两幕的交互已经能跑通，用的是虚构的 Demo data，包括：世界视图点击飞入区域、点标记开卡、关卡后留在局部视角、返回世界、时间轴播放和拖动、切换幕次、“Is it over?” 倒带到 1960、两幕图例、定居殖民纹理，以及手机上的底部卡片。
 - 第一幕十个关键帧都已接入**来源核对版**（页面标为 `Source preview`）：1763、1826 用 Cliopatria v0.2.2，1914–1991 用 CShapes 2.1，Present 用 Natural Earth 5.1.1。每帧只显示来源本身给出的边界、名称、状态和归属，逐项待核清单在 `Code/data/act1/review/<year>.json`。见下面 1.1 节。
+- 界面减负（字体、故事卡、属地卡、两幕图例、去掉 SOURCE PREVIEW 印章）见 1.13 节。
 - 第二幕已接入作者的 IMF 贸易数据（1960–2025 逐年）和故事模式（引言、六张卡、结尾，正文逐字取自作者稿）。见 1.12 节，验收清单见 [documentation/ACT2_REVIEW_2026-12-10.md](documentation/ACT2_REVIEW_2026-12-10.md)。加 `?history=0` 仍是原来的演示层。
 
 ## 1.1 早上看这里：第一幕十帧来源核对版（2026-12-02 夜间，AI 协助）
@@ -411,6 +412,53 @@ Ottoman Empire 图例现在在正式页显示 1914 年萨那行政中心点。�
   - act1-frames 的 1914 水印检查失败，之后超时。上一次提交上一样，是旧问题，未处理。
 - **原稿拼写**：作者批准后改了两轮。一是九处拼写，例如引文标题 “Uranium in Niger”、“Three Killed in Riots”，以及 Britain、Granting；二是十处括号前补空格和 Niger 卡的一处逗号连句。清单见验收文件，其余文字未动。现用全文见 `documentation/ACT2_TEXT_2026-12-10.md`。
 - **待作者处理**：验收清单里的展示决定，以及数据源确认。
+
+## 1.13 界面减负：字体、故事卡、属地卡与两幕图例（2026-12-10，AI 协助）
+
+按作者看完公网版后的意见（文本框太小、图例太复杂、右下角卡片信息太多、删掉 SOURCE PREVIEW）改了界面。作者的正文和数据都没动；手机布局没动。
+
+- **随屏幕放大**：桌面面板按 1440×900 排版，屏幕更大时按 `--ui`（宽/1440 与高/900 取小，1–1.4）用 CSS `zoom` 整体放大。`--ui` 在 `theme.js` 的 `uiScale()` 里算，镜头留白按同一比例放大。`historical-map.js` 里写回面板的量（`--history-acts-top`、`--history-high-top`、日期行宽）都除以 `uiScale()`。
+- **字体**：要读的字（故事卡、引言/结尾、图例、属地卡、悬停提示、提示条、地图上的国名）都用 Times New Roman（`--f-read`）；标题牌、大年份、海洋和区域名这些地图装饰保留原来的雕版字体。
+- **故事卡**：宽 500、正文 17.5px、左边距屏宽 7%、顶在标题牌下面。镜头按卡的右边缘留白：`Story.cardRight()` 用布局偏移量（`offsetLeft + offsetWidth`）乘 `--ui` 计算，不受滑入动画影响；`boxTransform`（`story.js`）和 `worldBeside`（`act2.js`）都改用它。故事进行时，区域菜单和 Back 隐藏，Skip 移到幕次按钮下方。
+- **属地卡**（右下角）：只显示地图日期、名称、关系和宗主国或属地。
+  - 殖民地、保护国、委任统治地显示 “Colonial power · X”；属地显示 “Governed by”；被占领地显示 “Occupied by”。
+  - 本土显示 “Colonial power” 和 “Rules N territories”，下一行最多列 8 个名字，再加 “… +N more”。只有属地、没有殖民地的本土（多为今天的地图）显示 “Homeland”。
+  - 打了定居殖民斜线的地方，卡片附一段解释，分两种：定居殖民国家（美、加、澳、新）和定居殖民地（法属阿尔及利亚）。正文是作者的原文（2026-12-10），逐字使用，存在 `Code/data/act1-frames.json` 的 `settlerCopy` 里；之前的 AI 草稿已经换掉。上方的小标题是 AI 拟的。
+  - 已删除：来源行、Record/gwcode、“display name for review”、“colour mapping … for review”、“Source review version · not yet checked by the author”，以及与上一帧的变化说明。时间轴上的 “Show changes” 仍在地图上标出变化。
+- **第一幕图例**：每个政体只用一个色块（第二轮起是实心浅色方块），图例上方加一行 “Each power: homeland dark, its territories pale”。去掉 Homeland ▭ Territory 表头和 “No record in this source” 行（无记录的灰色陆地悬停时会显示）。“Occupied (hatched)” 改为 “Occupied”。字号加大。来源行移到右下角。
+- **第二轮（同日，作者截图意见）**：
+  - 图例色块改成实心方块（`swatch(..., 'is-square')`，16×16，无本土边框）。
+  - 某一帧里没有属地的政体不进图例（`keysPower()`）；1914 年的奥匈和奥斯曼靠行政条目保留（`ottoman.heldBy()`；`refresh()` 在条目载入或 Lab 切换后重建图例）。
+  - 浮窗删掉 “No separately administered…”。
+  - 图例聚光：`showPowerPreview` 在 `.history-power-overlay` 里铺一张 even-odd 暗幕（`.history-spotlight`），挖掉本土和属地的形状，不接收指针事件。锁定后换区域也不清除（只清除未锁定的悬停）。
+  - 1914 年波黑单独画成 `.history-joint-unit`（`history-flags.js`）：奥匈属地浅色加墨线。
+  - 第二幕结尾按钮写 “Explore the map freely”。
+  - 聚光时，无关属地的地图国名加 `.is-unlit`（`markSpotLabels()`，标签重建后会重新标记）。
+  - **引导模式**（`core.js`：`setupGuided` / `guidedBlock` / `endGuided` / `skipToFree`）：
+    - 普通链接第一次打开时，`is-guided` 挡住时间轴拖动、刻度、←/→ 和幕次切换，只弹提示；Play 不受影响。
+    - `.mod-free-skip` 在引导期间替换 “Show changes”。
+    - `Act2Story.finish` 调用 `endGuided()`。不写任何记录，每次刷新都重新开始引导（作者要求）。
+    - `?guided=1` 强制开启，`?guided=0` 关闭；带 year、region、act 或 `intro=0` 的链接（测试用）默认不开启。
+    - 另外，`.story-skip` 只在 `.is-story` 期间显示。
+  - **Sources & Credits**：`shared/credits.js` 在标题牌里加按钮，弹出对话框（Esc 关闭，Tab 不跑出对话框，关闭后焦点回到原处）。内容读 `data/credits.json`，是作者的 citation 原文，逐字照搬；网址自动变成链接，链接文字不改。之前搁置的 Sources 面板就此完成。
+  - **自由模式的故事标记**（`core.js`）：
+    - `act1Events()` 把第一幕有 `origin` 的卡片做成标记：区域取包含该点的最小第一幕区域，`year` 等于卡片的 `into`。第二幕的标记带上 `year`。
+    - `eventsFor()` 按幕、年份筛选；引导模式下为空。`refreshEvents()` 在 year、act 事件和 `endGuided` 时重建标记（`buildMarkers()`）。
+    - `.layer-markers` 在 `data-history` 下不再隐藏，`.is-story` 期间隐藏。
+    - `historical-map.js` 的小点点击捕获（`bindDotClicks`）放过 `.marker`。
+  - **Story cards**（`shared/story-index.js`）：标题牌按钮加列表对话框。有地点的卡片跳到对应年份（第二幕取不早于卡片年份的第一帧），飞过去后调用 `openCard`；没有地点的卡片在列表的阅读视图里显示。
+  - 第一幕开场副标题改为 “The Era Before Decolonization”，原为 “The Era Before First Colonization”。措辞是作者提的（2026-12-10）。
+  - **公网**：
+    - 部署在 Cloudflare Pages，项目 `map-of-decolonization`（`https://map-of-decolonization.pages.dev`），用 `sh Code/tools/build-public.sh` 打包，再用 `npx wrangler pages deploy Code/dist --project-name map-of-decolonization --branch main` 上传。
+    - 公开版设了 `window.MOD_PUBLIC`：没有 Lab，`index.html` 只负责跳转，没有 `?dev=1` 设计页。
+    - 已绑定 `map.protofield.org`，还差 DNS：CNAME `map` → `map-of-decolonization.pages.dev`。
+  - **iPad 竖屏**：`setUiScale` 在非手机且高 > 宽×1.05 时加 `.is-portrait`。故事卡片放到底部（`bottom: 112px`，最多 40%）。`Story.besideCard()` 在竖屏时把镜头留白放在卡片上方，第二幕的 `worldBeside` 也一样；提示条移到 `top: 232px`。
+  - 引言标签的延时计时器在 `clearTags()` 里取消，修好了标签残留到下一张卡上的问题。
+- **Find a territory**：桌面版移到左上角区域菜单下方（`.history-find`，`placePicker()`）；手机版仍在折叠图例的最上面。
+- **第二幕图例**：保留分档、No data、未计入（措辞改为 “Before its first full year of independence”）、Settler-colonial state；UN 非自治领土一行只在 2025 年显示。删除 “Not in scope” 行和前宗主国配色：图例的宗主国色块、本土色带、国名旁的小方块和虚线旧帝国边界。数据来源移到右下角。
+- **清理**：标题牌不再显示 SOURCE PREVIEW 印章。年份牌只显示一次日期，并写成 “31 December 1914”；只有年份的帧（1763、1826）和 Present 不另写日期。右下角改成来源署名，带链接：第一幕 “Map: CShapes 2.1 (GW) · CC BY-NC-SA 4.0”，第二幕 “Data: IMF IMTS · goods exports, 1960–2025”。提示条改为 “Select a territory to see who ruled it.”
+- **测试**：`historical-map.mjs` 按新卡片、新图例和署名改写了断言。
+- **待作者**：上面这些界面措辞，以及定居殖民说明第二段的时态（只指出，未改）。作者批准后已把 “patterns remains” 改为 “patterns remain”。清单见 [documentation/UI_REVIEW_2026-12-10.md](documentation/UI_REVIEW_2026-12-10.md)。
 
 ## 2. 第二幕数据源与时间轴
 

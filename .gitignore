@@ -9,3 +9,7 @@ MapRefer/
 .DS_Store
 Code/tests/out/
 .claude/settings.local.json
+# public site build (Code/tools/build-public.sh)
+Code/dist/
+# review screenshots (local only, large)
+review-screenshots/

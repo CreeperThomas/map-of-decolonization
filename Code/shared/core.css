@@ -187,7 +187,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mod-app.is-narrow .mod-scene-note { display: none; }
 /* Author-supplied Act I frames use their own boundaries and labels. */
 .mod-app[data-history] :is(.layer-land, .layer-settler, .mod-borders, .mod-coast, .layer-region,
-  .layer-labels, .layer-markers, .mod-region-banner,
+  .layer-labels, .mod-region-banner,
   .pl-shelf, .pl-frontier, .pl-region-labels, .pl-tip) { display: none; }
 
 .mod-demo-badge[hidden] { display: none !important; }
@@ -706,3 +706,16 @@ d-app.is-narrow .history-lab-head span { display: none; }
   .story-flow { animation: none; opacity: .95; }
   .mod-app.is-play-hint .mod-play { animation: none; }
 }
+/* Guided first viewing: "Skip to free mode" takes the place of "Show changes". */
+.mod-free-skip { display: none; }
+.mod-app.is-guided .mod-free-skip { display: block; flex: none; align-self: center; min-height: 34px; padding: 2px 7px;
+  border: 1px solid currentColor; color: var(--ink, #29231c); background: var(--paper-hi, #faf4e3); font: 13px var(--f-std, Georgia, serif); cursor: pointer; }
+.mod-app.is-guided .history-changes-button { display: none; }
+.mod-app.is-story .mod-free-skip { visibility: hidden; }
+.mod-app.is-narrow.is-guided .mod-free-skip { width: 56px; font-size: 11px; line-height: 1.05; }
+.mod-app.is-guided .mod-track, .mod-app.is-guided .mod-act-btn:not(.is-active) { cursor: not-allowed; }
+
+/* Skip story belongs to a running story only, not to a toast that outlives it. */
+.mod-app:not(.is-story) .story-skip { display: none; }
+/* Story entries are for free mode: none during a running story. */
+.mod-app.is-story .layer-markers { display: none; }

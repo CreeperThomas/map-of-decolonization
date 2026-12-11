@@ -246,7 +246,7 @@ async function runEntry(browser, theme, vp, tag) {
     check('share link opens the map page itself', /proto\.html$/.test(entry.path) && entry.search.includes(`theme=${theme}`) && entry.iframes === 0, JSON.stringify(entry));
     check('share entry has no dev chrome', entry.dev.length === 0, entry.dev.join(','));
     check('share entry starts at Act I 1763 world', s.act === 1 && s.year === 1763 && s.view === 'world' && !s.playing, JSON.stringify(s));
-    check('no "All data is demo data" claim; description names both data kinds', !entry.demoAll && /source-review/i.test(entry.desc) && /demo trade/i.test(entry.desc), `${entry.title} | ${entry.desc}`);
+    check('no "All data is demo data" claim; description names both acts', !entry.demoAll && /formal independence/i.test(entry.desc) && /trade dependence/i.test(entry.desc), `${entry.title} | ${entry.desc}`);
     check('year plate shows 1763', (await page.locator('.mod-year-value').innerText()).trim() === '1763');
 
     // 2. Phone legend: folded by default, one tap unfolds it, chrome stays usable.
@@ -305,8 +305,10 @@ async function runEntry(browser, theme, vp, tag) {
     // 4. A territory card pauses; closing it does not resume; Play continues from 1914.
     await settled();
     if (phone && !(await legendState()).open) await tapSel('.mod-legend-toggle');
-    const option = await page.evaluate(() => [...document.querySelectorAll('.mod-legend .history-picker option')].map(o => o.value).find(Boolean));
-    await page.locator('.mod-legend .history-picker select').selectOption(option);
+    // The finder sits under the region menu on desktop (2026-12-10), in the folded key on a phone.
+    const finder = phone ? '.mod-legend .history-picker' : '.history-find .history-picker';
+    const option = await page.evaluate(sel => [...document.querySelectorAll(`${sel} option`)].map(o => o.value).find(Boolean), finder);
+    await page.locator(`${finder} select`).selectOption(option);
     await sleep(500);
     s = await st();
     const playText = await page.locator('.mod-play').getAttribute('aria-label');

@@ -10,6 +10,8 @@ import {
 import { HistoricalMap } from './historical-map.js';
 import { Story } from './story.js';
 import { TradeLayer } from './act2.js';
+import { Credits } from './credits.js';
+import { StoryIndex } from './story-index.js';
 
 const d3 = window.d3;
 const topojson = window.topojson;
@@ -81,6 +83,25 @@ function merge(base, over) {
 const html = (strings, ...vals) => strings.reduce((a, s, i) => a + s + (i < vals.length ? vals[i] : ''), '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+
+// Act I story cards as map entries: the card's place (origin), the smallest Act I region that
+// holds it, and the keyframe the card leads into. The card text is the author's, as in the story.
+function act1Events(story, regions) {
+  const own = regions.filter(r => !r.legacy && !r.overview && r.bbox);
+  const regionAt = ([lon, lat]) => own
+    .filter(r => lon >= r.bbox[0] && lon <= r.bbox[2] && lat >= r.bbox[1] && lat <= r.bbox[3])
+    .sort((a, b) => (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]) - (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]))[0];
+  return story.beats.filter(b => b.origin && b.into && regionAt(b.origin)).map(b => {
+    const [date] = (b.kicker || '').split(' · ');
+    return {
+      id: `a1-${b.id}`, beat: b.id, act: 1, year: b.into, regionId: regionAt(b.origin).id,
+      lon: b.origin[0], lat: b.origin[1], title: b.title,
+      short: (b.originLabel || b.title).split(' · ')[0], date: date || '', place: b.originLabel || '', kind: '',
+      body: b.body || [], source: b.mapNote || '',
+    };
+  });
+}
+
 export class MapApp {
   constructor(root, theme, topo, init = {}) {
     this.root = root;
@@ -116,8 +137,14 @@ export class MapApp {
     this.regionById = new Map(this.regions.map(r => [r.id, r]));
     // Act II (act2.js): the author's trade data and story; its entries replace the demo events.
     this.trade = init.trade?.countries ? new TradeLayer(this, init.trade, init.act2Story) : null;
-    this.events = this.trade?.events.length ? this.trade.events : EVENTS;
-    this.eventById = new Map(this.events.map(e => [e.id, e]));
+    // Story cards as map entries in free mode (author, 2026-12-10). Act I: each placed card
+    // marks its place on the keyframe it leads into. Act II: each placed card from its year on.
+    // Without story data each act keeps the demo events (engine tests, ?history=0).
+    this.act1Events = init.story?.beats?.length ? act1Events(init.story, this.regions) : null;
+    this.act2Events = this.trade?.events.length ? this.trade.events : null;
+    this.events = [];
+    this.eventById = new Map([...(this.act1Events || []), ...(this.act2Events || []), ...EVENTS].map(e => [e.id, e]));
+    this.events = this.eventsFor();
 
     // A plain link opens at the start of the story (Act I, 1763); an explicit ?year= wins,
     // and Act II without a year opens at its first frame (1960).
@@ -135,6 +162,7 @@ export class MapApp {
     this.applyColors();
     this.updateChrome();
     this.bindKeys();
+    this.credits = new Credits(this);
     // Opening a territory card (history layer) or an event card pauses playback; Play then
     // continues from the year on screen. Closing a card never resumes by itself.
     this.on('territory', () => this.pause('card'));
@@ -154,6 +182,9 @@ export class MapApp {
     }
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    this.setupGuided(!!init.guided && !!this.story);
+    this.refreshEvents();
+    this.storyIndex = new StoryIndex(this, init.story, init.act2Story);
     // Act II layer (act2.js): readout, territory marks, story; placed on the fitted projection.
     this.trade?.mount();
 
@@ -189,6 +220,7 @@ export class MapApp {
   }
 
   emit(type, extra) {
+    if (type === 'year' || type === 'act') this.refreshEvents();
     const payload = { type, state: { ...this.state }, ...extra };
     [...this.listeners].forEach(fn => fn(payload));
     if (this.theme.onState) this.theme.onState(payload, this.ctx());
@@ -293,7 +325,7 @@ export class MapApp {
     // Phone: the legend is folded away behind one button (outside .mod-legend, whose content
     // the theme and the history layer rewrite). Desktop always shows the legend.
     this.el.legendToggle.addEventListener('click', e => { e.stopPropagation(); this.setLegendOpen(!this.root.classList.contains('is-legend-open')); });
-    this.el.acts.forEach(b => b.addEventListener('click', () => this.setAct(+b.dataset.act)));
+    this.el.acts.forEach(b => b.addEventListener('click', () => { if (+b.dataset.act !== this.state.act && this.guidedBlock()) return; this.setAct(+b.dataset.act); }));
   }
 
   // ── Map ────────────────────────────────────────────────────────────────────
@@ -350,16 +382,7 @@ export class MapApp {
       .attr('data-region', d => d.region);
     this.labelSel.append('text').text(d => d.text);
 
-    this.markerSel = this.layers.markers.selectAll('g.marker')
-      .data(this.events, d => d.id).join('g')
-      .attr('class', 'marker').attr('data-id', d => d.id).attr('data-region', d => d.regionId)
-      .attr('data-kind', d => d.kind)
-      .attr('tabindex', 0).attr('role', 'button')
-      .attr('aria-label', d => `${d.title}, ${d.date}`)
-      .on('click', (e, d) => { e.stopPropagation(); this.onMarkerClick(d); })
-      .on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onMarkerClick(d); } });
-    if (this.theme.renderMarker) this.theme.renderMarker(this.markerSel, this.ctx());
-    else this.defaultMarker(this.markerSel);
+    this.buildMarkers();
 
     // Zoom behaviour: users can also pan / wheel-zoom freely.
     this.zoom = d3.zoom()
@@ -373,6 +396,45 @@ export class MapApp {
       if (e.target.closest && (e.target.closest('.country') || e.target.closest('.marker'))) return;
       if (this.state.cardId) this.closeCard();
     });
+  }
+
+  buildMarkers() {
+    this.markerSel = this.layers.markers.selectAll('g.marker')
+      .data(this.events, d => d.id).join('g')
+      .attr('class', 'marker').attr('data-id', d => d.id).attr('data-region', d => d.regionId)
+      .attr('data-kind', d => d.kind)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', d => `${d.title}, ${d.date}`)
+      .on('click', (e, d) => { e.stopPropagation(); this.onMarkerClick(d); })
+      .on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onMarkerClick(d); } });
+    if (this.theme.renderMarker) this.theme.renderMarker(this.markerSel, this.ctx());
+    else this.defaultMarker(this.markerSel);
+  }
+
+  // Which entries this act and year show. Story entries wait for free mode (guided viewing).
+  eventsFor() {
+    const { act, year } = this.state || {};
+    if (act === 2) {
+      if (!this.act2Events) return EVENTS;
+      return this.guided ? [] : this.act2Events.filter(e => !(e.year > year));
+    }
+    // Act I with source frames never shows the engine's demo events (only ?history=0 does).
+    if (!this.act1Events) return this.history ? [] : EVENTS;
+    return this.guided ? [] : this.act1Events.filter(e => e.year === year);
+  }
+
+  // Rebuild the marks when the set changes (year, act, end of guided viewing).
+  refreshEvents() {
+    if (!this.layers?.markers) return;
+    const list = this.eventsFor();
+    if (list.map(e => e.id).join() === this.events.map(e => e.id).join()) return;
+    if (this.state.cardId && !list.some(e => e.id === this.state.cardId)) this.closeCard({ silent: true });
+    this.events = list;
+    this.layers.markers.selectAll('g.marker').remove();
+    this.buildMarkers();
+    this.markerSel.each(d => { d.xy = this.projection([d.lon, d.lat]); });
+    if (this.transform) this.onZoom(this.transform);
+    this.updateChrome();
   }
 
   defaultMarker(sel) {
@@ -715,9 +777,49 @@ export class MapApp {
         && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
         && !e.target.closest?.('input, select, textarea, [contenteditable], .mod-track, .history-territory')) {
         e.preventDefault();
+        if (this.guidedBlock()) return;
         this.step(e.key === 'ArrowRight' ? 1 : -1);
       }
     });
+  }
+
+  // ── Guided viewing (author, 2026-12-10) ─────────────────────
+  // On every load of a plain link the timeline only moves with Play, through the story, until the Act II
+  // ending (or "Skip to free mode"). The map of the year on screen stays open meanwhile: regions,
+  // territories and the key all work; only other years and the act switch wait.
+  setupGuided(on) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mod-free-skip';
+    button.textContent = 'Skip to free mode';
+    button.addEventListener('click', () => this.skipToFree());
+    this.el.timeline.append(button);
+    this.el.freeSkip = button;
+    this.guided = false;
+    if (on) { this.guided = true; this.root.classList.add('is-guided'); }
+  }
+
+  // True (and a nudge) when a free move through time is not yet allowed.
+  guidedBlock() {
+    if (!this.guided) return false;
+    this.story?.toast('Press Play to continue, or Skip to free mode');
+    return true;
+  }
+
+  endGuided() {
+    if (!this.guided) return;
+    this.guided = false;
+    this.root.classList.remove('is-guided');
+    this.refreshEvents();
+    this.emit('guided-end');
+  }
+
+  skipToFree() {
+    if (this.story?.active) this.story.skip();
+    if (this.trade?.story?.active) this.trade.story.skip();
+    this.stop();
+    this.endGuided();
+    this.story?.toast(`${this.state.year} · Free mode: choose any year`);
   }
 
   step(dir) {
@@ -1130,6 +1232,7 @@ export class MapApp {
     let dragging = false;
     this.scrub = { active: false, moved: false };
     track.addEventListener('pointerdown', e => {
+      if (this.guidedBlock()) return;
       dragging = true; track.setPointerCapture(e.pointerId); this.stop();
       this.scrub = { active: true, moved: false };
       this.root.classList.add('is-scrubbing');
@@ -1149,8 +1252,8 @@ export class MapApp {
     track.addEventListener('pointerup', end);
     track.addEventListener('pointercancel', end);
     track.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); this.step(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (!this.guidedBlock()) this.step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (!this.guidedBlock()) this.step(-1); }
     });
     this.el.play.addEventListener('click', () => this.state.playing ? this.stop() : this.play());
   }
@@ -1160,7 +1263,7 @@ export class MapApp {
     this.el.ticks.innerHTML = f.map((k, i) => `<button type="button" class="mod-tick${k.year === SCENE_YEAR ? ' is-scene' : ''}${k.minor ? ' is-minor' : ''}" data-year="${k.year}" style="left:${(i / (f.length - 1)) * 100}%"><span class="mod-tick-mark"></span><span class="mod-tick-label">${k.label}</span></button>`).join('');
     // Pointer input on ticks is handled by the track (so drags can start on a tick);
     // keyboard activation of a tick button still selects its year.
-    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) { this.stop(); this.setYear(+b.dataset.year); } }));
+    this.el.ticks.querySelectorAll('.mod-tick').forEach(b => b.addEventListener('click', e => { if (e.detail === 0 && !this.guidedBlock()) { this.stop(); this.setYear(+b.dataset.year); } }));
     this.el.timeline.dataset.count = f.length;
     this.updateTimeline();
   }
@@ -1454,6 +1557,10 @@ export async function boot(root) {
     act2Story,
     // The opening plays only on a plain link (no year, region or act) and not with ?intro=0.
     intro: !params.has('year') && !params.has('region') && !params.has('act') && params.get('intro') !== '0',
+    // Guided viewing on every load of a plain link (author, 2026-12-10: a refresh starts it again;
+    // nothing is remembered). ?guided=1 forces it, ?guided=0 turns it off.
+    guided: params.get('guided') === '1' || (params.get('guided') !== '0'
+      && !params.has('year') && !params.has('region') && !params.has('act') && params.get('intro') !== '0'),
   });
   window.__mod = app;
   return app;

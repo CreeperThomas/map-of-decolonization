@@ -44,7 +44,9 @@ const frameState = page => page.evaluate(() => {
     wrongFill: paths.filter(p => p.getAttribute('fill') !== p.__data__.fillTarget).length,
     labels: document.querySelectorAll('.history-labels .history-label').length,
     picker: document.querySelectorAll('.history-picker option').length,
-    credit: document.querySelector('.history-credit')?.textContent || '',
+    // The source credit moved to the corner note (2026-12-10): "Map: CShapes 2.1 (GW) · CC BY-NC-SA 4.0".
+    credit: document.querySelector('.mod-scene-note')?.textContent || '',
+    sourceLabel: frame?.source?.label || '',
     date: document.querySelector('.history-date')?.textContent || '',
     legend: document.querySelector('.mod-legend')?.innerText || '',
     badge: document.querySelector('.mod-demo-badge')?.hidden ? '' : document.querySelector('.mod-demo-badge')?.textContent,
@@ -226,26 +228,26 @@ try {
         if (s.history === 'ready') {
           // A frame may carry a snapshotLabel (Present: "… release 2022 · no as-of date") instead of a bare date.
           const when = s.snapshotLabel || s.snapshot;
-          check(tag, `${year} ready with snapshot date in credit`, s.credit.startsWith(when) && s.date.includes(when), `${s.credit.slice(0, 40)} | ${s.date}`);
+          check(tag, `${year} ready: snapshot date on the year plate, source in the corner credit`, s.credit.startsWith(`Map: ${s.sourceLabel}`) && s.date.includes(when), `${s.credit.slice(0, 60)} | ${s.date}`);
           check(tag, `${year} picker lists every territory`, s.picker === s.features + 1, `${s.picker - 1}/${s.features}`);
           check(tag, `${year} one clean frame`, clean(s, year), JSON.stringify({ ...s, legend: undefined, credit: undefined }));
-          check(tag, `${year} legend is source legend, not demo`, !/Demo data|Power A/.test(s.legend) && /No record in this source/.test(s.legend), s.legend.slice(0, 80));
-          // Legend explains itself: Homeland / Territory key, split swatches, one row per shown state.
+          check(tag, `${year} legend is source legend, not demo`, !/Demo data|Power A/.test(s.legend) && /Who administers the territory/.test(s.legend), s.legend.slice(0, 80));
+          // Legend explains itself in one line (2026-12-10): one swatch per power, one row per shown state.
           const key = await page.evaluate(() => {
-            const head = document.querySelector('.history-key-head');
+            const head = document.querySelector('.history-key-note');
             const rows = [...document.querySelectorAll('.history-row-power')];
             const frame = window.__mod.history.frame;
             const statuses = new Set(frame.features.filter(f => !window.__mod.history.homeOf(f.properties)).map(f => f.properties.status));
             return {
               head: head?.innerText || '', rows: rows.length,
-              pairs: rows.filter(r => r.querySelectorAll('svg.is-pair rect').length === 2).length,
+              singles: rows.filter(r => r.querySelectorAll('svg rect').length === 1).length,
               occupiedRow: !!document.querySelector('.history-row-occupied'), occupied: statuses.has('occupied'),
               occupiedPaths: document.querySelectorAll('.history-frame:not(.is-outgoing) .history-occupied').length,
               occupiedUnits: frame.features.filter(f => f.properties.status === 'occupied').length,
               footnote: /Deeper band/.test(document.querySelector('.history-credit')?.textContent || ''),
             };
           });
-          check(tag, `${year} legend keys Homeland and Territory on every core row`, /Homeland/.test(key.head) && /Territory/.test(key.head) && key.rows > 0 && key.pairs === key.rows && !key.footnote, JSON.stringify(key));
+          check(tag, `${year} legend: one swatch per core power, keyed by one line`, /homeland dark.*territories pale/.test(key.head) && key.rows > 0 && key.singles === key.rows && !key.footnote, JSON.stringify(key));
           check(tag, `${year} occupied units hatched, with an "Occupied (hatched)" row`, key.occupiedRow === key.occupied && key.occupiedPaths === key.occupiedUnits, JSON.stringify(key));
         } else {
           check(tag, `${year} pending state is explicit`, s.history === 'pending' && /Source pending/.test(s.legend + s.badge), s.history);
@@ -273,27 +275,29 @@ try {
       };
       const outlines = () => page.locator('.history-power-overlay g[data-id]').evaluateAll(nodes => nodes.map(n => n.dataset.id));
       await go(1763);
-      await inspectPower('gw-325');
-      check(tag, '1763 Sardinia key names the kingdom and has no dependent territories',
-        await preview.getByRole('heading', { level: 2 }).innerText() === 'Kingdom of Sardinia'
-          && (await outlines()).join() === 'clio-kingdom-of-sardinia'
-          && /No separately administered/.test(await preview.innerText()));
-      await inspectPower('gw-640');
-      check(tag, '1763 Ottoman Empire key highlights its mapped extent',
-        await preview.getByRole('heading', { level: 2 }).innerText() === 'Ottoman Empire'
-          && /Mapped imperial extent/.test(await preview.innerText())
-          && (await outlines()).includes('clio-ottoman-empire'));
+      // Only powers that hold territories in the snapshot are keyed (author, 2026-12-10).
+      const keyed1763 = await page.evaluate(() => {
+        const h = window.__mod.history;
+        return [...document.querySelectorAll('.history-row-power')].map(r => ({ id: r.dataset.power, held: h.keysPower(r.dataset.power) }));
+      });
+      check(tag, '1763 key lists only powers with territories (no Sardinia, Ottoman, Japan)',
+        keyed1763.length > 0 && keyed1763.every(k => k.held) && !keyed1763.some(k => ['gw-325', 'gw-640', 'gw-740'].includes(k.id)), JSON.stringify(keyed1763));
+      await inspectPower('gw-200');
+      check(tag, '1763 UK key lists its territories, no "No separately administered" line',
+        await preview.getByRole('heading', { level: 2 }).innerText() === 'United Kingdom'
+          && (await outlines()).length > 1 && !/No separately administered/.test(await preview.innerText()));
       const groups = () => preview.locator('dt').allInnerTexts();
       const pressed = id => powerKey(id).getAttribute('aria-pressed');
       // A pinned list follows the year: same power, the new snapshot's list and outlines.
-      if (!phone) await powerKey('gw-640').click();          // phone: the tap above already pinned it
+      if (!phone) await powerKey('gw-200').click();          // phone: the tap above already pinned it
       if (!phone) await page.mouse.move(viewport.width / 2, 24);
       await go(1914);
-      check(tag, 'pinned Ottoman list follows 1763 → 1914 with that frame\'s outlines',
-        await pressed('gw-640') === 'true' && await preview.isVisible()
-          && await preview.getByRole('heading', { level: 2 }).innerText() === 'Ottoman Empire'
-          && (await outlines()).length > 0 && !(await outlines()).includes('clio-ottoman-empire'),
+      check(tag, 'pinned UK list follows 1763 → 1914 with that frame\'s outlines',
+        await pressed('gw-200') === 'true' && await preview.isVisible()
+          && await preview.getByRole('heading', { level: 2 }).innerText() === 'United Kingdom'
+          && (await outlines()).length > 0 && !(await outlines()).some(id => id.startsWith('clio-')),
         JSON.stringify(await outlines()));
+      check(tag, '1914 Ottoman Empire keyed for its administration entries', await powerKey('gw-640').count() === 1);
       const ottomanLabel = await page.evaluate(() => {
         const label = [...document.querySelectorAll('.history-label:not(.is-outgoing)')].find(n => n.__data__.properties.id === 'gw-640');
         const text = label?.querySelector('text');
@@ -301,11 +305,11 @@ try {
       });
       // (phone world view keeps it a homeland dot; the name is written in the West Asia view)
       if (!phone) check(tag, '1914 world view writes "Ottoman Empire" on the map', ottomanLabel.text === 'Ottoman Empire' && ottomanLabel.display !== 'none' && !/is-dot|is-offscreen/.test(ottomanLabel.cls), JSON.stringify(ottomanLabel));
-      if (phone) await powerKey('gw-640').tap(); else await powerKey('gw-640').click();
+      if (phone) await powerKey('gw-200').tap(); else await powerKey('gw-200').click();
       check(tag, 'a second click on the pinned key closes the list', !(await preview.isVisible()) && !(await outlines()).length);
       if (!phone) {
         // The pointer still rests on the key: a small move must not reopen the list.
-        const kb = await powerKey('gw-640').boundingBox();
+        const kb = await powerKey('gw-200').boundingBox();
         await page.mouse.move(kb.x + kb.width / 2 + 4, kb.y + kb.height / 2, { steps: 2 });
         await sleep(300);
         check(tag, 'after closing a pinned key, a resting pointer does not reopen it', !(await preview.isVisible()));
@@ -478,7 +482,7 @@ try {
       await page.waitForFunction(() => window.__mod.state.view === 'world' && !window.__mod.state.flying);
       if (phone) await opening.tap();
 
-      // 2. A real click on a territory opens details with its source and record.
+      // 2. A real click on a territory opens details with its date, display name and standing.
       await page.evaluate(() => window.__mod.setYear(1914));
       await settled(page);
       const target = await page.evaluate(() => {
@@ -489,7 +493,7 @@ try {
           for (const [dx, dy] of [[0, 0], [-16, 0], [16, 0], [0, -16], [0, 16]]) {
             const x = stage.left + cx + dx, y = stage.top + cy + dy;
             const hit = document.elementFromPoint(x, y);
-            if (hit?.__data__ === f && hit.matches('.history-territory')) return { x, y, name: f.properties.name, record: f.properties.sourceRecord };
+            if (hit?.__data__ === f && hit.matches('.history-territory')) return { x, y, name: app.history.nameOf(f), record: f.properties.sourceRecord };
           }
         }
         return null;
@@ -501,7 +505,8 @@ try {
         const details = page.getByRole('region', { name: 'Territory details' });
         await details.waitFor();
         const text = await details.innerText();
-        check(tag, 'details show date, name, status, source and record', text.includes('1914-12-31') && text.includes(target.name) && /CShapes 2\.1/.test(text) && text.includes(target.record), text.replace(/\s+/g, ' ').slice(0, 160));
+        // Simplified card (2026-12-10): map date, name and standing; no source or record lines.
+        check(tag, 'details show date, name and standing, no source lines', /Map date · 31 December 1914/i.test(text) && text.includes(target.name) && /Colony|Protectorate|Mandate|Colonial power|Independent|Homeland|Occupied/.test(text) && !/CShapes|Record ·|for review/.test(text), text.replace(/\s+/g, ' ').slice(0, 160));
         await page.getByRole('button', { name: 'Close territory details' }).click();
       }
 
@@ -533,12 +538,14 @@ try {
         await details.waitFor();
         const card = { h2: await details.locator('h2').innerText(), source: await details.locator('.history-source-name').innerText().catch(() => '') };
         const terr = await page.evaluate(() => window.__terr);
-        const all = [names.aria, names.title, names.label, names.dotTitle, names.option, names.legend, card.h2, terr?.name];
-        check(tag, `${year} gw-365 is "${expected}" in label, title, aria, picker, legend, card and event`, all.every(n => n === expected), JSON.stringify({ names, card, terr }));
-        const homeLine = await details.locator('.history-home').innerText();
-        const homeWant = expected === 'Soviet Union' ? /^Union territory of Soviet Union \(as mapped\)/ : new RegExp(`^Homeland of ${expected}`);
-        check(tag, `${year} card home line matches the legend wording`, homeWant.test(homeLine), homeLine);
-        check(tag, `${year} card keeps the source name "Russia (Soviet Union)"`, /Source name · Russia \(Soviet Union\)/.test(card.source) && terr?.sourceName === 'Russia (Soviet Union)', card.source);
+        // The key has a gw-365 row only while it holds territories (author, 2026-12-10: 1914, 1945).
+        const keyed = await page.evaluate(() => window.__mod.history.keysPower('gw-365'));
+        const all = [names.aria, names.title, names.label, names.dotTitle, names.option, ...(keyed ? [names.legend] : []), card.h2, terr?.name];
+        check(tag, `${year} gw-365 is "${expected}" in label, title, aria, picker, legend (when keyed), card and event`, all.every(n => n === expected) && (keyed || names.legend === undefined), JSON.stringify({ names, card, terr }));
+        const homeLine = await details.locator('.history-status').innerText();
+        const homeWant = expected === 'Soviet Union' ? /^Union territory \(as mapped\)$/ : /^(Colonial power|Homeland|Independent)$/;
+        check(tag, `${year} card standing matches the legend wording`, homeWant.test(homeLine), homeLine);
+        check(tag, `${year} event keeps the source name "Russia (Soviet Union)"; the card shows the display name only`, !card.source && terr?.sourceName === 'Russia (Soviet Union)', card.source);
         if (year === 1991) await page.screenshot({ path: path.join(output, `act1-${tag}-1991-russia-card.png`) });
         await page.getByRole('button', { name: 'Close territory details' }).click();
       }
@@ -706,7 +713,7 @@ try {
       await settled(page);
       await page.evaluate(() => { const sel = document.querySelector('.history-picker select'); sel.value = 'gw-433'; sel.dispatchEvent(new Event('change')); });
       let card = await page.getByRole('region', { name: 'Territory details' }).innerText();
-      check(tag, 'Senegal 1960 card: changed between the 1950 and 1960 snapshots, independent from the record start', /Changed between the 1950-12-31 and 1960-12-31 snapshots: Colony · France → Independent/.test(card) && /independent from 1960-06-21 \(CShapes record start\)/.test(card), card.replace(/\s+/g, ' ').slice(0, 200));
+      check(tag, 'Senegal 1960 card: independent, no change line (simplified card, 2026-12-10)', /Senegal/.test(card) && /Independent/.test(card) && !/Changed between/.test(card), card.replace(/\s+/g, ' ').slice(0, 200));
       await page.getByRole('button', { name: 'Close territory details' }).click();
       // 1975 → 1991: ghost of the 1975 gw-365 outline mid-switch, gone afterwards; names and colours right.
       await page.evaluate(() => window.__mod.setYear(1975));
@@ -749,7 +756,7 @@ try {
         de45.every(d => [d.aria, d.option].every(n => n === names45[d.id]) && [names45[d.id], 'Germany (occ.)'].includes(d.label) && d.status === 'occupied' && d.occupied) && de45[0].power === 'gw-2' && de45[1].power === 'gw-365', JSON.stringify(de45));
       await page.evaluate(() => { const sel = document.querySelector('.history-picker select'); sel.value = 'gw-260'; sel.dispatchEvent(new Event('change')); });
       card = await page.getByRole('region', { name: 'Territory details' }).innerText();
-      check(tag, '1945 card keeps the source name German Federal Republic', /Source name · German Federal Republic/.test(card) && /Germany \(occupied, western part\)/.test(card), card.replace(/\s+/g, ' ').slice(0, 160));
+      check(tag, '1945 card: occupied western part, occupying power named', /Germany \(occupied, western part\)/.test(card) && /Occupied territory/.test(card) && /Occupied by · United States/.test(card), card.replace(/\s+/g, ' ').slice(0, 160));
       await page.getByRole('button', { name: 'Close territory details' }).click();
       await page.evaluate(() => window.__mod.setYear(1950));
       await settled(page);
@@ -768,7 +775,7 @@ try {
       card = await page.getByRole('region', { name: 'Territory details' }).innerText();
       const de91 = await page.evaluate(() => ({ fill: document.querySelector('.history-frame:not(.is-outgoing) .history-territory[data-id="gw-260"]').getAttribute('fill'), outlines: document.querySelectorAll('.history-frame:not(.is-outgoing) path.history-outline').length, gdr: !!window.__mod.history.frame.features.find(f => f.properties.id === 'gw-265') }));
       check(tag, '1991: one German unit in charcoal, card separates map date from the 1990-10-03 record start',
-        de91.fill === '#3d3c3a' && !de91.outlines && !de91.gdr && /Map date 1991-12-31 · unified from 1990-10-03 \(CShapes record start\)/.test(card), JSON.stringify({ de91, card: card.replace(/\s+/g, ' ').slice(0, 120) }));
+        de91.fill === '#3d3c3a' && !de91.outlines && !de91.gdr && /Map date · 31 December 1991/i.test(card), JSON.stringify({ de91, card: card.replace(/\s+/g, ' ').slice(0, 120) }));
       await page.getByRole('button', { name: 'Close territory details' }).click();
 
       // Interrupt safety: pause, or drag the timeline, in the middle of a switch (both directions).
@@ -904,7 +911,7 @@ try {
       await settled(page);
       s = await frameState(page);
       // Entered Act II from 1950 and left it untouched: Act I resumes at 1950 (not 1960).
-      check(tag, 'back to Act I: resumes at the Act I year that was left, source frame restored', clean(s, 1950) && s.history === 'ready' && s.credit.startsWith(s.snapshot), JSON.stringify({ year: s.year, snapshot: s.snapshot, history: s.history }));
+      check(tag, 'back to Act I: resumes at the Act I year that was left, source frame restored', clean(s, 1950) && s.history === 'ready' && s.credit.startsWith(`Map: ${s.sourceLabel}`) && s.date.includes(s.snapshot), JSON.stringify({ year: s.year, snapshot: s.snapshot, history: s.history, credit: s.credit }));
 
       // 10. The lab toggles with L.
       await page.keyboard.press('l');
@@ -952,10 +959,12 @@ try {
         legend: document.querySelector('.mod-legend').innerText,
         date: document.querySelector('.history-date').textContent,
         fills: [...new Set([...document.querySelectorAll('.layer-land .country')].map(n => getComputedStyle(n).fill))],
-        markers: getComputedStyle(document.querySelector('.layer-markers')).display,
+        // Free-mode story entries (a1-…) may show; the engine's demo events never do in Act I.
+        markers: [...document.querySelectorAll('.layer-markers .marker')].every(m => m.dataset.id.startsWith('a1-')) ? 'none' : 'demo',
+        markerIds: [...document.querySelectorAll('.layer-markers .marker')].map(m => m.dataset.id).join(),
       }));
       check(tag, 'pending year: badge, note and legend say Source pending', state.history === 'pending' && state.badge === 'Source pending' && /Source pending/.test(state.legend) && /Test reason/.test(state.legend) && state.date === 'Source pending', JSON.stringify(state));
-      check(tag, 'pending year: land is one neutral colour, no demo markers', state.fills.length === 1 && state.markers === 'none', state.fills.join(','));
+      check(tag, 'pending year: land is one neutral colour, no demo markers', state.fills.length === 1 && state.markers === 'none', `${state.fills.join(',')} | ${state.markerIds}`);
       await p.page.screenshot({ path: path.join(output, `act1-${tag}-pending.png`) });
       await p.page.evaluate(() => window.__mod.setYear(1914));
       await settled(p.page);
@@ -1028,13 +1037,21 @@ try {
         if (!phone) await q.mouse.move(800, 60);
         const list = await q.evaluate(() => ({ tab: document.querySelector('.history-power-preview').tabIndex, text: document.querySelector('.history-power-preview').innerText }));
         check(tag, 'pinned list is a tab stop and separates names with " · "', list.tab === 0 && /Germany \(occupied, eastern part\) · Korea, People's Republic of/.test(list.text), JSON.stringify(list));
+        // The Soviet Union holds no territory in 1950, so it leaves the key (author, 2026-12-10):
+        // the year-step check pins the United Kingdom, keyed in both snapshots.
+        await q.evaluate(() => window.__mod.history.clearPowerPreview());
+        // (tap-to-pin is checked above; here the row is activated directly, as the phone legend
+        // folds after the first list)
+        await q.evaluate(() => document.querySelector('.history-power-key[data-power="gw-200"]').click());
+        await q.waitForFunction(() => window.__mod.history.pinnedPowerKey?.dataset.power === 'gw-200');
+        if (!phone) await q.mouse.move(800, 60);
         const gaps = await q.evaluate(async () => {
           window.__mod.step(1);
           let hidden = 0; const t0 = performance.now();
           while (performance.now() - t0 < 900) { await new Promise(r => requestAnimationFrame(r)); if (document.querySelector('.history-power-preview').hidden) hidden++; }
           return { hidden, year: window.__mod.state.year, h2: document.querySelector('.history-power-preview h2')?.textContent };
         });
-        check(tag, 'pinned list stays shown through a year step', gaps.hidden === 0 && gaps.year === 1950 && gaps.h2 === 'Soviet Union', JSON.stringify(gaps));
+        check(tag, 'pinned list stays shown through a year step', gaps.hidden === 0 && gaps.year === 1950 && gaps.h2 === 'United Kingdom', JSON.stringify(gaps));
         await settled(q);
         await q.waitForFunction(() => !document.querySelector('.history-changes-button').disabled);
         await q.locator('.history-changes-button').click();
@@ -1174,7 +1191,7 @@ try {
           await q.locator('.mod-app.is-ready').waitFor(); await settled(q);
           const key = () => q.locator('.history-power-key[data-power="gw-200"]');
           const legendState = () => q.evaluate(() => ({ year: window.__mod.state.year, hidden: document.querySelector('.history-power-preview').hidden,
-            pinned: window.__mod.history.pinnedPowerKey?.dataset.power || null, outlines: document.querySelectorAll('.history-power-overlay path').length,
+            pinned: window.__mod.history.pinnedPowerKey?.dataset.power || null, outlines: document.querySelectorAll('.history-power-overlay g path').length + (document.querySelector('.history-spotlight.is-on') ? 1 : 0),
             active: document.activeElement?.dataset?.power || document.activeElement?.className || '',
             ring: document.activeElement.matches(':focus-visible') && getComputedStyle(document.activeElement).outlineStyle !== 'none' }));
           // R2: a list closed with the mouse stays closed after a keyboard year step.
@@ -1312,6 +1329,7 @@ try {
           const paint = homeland?.getAttribute('fill');
           return { homelandPaint: paint, officialTone: h.display('gw-300').home, neutral: h.app.theme.palette.independent,
             legendPaint: keys[0]?.querySelector('rect')?.getAttribute('fill'), legendRows: keys.length,
+            legendEdge: keys[0]?.querySelector('svg')?.style.getPropertyValue('--history-home-edge') || null,
             sarajevo: window.d3.geoContains(outline, [18.413, 43.856]), vienna: window.d3.geoContains(outline, [16.37, 48.208]),
             border: getComputedStyle(homeland).stroke, outlineColor: draw && getComputedStyle(draw).stroke,
             dotColor: dot && getComputedStyle(dot).fill, homelandColor: d3.color(paint).formatRgb(),
@@ -1322,7 +1340,7 @@ try {
         });
         check(tag, '1914 Austria-Hungary has its own homeland paint and one matching legend key',
           bounds.legendRows === 1 && bounds.homelandPaint === bounds.officialTone
-            && bounds.legendPaint === bounds.officialTone && bounds.homelandPaint !== bounds.neutral
+            && (bounds.legendPaint === bounds.officialTone || bounds.legendEdge === bounds.officialTone) && bounds.homelandPaint !== bounds.neutral
             && bounds.border === 'rgb(37, 33, 30)',
           JSON.stringify(bounds));
         check(tag, '1914 Austria-Hungary uses the civil ensign as a homeland watermark excluding Bosnia',
@@ -1345,10 +1363,10 @@ try {
           JSON.stringify(o));
         await hide();
         await goq(1763);
-        await showKey();
         o = await otto();
-        check(tag, '1763 production hides the pending Ottoman drafts', o.panel && !o.shown && o.layer === 0, JSON.stringify(o));
-        await hide();
+        // Production 1763: the Ottoman drafts are pending and it holds no territory, so it has no
+        // key row at all (author, 2026-12-10) and nothing is drawn.
+        check(tag, '1763 production hides the pending Ottoman drafts (no Ottoman key row)', await otKey().count() === 0 && !o.shown && o.layer === 0, JSON.stringify(o));
         // The trigger and section checks run in the Lab, where the drafts show.
         await q.goto(`${base}/proto.html?theme=plate&year=1914&lab=1`);
         await q.locator('.mod-app.is-ready').waitFor(); await settled(q);

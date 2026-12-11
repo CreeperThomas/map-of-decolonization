@@ -146,8 +146,22 @@ export class OttomanAdmin {
   }
 
   // Lab switched on or off, or the catalog arrived: rebuild the section in the open list.
+  // A power keyed for its administration entries alone (Austria-Hungary's Bosnia and Tianjin,
+  // the Ottoman relations): true while entries for it show in this frame and mode.
+  heldBy(id) {
+    return [this.catalog, this.habsburgCatalog].some(c => c?.meta?.legendKey === id
+      && !!this.visibleBlock(this.frameBlock(this.history.frame, c)));
+  }
+
   refresh() {
     this.updateLab();
+    // The catalog arrived or Lab switched: a power keyed only for its entries may come or go.
+    const legend = this.app.el.legend;
+    const h = this.history;
+    if (h.frame && this.app.root.dataset.history === 'ready' && [this.catalog, this.habsburgCatalog].filter(Boolean).some(c => {
+      const id = c.meta.legendKey;
+      return !!legend.querySelector(`.history-power-key[data-power="${CSS.escape(id)}"]`) !== h.keysPower(id);
+    })) { h.renderLegend(); return; }
     this.decorateKey(this.app.el.legend);
     const panel = this.history.powerPreview;
     const key = this.history.shownPowerKey;

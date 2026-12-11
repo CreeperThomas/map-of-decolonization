@@ -15,6 +15,24 @@
 import { statusFor } from '../../shared/demo-data.js';
 import { paperTile } from './textures.js';
 
+// Screen scale for the desktop chrome (2026-12-10): the panels are drawn for 1440 × 900 and
+// grow with the screen up to 1.4× (CSS zoom on each panel, theme.css "Readability pass"),
+// so on a large monitor the cards, key and timeline are not lost in the corners. The camera
+// insets grow by the same factor. Phones stay at 1.
+export function uiScale(w, h) {
+  if (!(w > 0) || !(h > 0)) return 1;
+  return Math.round(Math.max(1, Math.min(1.4, w / 1440, h / 900)) * 100) / 100;
+}
+function scaleInsets(ins, k) {
+  return { top: ins.top * k, right: ins.right * k, bottom: ins.bottom * k, left: ins.left * k };
+}
+function setUiScale(app) {
+  const narrow = app.root.classList.contains('is-narrow');
+  app.root.style.setProperty('--ui', String(narrow ? 1 : uiScale(app.width, app.height)));
+  // A tablet held upright (iPad portrait, 2026-12-10): the story card sits under the map.
+  app.root.classList.toggle('is-portrait', !narrow && app.height > app.width * 1.05);
+}
+
 const d3 = window.d3;
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -272,7 +290,7 @@ const theme = {
   // toggle above the timeline), so the map is centred between the world hint and that
   // toggle instead of leaving the legend's space empty; an opened legend lies over it.
   worldInsets(w, h, narrow) {
-    if (!narrow) return { top: 96, right: 40, bottom: 120, left: 40 };
+    if (!narrow) return scaleInsets({ top: 96, right: 40, bottom: 120, left: 40 }, uiScale(w, h));
     const Wm = w * 360 / 268, Hm = Wm / 2.0536;
     const top = 168, toggleTop = h - 112;          // under the world hint, above the legend toggle
     const yc = Math.round(Math.max(top + Hm / 2 + 8, (top + toggleTop) / 2));
@@ -284,8 +302,8 @@ const theme = {
   // Russia & Central Asia: the 154° box barely zoomed in (k 1.6, bare paper above the map);
   // this frame holds European Russia, Central Asia and western Siberia (2026-12-09).
   narrowRegionBBox: { europe: [-10.5, 36, 24.5, 58.5], 'russia-central-asia': [36, 36, 125, 72] },
-  regionInsets: (w, h, narrow) => narrow ? { top: 170, right: 24, bottom: 150, left: 24 } : { top: 144, right: 64, bottom: 128, left: 64 },
-  cardInsets: (w, h, narrow) => narrow ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: 136, right: 24, bottom: 104, left: 24 },
+  regionInsets: (w, h, narrow) => narrow ? { top: 170, right: 24, bottom: 150, left: 24 } : scaleInsets({ top: 144, right: 64, bottom: 128, left: 64 }, uiScale(w, h)),
+  cardInsets: (w, h, narrow) => narrow ? { top: 0, right: 0, bottom: 0, left: 0 } : scaleInsets({ top: 136, right: 24, bottom: 104, left: 24 }, uiScale(w, h)),
 
   camera: {
     duration: 'auto', speed: 0.72, minDuration: 1400, maxDuration: 1600,
@@ -321,6 +339,7 @@ const theme = {
   mount(ctx) {
     const { app, root } = ctx;
     this.app = app;
+    setUiScale(app);
     root.style.setProperty('--pl-paper', `url(${paperTile(256)})`);
     root.style.setProperty('--pl-paper-soft', `url(${paperTile(256, 0.55)})`);
     this.applySea(root, app.state.year, false);
@@ -373,9 +392,11 @@ const theme = {
     const trade = app.trade;
     const tkey = g => { const id = g.properties.id; const r = trade.record(id); return r ? `P:${r.former[0]}` : trade.homeOf(id) ? `P:${id}` : `C:${id}`; };
     const ikey = trade ? tkey : key;
+    // With the author's data Act II draws no former-power marks (author, 2026-12-10): no dashed
+    // former frontier, no homeland bands, no name chips; the map shows the trade share alone.
     this.meshes = {
       realm: ctx.topojson.mesh(ctx.topo, geoms, (a, b) => a !== b && key(a) !== key(b)),
-      imperial: ctx.topojson.mesh(ctx.topo, geoms, (a, b) => {
+      imperial: trade ? { type: 'MultiLineString', coordinates: [] } : ctx.topojson.mesh(ctx.topo, geoms, (a, b) => {
         if (a === b) return false; const ka = ikey(a), kb = ikey(b);
         return ka !== kb && (ka.startsWith('P:') || kb.startsWith('P:'));
       }),
@@ -393,11 +414,7 @@ const theme = {
     // outline, and a chip beside every former colony's name in its (first) former power's colour.
     // Demo: the demo powers' homelands.
     this.formerRows = trade
-      ? ctx.countries.map(c => {
-        const home = trade.homeOf(c.id), rec = trade.record(c.id);
-        const pid = home || (rec && rec.former[0]);
-        return pid && HOME_INK[pid] ? { c, pid, home: !!home, homeId: pid } : null;
-      }).filter(Boolean)
+      ? []
       : ctx.countries.map(c => {
         const home = ctx.powers.find(p => p.homes.includes(c.id));
         const pid = home ? home.id : statusFor(c, 2).former;
@@ -655,12 +672,13 @@ const theme = {
 
   decorate(ctx) {
     const { path, app } = ctx;
+    setUiScale(app);
     const P = this.p; if (!P) return;
     const coast = path(app.coast);
     P.shelfWide.setAttribute('d', coast);
     P.shelf.setAttribute('d', coast);
     P.realm.setAttribute('d', path(this.meshes.realm));
-    P.imperial.setAttribute('d', path(this.meshes.imperial));
+    P.imperial.setAttribute('d', path(this.meshes.imperial) || '');
     this.rimD = new Map([...this.merged].map(([id, g]) => [id, path(g)]));
     const W = ctx.width, H = ctx.height;
     this.bigRect = `M${-W * 4},${-H * 4}h${W * 9}v${H * 9}h${-W * 9}Z`;
@@ -916,8 +934,7 @@ const theme = {
       <div class="lg-foot">Demo data · invented shares and powers</div>`;
   },
 
-  // Act II legend with the author's data: the workbook's six classes, the other states, lines,
-  // and the former powers' colours (chips beside names, bands inside homelands).
+  // Act II legend with the author's data: the share classes used and the other states shown.
   tradeLegend(ctx) {
     const trade = ctx.app.trade, esc = ctx.esc;
     // Classes the data never uses are left out (no year has a verified 0 %).
@@ -929,31 +946,19 @@ const theme = {
       return `<li class="a2-bin" data-bin="${b.key}" title="${esc(b.name ? `${b.name}: ${b.label}` : b.label)}">${swatch(b.key === '0' ? PAPER : BIN_FILL[b.key], extra)}<span>${BIN_SHORT[b.key] || esc(b.label)}</span></li>`;
     };
     const dots = '<g class="pl-before-dots">' + d3.range(0, 5).map(i => d3.range(0, 3).map(j => `<circle cx="${2.2 + i * 4.4 + (j % 2) * 2.2}" cy="${2.6 + j * 4.4}" r=".55"/>`).join('')).join('') + '</g>';
-    // Every power named in the data that has a colour, so each homeland band has a key entry
-    // (Italy, for one, is only ever a second former power, of Somalia).
-    const used = [...new Set(Object.values(trade.rows).flatMap(r => r.former))].filter(c => HOME_INK[c]);
-    const order = ['GBR', 'FRA', 'ESP', 'PRT', 'BEL', 'NLD', 'USA', 'ITA', 'DNK', 'JPN', 'AUS', 'NZL', 'ZAF'];
-    used.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    // Simplified 2026-12-10: the share classes and the few marks on the map; no former-power
+    // colours, no "Not in scope" row (grey land says so on hover); the data credit is in the
+    // corner note; the UN territory row only in 2025, the one year its marks are drawn (CSS).
     return `
       <div class="lg-head"><span class="lg-act">Act II · Trade Dependence</span><span class="lg-title">Share of exports going to the former colonial power</span></div>
       <ul class="a2-bins">${bins.map(cell).join('')}</ul>
       <div class="pl-ramp-note">Percent of goods exports${bins.some(b => b.key === '0') ? ' · 0 means a verified zero' : ' · very low to very high'}</div>
       <ul class="lg-list a2-states">
         <li class="lg-row lg-nodata">${swatch(PAPER, NODATA_LINES)}<span>No data</span></li>
-        <li class="lg-row a2-before-key">${swatch(BEFORE_BG, dots)}<span>Not yet counted: before the first full year of independence</span></li>
-        <li class="lg-row">${swatch(NA)}<span>Not in scope</span></li>
+        <li class="lg-row a2-before-key">${swatch(BEFORE_BG, dots)}<span>Before its first full year of independence</span></li>
         <li class="lg-row lg-settler">${swatch(NA, SETTLER_LINES)}<span>Settler-colonial state</span></li>
         <li class="lg-row a2-nsgt-key"><span class="lg-swatch"><svg viewBox="0 0 22 14" aria-hidden="true"><circle cx="11" cy="7" r="4.4" class="a2-nsgt-ring"/><circle cx="11" cy="7" r="1.6" class="a2-nsgt-dot"/></svg></span><span>UN Non-Self-Governing Territory (2025)</span></li>
-      </ul>
-      <div class="lg-lines"><span><svg viewBox="0 0 26 8"><path d="M1 4H25" stroke="#6e2418" stroke-width="2.2" stroke-dasharray="5 2.6"/></svg>Former imperial frontier</span></div>
-      <section class="pl-former-key" aria-label="Former colonial power">
-        <div class="pl-former-head"><span>Former colonial power</span><em>chip by the name · band in the homeland</em></div>
-        <ul class="pl-former-list a2-former-list">${used.map(code => {
-          const ink = formerInk(code, ctx.app);
-          return `<li data-former="${code}"><span class="a2-chip" style="background:${ink.home}"></span><span>${esc(trade.powerName(code))}</span></li>`;
-        }).join('')}</ul>
-      </section>
-      <div class="lg-foot">${esc(trade.data.source.label)} · goods exports, current US$</div>`;
+      </ul>`;
   },
 
   renderCard(ev, region, ctx) {

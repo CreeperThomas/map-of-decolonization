@@ -375,7 +375,9 @@ export class Story {
     this.overlays.push(entry);
     g.style('opacity', 0).transition('story').duration(reducedMotion() ? 0 : 500).style('opacity', 1);
     if (stop.home) this.tag(stop.home.at, stop.home.label, 'home');
-    flows.forEach(({ f }, i) => setTimeout(() => { if (token === this.token) this.tag(f.tagAt || f.at, f.label); }, reducedMotion() ? 0 : 400 + i * 350));
+    // Staggered tags: their timers are cancelled with the tags (clearTags), so a Continue pressed
+    // before they appear cannot leave them on the next card at a stale place (bug, 2026-12-10).
+    this.tagTimers = (this.tagTimers || []).concat(flows.map(({ f }, i) => setTimeout(() => { if (token === this.token) this.tag(f.tagAt || f.at, f.label); }, reducedMotion() ? 0 : 400 + i * 350)));
     // Caption: the power's name in its wash, one line, ring and Continue.
     const cap = this.el.caption;
     const colour = history.display?.(stop.power)?.color || history.powers.get(stop.power)?.color || '#ccc';
@@ -595,6 +597,37 @@ export class Story {
     return app.animateTo(d3.zoomIdentity, { isBack: true, duration: 1500 });
   }
 
+  // The card's settled right edge in stage px (the card sits in from the left edge on desktop).
+  // Layout offsets, not the on-screen box: its slide-in transform must not move the camera, and
+  // under the plate's screen scale (CSS zoom, --ui) the offsets are in the card's own px.
+  cardRight(fallback) {
+    const card = this.el.card;
+    if (!card.offsetWidth) return fallback;
+    const ui = parseFloat(this.app.root.style.getPropertyValue('--ui')) || 1;
+    return (card.offsetLeft + card.offsetWidth) * ui;
+  }
+
+  // Portrait tablet: the card's settled top edge in stage px (the card sits under the map).
+  cardTop(fallback) {
+    const card = this.el.card;
+    if (!card.offsetHeight) return fallback;
+    const ui = parseFloat(this.app.root.style.getPropertyValue('--ui')) || 1;
+    // The card grows up from a fixed bottom edge to at most 40% of the height: keep room for
+    // the tallest card, so the camera does not depend on this card's length.
+    return (card.offsetTop + card.offsetHeight) * ui - this.app.height * 0.4;
+  }
+
+  // Room the card leaves the camera: beside it on a desktop, above it on a portrait tablet.
+  besideCard(ins, fallback) {
+    const app = this.app;
+    const ui = parseFloat(app.root.style.getPropertyValue('--ui')) || 1;
+    if (app.root.classList.contains('is-portrait')) {
+      ins.left = 24 * ui; ins.right = 24 * ui;
+      ins.bottom = Math.max(ins.bottom, app.height - this.cardTop(app.height * 0.55) + 20);
+    } else ins.left = Math.max(ins.left, this.cardRight(fallback) + 40);
+    return ins;
+  }
+
   // Camera box: like the engine's region frame, but leaving room for the story card.
   boxTransform(bbox) {
     if (!bbox) return null;
@@ -612,7 +645,7 @@ export class Story {
     const narrow = app.root.classList.contains('is-narrow');
     const card = this.el.card.getBoundingClientRect();
     if (narrow) ins.bottom = Math.max(ins.bottom, (card.height || app.height * 0.46) + 24);
-    else ins.left = Math.max(ins.left, (card.width || 420) + 40);
+    else this.besideCard(ins, 440);
     const aw = app.width - ins.left - ins.right, ah = app.height - ins.top - ins.bottom;
     const k = Math.max(1, Math.min(app.cfg.camera.maxScale, Math.min(aw / (x1 - x0), ah / (y1 - y0))));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -783,7 +816,11 @@ export class Story {
     }
   }
 
-  clearTags() { this.layer.querySelectorAll('.story-tag').forEach(n => n.remove()); }
+  clearTags() {
+    (this.tagTimers || []).forEach(clearTimeout);
+    this.tagTimers = [];
+    this.layer.querySelectorAll('.story-tag').forEach(n => n.remove());
+  }
 
   // The shared rim group (one glow filter for every overlay rim), kept above the washes.
   rimLayer() {

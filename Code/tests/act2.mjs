@@ -88,7 +88,10 @@ const fills = (page, ids) => page.evaluate(ids => Object.fromEntries(ids.map(id 
   await shot('free-hover-ghana');
   // Entries replace the demo events.
   const marks = await page.evaluate(() => [...document.querySelectorAll('.layer-markers .marker')].map(m => m.dataset.id));
-  check(tag, 'entries: the story cards, no demo events', marks.length === story.beats.filter(b => b.entry).length && marks.every(id => id.startsWith('a2-')), marks.join());
+  // Free mode shows the placed cards whose year has come (2026-12-10): at this year, those up to it.
+  const year = await page.evaluate(() => window.__mod.state.year);
+  const due = story.beats.filter(b => b.entry && !(b.year > year)).map(b => `a2-${b.id}`);
+  check(tag, 'entries: the story cards up to this year, no demo events', marks.join() === due.join() && marks.length > 0, `${year}: ${marks.join()}`);
   await page.mouse.move(10, 400);
   // (the mark's box includes its name tag, so a plain click would land on the land beside it)
   // At world view the first click flies to the region, the second opens the card.

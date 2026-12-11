@@ -54,14 +54,14 @@ export class TradeLayer {
     // history layer, which writes its notes over these).
     app.cfg.text = {
       ...app.cfg.text,
-      sceneNote: 'Act II · IMF trade data, goods exports 1960–2025',
+      sceneNote: 'Data: IMF IMTS · goods exports, 1960–2025',
       emptyRegionHint: 'No Act II entry in this region · hover a country for its share.',
       worldHint: 'Hover a country for its share · click any land or a carmine mark to fly in.',
     };
     app.cfg.timing = { ...app.cfg.timing, keyYearsAct2: this.frames.filter(f => !f.minor).map(f => f.year) };
     // Entries: the story's placed cards, as numbered marks that reopen the card after the story.
     this.events = (story?.beats || []).filter(b => b.entry).map(b => ({
-      id: `a2-${b.id}`, beat: b.id, regionId: b.entry.region, lon: b.entry.at[0], lat: b.entry.at[1],
+      id: `a2-${b.id}`, beat: b.id, act: 2, year: b.year, regionId: b.entry.region, lon: b.entry.at[0], lat: b.entry.at[1],
       title: b.title, short: b.entry.short, date: b.entry.date, place: b.entry.place, kind: '',
       body: b.body, source: b.entry.source || '',
     }));
@@ -254,7 +254,10 @@ export class Act2Story extends Story {
     else this.trade.paint(this.data.end);
     this.lock(false);
     if (token !== this.token) return;
-    this.toast(`${this.data.end} · The map is yours again`);
+    // The whole story has been seen (or skipped to its end): the guided first viewing is over.
+    const guided = app.guided;
+    app.endGuided?.();
+    this.toast(guided ? `${this.data.end} · Free mode: explore any year` : `${this.data.end} · The map is yours again`);
   }
 
   // Overview-style panel over the veiled map (the introduction and the ending).
@@ -267,6 +270,8 @@ export class Act2Story extends Story {
     ov.querySelector('.story-body').replaceChildren(...(spec.body || []).map(text => Object.assign(document.createElement('p'), { textContent: text })));
     ov.querySelector('.story-draft').hidden = true;
     ov.querySelector('.story-phase').textContent = '';
+    // The ending's button hands the map over (author's request, 2026-12-10; wording AI-chosen).
+    ov.querySelector('.story-continue').textContent = spec === this.data.ending ? 'Explore the map freely' : 'Continue';
     ov.scrollTop = 0;
     this.el.veil.classList.add('is-on');
     this.el.veil.classList.remove('is-deep');
@@ -298,8 +303,10 @@ export class Act2Story extends Story {
     const narrow = app.root.classList.contains('is-narrow');
     const card = this.el.card.getBoundingClientRect();
     const ins = { ...app.insets('regionInsets') };
+    const ui = parseFloat(app.root.style.getPropertyValue('--ui')) || 1;
     if (narrow) ins.bottom = Math.max(ins.bottom, (card.height || app.height * 0.46) + 24);
-    else { ins.left = Math.max(ins.left, (card.width || 430) + 40); ins.right = 24; ins.bottom = 104; }
+    else if (app.root.classList.contains('is-portrait')) this.besideCard(ins, 450);
+    else { ins.left = Math.max(ins.left, this.cardRight(450) + 40); ins.right = 24 * ui; ins.bottom = 104 * ui; }
     const aw = app.width - ins.left - ins.right, ah = app.height - ins.top - ins.bottom;
     const k = Math.min(1, aw / (x1 - x0), ah / (y1 - y0));
     return d3.zoomIdentity.translate(ins.left + aw / 2 - k * (x0 + x1) / 2, ins.top + ah / 2 - k * (y0 + y1) / 2).scale(k);

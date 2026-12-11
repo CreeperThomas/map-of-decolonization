@@ -298,7 +298,7 @@ const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resol
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class HistoricalMap {
-  static SELECT_HINT = 'Select a territory to see its status and source.';
+  static SELECT_HINT = 'Select a territory to see who ruled it.';
 
   constructor(app, catalog) {
     this.app = app;
@@ -313,6 +313,8 @@ export class HistoricalMap {
     // units whose source status is independent.
     this.settlerRules = (Array.isArray(catalog.settler) ? catalog.settler : catalog.settler?.rules || [])
       .filter(rule => rule && typeof rule.id === 'string');
+    // The territory card's one-line explanation of the hatch (catalog "settlerCopy").
+    this.settlerCopy = catalog.settlerCopy || {};
     // Status overrides (catalog "statusOverrides", author decisions): [{ id, from?, to?, status,
     // statusLabel? }] replace a unit's source status inside the period, e.g. Martinique as an
     // overseas department of France from 1946. Applied once per loaded frame (applyOverrides).
@@ -451,14 +453,22 @@ export class HistoricalMap {
     this.details.className = 'history-details';
     this.details.hidden = true;
     this.details.setAttribute('aria-label', 'Territory details');
+    // Territory card (simplified at the author's request, 2026-12-10): map date, name, how the
+    // territory stands (colony and its colonial power, or a homeland and its territories), and
+    // the settler explanation where the hatch is drawn. Sources are in the key's credit line.
     this.details.innerHTML = `<button type="button" class="history-close" aria-label="Close territory details">×</button>
-      <p class="history-when"></p><h2></h2><p class="history-status"></p><p class="history-delta"></p>
-      <p class="history-power"></p><p class="history-home"></p><p class="history-source-name"></p><p class="history-source"></p>
-      <p class="history-record"></p><ul class="history-notes"></ul>
-      <p class="history-review-flag">Source review version · not yet checked by the author</p>`;
+      <p class="history-when"></p><h2></h2><p class="history-status"></p>
+      <p class="history-power"></p><p class="history-home"></p>
+      <div class="history-settler"><p class="history-settler-label"></p><p class="history-settler-text"></p></div>`;
     this.details.querySelector('button').addEventListener('click', () => this.closeDetails(true));
     for (const type of ['pointerdown', 'wheel', 'click']) this.details.addEventListener(type, e => e.stopPropagation());
     app.root.append(this.details);
+    // Desktop: "Find a territory" sits under the region menu, top left (2026-12-10); the phone
+    // keeps it at the top of the folded key (placePicker).
+    this.findBox = document.createElement('div');
+    this.findBox.className = 'history-find';
+    for (const type of ['pointerdown', 'wheel', 'click']) this.findBox.addEventListener(type, e => e.stopPropagation());
+    app.root.append(this.findBox);
     this.buildLab();
     // Ottoman Administration layer (ottoman-admin.js): a section in the Ottoman key's list and
     // g.history-ottoman-admin (above the power outlines, below the selection outline).
@@ -470,7 +480,8 @@ export class HistoricalMap {
         this.sync();
       }
       if (type === 'world') { this.closeDetails(); this.closeChooser(); }
-      if (type === 'world' || type === 'region' || type === 'legend') this.clearPowerPreview();
+      // A pinned list stays locked through a move to another region (author, 2026-12-10).
+      if (type === 'world' || type === 'legend' || (type === 'region' && !this.pinnedPowerKey)) this.clearPowerPreview();
       // Pressing or dragging the timeline drops pinned Show changes outlines, even when the
       // drag stays on (or returns to) the current year and no year event follows.
       if (type === 'scrub-start' && this.changeButton.getAttribute('aria-pressed') === 'true') this.expireMarks();
@@ -481,7 +492,7 @@ export class HistoricalMap {
       // The phone legend opened or folded: names re-check which chrome they must avoid.
       if (type === 'legend') { this.chromeAt = 0; requestAnimationFrame(() => this.layoutLabels()); }
     });
-    window.addEventListener('resize', () => { this.placeDetails(); this.closeChooser(); });
+    window.addEventListener('resize', () => { this.placeDetails(); this.closeChooser(); requestAnimationFrame(() => this.placePicker()); });
     // Chrome that fades in after a fly-in (Back to world, the region banner) is skipped by the
     // label layout while faint; once it has faded in, names re-check it so none stays under it.
     app.root.addEventListener('transitionend', event => {
@@ -1157,9 +1168,10 @@ export class HistoricalMap {
       this.legendTimer = setTimeout(() => this.flushLegend(), info.legendAt);
     }
     if (focus) this.restoreFocus(focus);
-    this.badge.textContent = 'Source preview';
-    this.badge.hidden = !frame.review;
-    this.note.textContent = `${frame.review ? 'Source review' : 'Map date'} · ${frame.snapshotDate}`;
+    // No "Source preview" stamp and no review date here any more (author, 2026-12-10): the
+    // corner note credits the map's source and its licence.
+    this.badge.hidden = true;
+    this.setCredit(frame);
     const staticMarks = this.changeButton.getAttribute('aria-pressed') === 'true';
     this.hint.textContent = this.changeInfo
       ? `${staticMarks ? 'Outlined' : 'Outlined briefly'}: what changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots. Select a territory for its record.`
@@ -1862,8 +1874,18 @@ export class HistoricalMap {
       const prefix = document.createElement('span');
       prefix.className = 'history-date-prefix';
       prefix.textContent = 'Map date ';
-      this.dateLine.replaceChildren(prefix, this.frame.snapshotDate, source, short);
+      // Desktop shows the date once, written out ("31 December 1914"); the phone keeps the
+      // short ISO form with its source tag.
+      const raw = document.createElement('span');
+      raw.className = 'history-date-raw';
+      raw.textContent = this.frame.snapshotDate;
+      const nice = document.createElement('span');
+      nice.className = 'history-date-nice';
+      nice.textContent = this.mapDateText(this.frame).replace(/^Map date · /, '');
+      this.dateLine.replaceChildren(prefix, raw, nice, source, short);
     }
+    // A year-only snapshot (1763, 1826) or Present would only repeat the year plate.
+    this.dateLine.classList.toggle('is-plain', !text && (this.frame.snapshotPrecision === 'year' || !!this.frame.snapshotLabel));
     this.placeActs();
     this.dateLine.title = text ? `Switching between source snapshots: ${full}`
       : `${this.frame.snapshotLabel || `Map date ${this.frame.snapshotDate} · ${label}`} (snapshot precision: ${this.frame.snapshotPrecision || 'date'})`;
@@ -1881,14 +1903,15 @@ export class HistoricalMap {
         const box = year.getBoundingClientRect();
         if (header?.width && box.left < header.right + 8) {
           const pad = box.width - this.dateLine.getBoundingClientRect().width;
-          this.dateLine.style.maxWidth = `${Math.max(60, Math.floor(box.right - header.right - 8 - pad))}px`;
+          // Measured on screen; the year box is drawn at the screen scale (--ui), so divide it out.
+          this.dateLine.style.maxWidth = `${Math.max(60, Math.floor((box.right - header.right - 8 - pad) / this.uiScale()))}px`;
         }
         this.chromeAt = 0;
         return;
       }
       this.dateLine.style.maxWidth = '';
       const top = year.getBoundingClientRect().bottom - this.app.root.getBoundingClientRect().top;
-      this.app.root.style.setProperty('--history-acts-top', `${Math.ceil(top + 10)}px`);
+      this.app.root.style.setProperty('--history-acts-top', `${Math.ceil((top + 10) / this.uiScale())}px`);
       this.chromeAt = 0;
     });
   }
@@ -1986,6 +2009,7 @@ export class HistoricalMap {
       feature.labelWidth = widths.get(self.nameOf(feature)) || 0;
       feature.shortWidth = feature.shortName ? widths.get(feature.shortName) || 0 : 0;
     });
+    this.markSpotLabels();
     // Big territories claim text space first; small ones are drawn last (on top).
     this.labelOrder = this.labelNodes.nodes().slice().sort((a, b) => b.__data__.area - a.__data__.area);
     this.labelNodes.sort((a, b) => (a.properties.small ? 1 : 0) - (b.properties.small ? 1 : 0) || b.area - a.area);
@@ -2330,6 +2354,8 @@ export class HistoricalMap {
     this.dotClicksBound = true;
     this.app.el.svgNode.addEventListener('click', event => {
       if (this.app.root.dataset.history !== 'ready' || this.app.state.act !== 1) return;
+      // A story entry mark (free mode) takes its own clicks.
+      if (event.target.closest?.('.marker')) return;
       const c = this.dotCandidates(event);
       if (!c.length) return;
       event.stopImmediatePropagation();
@@ -2409,6 +2435,11 @@ export class HistoricalMap {
   // ── Legend ────────────────────────────────────────────────────────────────
   // Every core empire shows two swatches, keyed once in a header row: Homeland (deep wash)
   // and Territory (light wash). Every other state the map can show has its own row.
+  markSpotLabels() {
+    const ids = this.spotIds;
+    this.labels?.selectAll('g.history-label').classed('is-unlit', d => !!ids && !ids.has(d?.properties?.id));
+  }
+
   clearPowerPreview() {
     clearTimeout(this.powerPreviewTimer);
     clearTimeout(this.powerIntentTimer);
@@ -2434,6 +2465,9 @@ export class HistoricalMap {
     panel.tabIndex = ready && key === this.pinnedPowerKey ? 0 : -1;
     if (!ready) {
       this.powerOverlay.selectAll('g').remove();
+      this.powerOverlay.select('.history-spotlight').classed('is-on', false);
+      this.spotIds = null;
+      this.markSpotLabels();
       this.ottoman?.clear();
       panel.hidden = true;
       this.app.root.classList.remove('has-power-preview');
@@ -2477,6 +2511,18 @@ export class HistoricalMap {
       const path = this.pathFor(d.feature).d;
       for (const element of nodes[i].children) element.setAttribute('d', path);
     });
+    // Spotlight (author, 2026-12-10): the rest of the map dims; the power and its territories
+    // stay lit. One sheet over the map with the highlighted shapes cut out (even-odd), so the
+    // flags and hatching below show through unchanged. It takes no pointer events: with the key
+    // pinned, the reader can still move about the map and open any territory.
+    let sheet = this.powerOverlay.select('.history-spotlight');
+    if (sheet.empty()) sheet = this.powerOverlay.insert('path', ':first-child').attr('class', 'history-spotlight');
+    const R = 1e5;
+    sheet.attr('d', `M${-R},${-R}H${R}V${R}H${-R}Z` + outlines.map(d => this.pathFor(d.feature).d || '').join(''))
+      .classed('is-on', outlines.length > 0);
+    // Names of places with no tie to this power fade too (author, 2026-12-10).
+    this.spotIds = outlines.length ? new Set(outlines.map(d => d.feature.properties.id)) : null;
+    this.markSpotLabels();
 
     const heading = document.createElement('h2');
     heading.textContent = key.querySelector('.history-row-name').textContent;
@@ -2498,12 +2544,8 @@ export class HistoricalMap {
     close.textContent = '×';
     close.addEventListener('click', event => { event.stopPropagation(); this.clearPowerPreview(); });
     panel.replaceChildren(close, heading, list);
-    if (!outlineOnly && outlines.every(entry => entry.home)) {
-      const empty = document.createElement('p');
-      empty.className = 'history-power-empty';
-      empty.textContent = 'No separately administered territories recorded in this snapshot.';
-      panel.append(empty);
-    }
+    // No "No separately administered territories" line any more (author, 2026-12-10): a power
+    // without territories is not in the key.
     this.ottoman?.attach(panel, key);
     panel.hidden = false;
     // A root class, not :has(), so label measuring does not restyle the whole app (setYear stall).
@@ -2591,8 +2633,9 @@ export class HistoricalMap {
     const { features, source, snapshotDate } = this.frame;
     legend.innerHTML = `<div class="lg-head"><span class="lg-act">Act I · Formal Independence</span>
       <span class="lg-title">Who administers the territory</span></div>
-      <ul class="lg-list history-legend-list"></ul><div class="lg-foot history-credit"></div>
-      <label class="history-picker">Find a territory <select><option value="">Select territory</option></select></label>`;
+      <p class="history-key-note">Each power: homeland dark, its territories pale</p>
+      <ul class="lg-list history-legend-list"></ul>
+      <label class="history-picker"><span class="history-picker-text">Find a territory</span> <select><option value="">Select territory</option></select></label>`;
     const list = legend.querySelector('ul');
     const powers = new Map();            // display name → { id, name, color, home }
     const seen = new Set();
@@ -2618,6 +2661,7 @@ export class HistoricalMap {
     const swatch = (fills, cls = '') => {
       const svg = document.createElementNS(SVG, 'svg');
       svg.setAttribute('viewBox', `0 0 ${fills.length * 15} 14`);
+      if (cls.includes('is-square')) svg.setAttribute('preserveAspectRatio', 'none');
       svg.setAttribute('class', `history-swatch${fills.length > 1 ? ' is-pair' : ''}${cls ? ` ${cls}` : ''}`);
       svg.setAttribute('aria-hidden', 'true');
       fills.forEach((fill, i) => {
@@ -2671,23 +2715,24 @@ export class HistoricalMap {
       node.setAttribute('aria-hidden', 'true');
       return node;
     };
-    if (powers.size) {
-      const head = document.createElement('li');
-      head.className = 'lg-row history-key-head';
-      head.innerHTML = '<span class="history-key-cap is-home">Homeland</span><span class="history-key-sample"></span><span class="history-key-cap is-territory">Territory</span>';
-      head.querySelector('.history-key-sample').append(swatch(['#6f6559', '#ddd5c4'], 'is-sample'));
-      list.append(head);
-    }
+    legend.querySelector('.history-key-note').hidden = !powers.size;
     for (const p of [...powers.values()].sort((x, y) => x.name.localeCompare(y.name))) {
       const extent = { union: ' · union territory as mapped by the source (deep)', empire: ' · imperial extent as mapped by the source (deep)' }[this.display(p.id).relation];
       // The territory half is named only when this snapshot assigns units to the power.
       const ruled = features.some(f => f.properties.administeringPower === p.id && POWER_RELATIONS.has(f.properties.status));  // same rule as the preview list
+      // Only powers that hold territories in this snapshot are keyed (author, 2026-12-10): one
+      // without colonies drops out until it has some. Austria-Hungary and the Ottoman Empire also
+      // stay while their administration entries (Bosnia, Tianjin; the Ottoman relations) show.
+      if (!ruled && !this.ottoman?.heldBy(p.id)) continue;
       const tail = ruled ? ' and territory (light)' : ', no separately administered territory in this snapshot';
       const painted = this.paintsHomeland(p.id);
       const paper = this.app.theme.palette.independent;
       const territory = this.frameDate() < '1914-01-01' && !ruled ? paper : p.color;
       const homeland = painted ? extent || ' · homeland (deep)' : ' · homeland (neutral)';
-      row('power', swatch([painted ? p.home : paper, territory]), p.name, { power: p.id, sr: homeland + tail });
+      // One plain square per power (author, 2026-12-10): the pale colour of its territories; a
+      // power keyed only for its administration entries shows its homeland colour.
+      const mark = swatch([ruled ? territory : painted ? p.home : paper], 'is-square');
+      row('power', mark, p.name, { power: p.id, sr: homeland + tail });
     }
     // Outline-only homeland mapping (e.g. Germany around the FRG and GDR): paper with a charcoal edge.
     for (const id of new Set(features.map(d => this.outlineOf(d.properties)).filter(Boolean))) {
@@ -2698,11 +2743,11 @@ export class HistoricalMap {
     }
     if (seen.has('other')) row('other', swatch([this.display('other').color]), this.display('other').name, { sr: ' · territory; homeland not coloured' });
     if (seen.has('independent')) row('independent', swatch([this.app.theme.palette.independent]), 'Independent');
-    if (seen.has('occupied')) row('occupied', span('history-occupied-key'), 'Occupied (hatched)', { sr: ' · light wash of the occupying power under an ink hatch' });
+    if (seen.has('occupied')) row('occupied', span('history-occupied-key'), 'Occupied', { sr: ' · light wash of the occupying power under an ink hatch' });
     if (seen.has('disputed')) row('disputed', span('history-disputed-key'), 'Disputed or indeterminate');
     if (seen.has('unverified')) row('unverified', swatch([UNVERIFIED]), 'Status unverified');
     if (seen.has('unassigned')) row('unassigned', swatch([UNKNOWN]), 'Administration unassigned');
-    row('norecord', span('history-norecord-key'), 'No record in this source');
+    // "No record in this source" is no longer a key row (2026-12-10): the grey land says so on hover.
     if (features.some(d => this.isSettler(d.properties))) {
       const hatch = span('history-settler-key');
       if (this.frameDate() < '1914-01-01') hatch.style.filter = 'grayscale(1)';
@@ -2716,14 +2761,6 @@ export class HistoricalMap {
         { sr: ` · drawn${this.changeButton.getAttribute('aria-pressed') === 'true' ? '' : ' briefly'} on units that changed between the ${this.changeInfo.from} and ${this.changeInfo.to} snapshots` });
     }
     this.ottoman?.decorateKey(list);
-    const credit = legend.querySelector('.history-credit');
-    setSource(credit, source);
-    credit.prepend(`${this.frame.snapshotLabel || snapshotDate} · `);
-    if (source.license) {
-      const license = document.createElement('span');
-      setSource(license, { label: source.license, url: source.licenseUrl });
-      credit.append(' · ', license);
-    }
     const picker = legend.querySelector('select');
     for (const f of features.slice().sort((x, y) => this.nameOf(x).localeCompare(this.nameOf(y)))) {
       picker.add(new Option(this.nameOf(f), f.properties.id));
@@ -2733,6 +2770,7 @@ export class HistoricalMap {
       picker.selectedIndex = 0;
       if (feature) this.openDetails(feature, picker);
     });
+    this.placePicker();
     const keys = [...legend.querySelectorAll('.history-power-key')];
     const again = carry && keys.find(k => k.dataset.power === carry.id);
     // An unpinned list follows the year only while its key is hovered or focused; a key that
@@ -2749,6 +2787,41 @@ export class HistoricalMap {
     // The key keeps focus but does not reopen a list the user closed (the list, if held, is
     // already shown above); a key focused by a click stays without a ring.
     if (focusedKey) this.focusKey(keys.find(k => k.dataset.power === focusedKey), focusQuiet);
+  }
+
+  // Whether the key should have a row for this power now (same rule as renderLegend).
+  keysPower(id) {
+    const ruled = !!this.frame?.features.some(f => f.properties.administeringPower === id && POWER_RELATIONS.has(f.properties.status));
+    return ruled || !!this.ottoman?.heldBy(id);
+  }
+
+  // The territory finder: under the region menu on desktop, first in the folded key on a phone.
+  placePicker() {
+    const { legend } = this.app.el;
+    const picker = legend.querySelector('.history-picker') || this.findBox.querySelector('.history-picker');
+    if (!picker) return;
+    const narrow = this.app.root.classList.contains('is-narrow');
+    const placeholder = picker.querySelector('option[value=""]');
+    if (placeholder) placeholder.textContent = narrow ? 'Select territory' : 'Find a territory…';
+    if (narrow) {
+      if (picker.parentElement !== legend) legend.append(picker);
+      this.findBox.replaceChildren();
+    } else if (picker.parentElement !== this.findBox) this.findBox.replaceChildren(picker);
+  }
+
+  // Corner credit for the map shown: "Map: CShapes 2.1 (GW) · CC BY-NC-SA 4.0", linked.
+  setCredit(frame) {
+    const source = frame.source || {};
+    this.note.replaceChildren();
+    if (!source.label) return;
+    const name = document.createElement('span');
+    setSource(name, source);
+    this.note.append('Map: ', name);
+    if (source.license) {
+      const license = document.createElement('span');
+      setSource(license, { label: source.license, url: source.licenseUrl });
+      this.note.append(' · ', license);
+    }
   }
 
   focusKey(key, quiet = false) {
@@ -2784,37 +2857,17 @@ export class HistoricalMap {
     // A pointer click on the map leaves no keyboard place to return to: on close, focus goes back
     // to the page, so the arrow keys step years again instead of roving between territories.
     this.originPointer = !!from?.matches?.('.history-territory, .history-label') && !from.matches(':focus-visible');
-    $('.history-when').textContent = frame.snapshotLabel || `Map date ${frame.snapshotDate}${frame.snapshotPrecision === 'year' ? ' (year)' : ''}`;
+    $('.history-when').textContent = this.mapDateText(frame);
     const name = this.nameOf(feature);
     $('h2').textContent = name;
-    const status = p.statusLabel || p.status;
-    $('.history-status').textContent = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Status unassigned';
-    const shared = power && this.display(p.administeringPower).id === 'other' ? ' (shown as Other administrator)' : '';
-    const powerSource = power && power.sourceName && power.sourceName !== power.name ? ` (source: ${power.sourceName})` : '';
-    $('.history-power').textContent = power ? `Administering power · ${power.name}${powerSource}${shared}` : '';
-    const outlined = !home && this.outlineOf(p);
-    // Same wording as the legend preview: the source's mapped extent for empire / union powers.
-    const homeWord = home && ({ union: `Union territory of ${home.name} (as mapped)`, empire: `Mapped imperial extent of ${home.name}` }[home.relation] || `Homeland of ${home.name}`);
-    $('.history-home').textContent = home ? `${homeWord} (colour mapping in act1-frames.json, for review)`
-      : outlined ? `Outlined in the homeland colour of ${this.powerName(outlined)}, not filled (outline mapping in act1-frames.json, for review)` : '';
-    // The source's own name stays visible whenever the display name differs from it.
-    $('.history-source-name').textContent = name !== p.name ? `Source name · ${p.name} (display name for review)` : '';
-    const source = $('.history-source');
-    setSource(source, p.source || frame.source);
-    if (source.childNodes.length) source.prepend('Source · ');
-    if (!p.source && frame.source.license) {
-      const license = document.createElement('span');
-      setSource(license, { label: frame.source.license, url: frame.source.licenseUrl });
-      source.append(' · ', license);
-    }
-    $('.history-record').textContent = p.sourceRecord ? `Record · ${p.sourceRecord}` : '';
-    const notes = $('.history-notes');
-    notes.replaceChildren(...(Array.isArray(p.review) ? p.review : []).map(text => {
-      const li = document.createElement('li');
-      li.textContent = text;
-      return li;
-    }));
-    $('.history-review-flag').hidden = !frame.review;
+    const standing = this.standing(feature, power, homeId, home);
+    $('.history-status').textContent = standing.status;
+    $('.history-power').textContent = standing.power || '';
+    $('.history-home').textContent = standing.home || '';
+    const settler = this.isSettler(p) && this.settlerCopy[this.settlerRules.some(r => r.id === p.id && r.colonial === true) ? 'colony' : 'state'];
+    $('.history-settler').hidden = !settler?.text;
+    $('.history-settler-label').textContent = settler?.label || '';
+    $('.history-settler-text').textContent = settler?.text || '';
     this.details.hidden = false;
     this.fillChange(feature);
     this.app.root.classList.add('has-history-details');
@@ -2887,25 +2940,51 @@ export class HistoricalMap {
 
   // "Changed between the A and B snapshots: …" and "<status> from <record start>", against the
   // previous keyframe of the same source family (loaded on demand; the card updates if still open).
+  // The card no longer lists the change since the previous snapshot (simplified, 2026-12-10);
+  // "Show changes" on the timeline still marks them on the map.
   fillChange(feature) {
-    const frame = this.frame;
-    const when = this.details.querySelector('.history-when');
-    const line = this.details.querySelector('.history-delta');
-    const base = frame.snapshotLabel || `Map date ${frame.snapshotDate}${frame.snapshotPrecision === 'year' ? ' (year)' : ''}`;
-    when.textContent = base;
-    line.textContent = '';
-    const prev = this.previousKeyframe();
-    if (!prev) return;
-    const apply = previous => {
-      if (this.frame !== frame || this.details.hidden || this.details.dataset.id !== feature.properties.id) return;
-      const change = this.describeChange(feature, previous, frame);
-      when.textContent = change?.since ? `${base} · ${change.since}` : base;
-      line.textContent = change?.text || '';
-      this.placeDetails();
-    };
     this.details.dataset.id = feature.properties.id;
-    if (prev.frame) apply(prev.frame);
-    else this.load(prev.file).then(apply).catch(() => {});
+  }
+
+  // "Map date · 31 December 1914"; a year-only snapshot shows the year, Present says so.
+  mapDateText(frame) {
+    const raw = String(frame.snapshotDate || '');
+    if (frame.snapshotLabel) return 'Map date · present day';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (!m) return `Map date · ${raw}`;
+    const month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m[2] - 1];
+    return `Map date · ${+m[3]} ${month} ${m[1]}`;
+  }
+
+  // How a territory stands in this frame, in three short lines: its status, its colonial power
+  // (for a colony, protectorate, mandate …) and, for a homeland, the territories it rules.
+  standing(feature, power, homeId, home) {
+    const p = feature.properties;
+    const relation = POWER_RELATIONS.get(p.status);
+    if (relation && p.administeringPower) {
+      const who = this.powerName(p.administeringPower);
+      const word = { occupied: 'Occupied by', dependency: 'Governed by', department: 'Part of' }[p.status] || 'Colonial power';
+      return { status: relation === 'Occupation' ? 'Occupied territory' : relation, power: `${word} · ${who}` };
+    }
+    if (home) {
+      const ruled = this.frame.features.filter(f => f.properties.administeringPower === homeId && POWER_RELATIONS.has(f.properties.status));
+      const names = [...new Set(ruled.map(f => this.nameOf(f)))].sort((a, b) => a.localeCompare(b));
+      // "Colonial power" while it rules a colony, protectorate or mandate; a homeland with only
+      // dependencies (most of today's map) is just "Homeland".
+      const colonial = ruled.some(f => ['colony', 'protectorate', 'mandate'].includes(f.properties.status));
+      const status = { union: 'Union territory (as mapped)', empire: 'Mapped imperial extent' }[home.relation]
+        || (!names.length ? 'Independent' : colonial ? 'Colonial power' : 'Homeland');
+      if (!names.length) return { status };
+      const shown = names.slice(0, 8).join(' · ') + (names.length > 8 ? ` … +${names.length - 8} more` : '');
+      return { status, power: `Rules ${names.length} ${names.length === 1 ? 'territory' : 'territories'}`, home: shown };
+    }
+    const outlined = this.outlineOf(p);
+    if (outlined) return { status: 'Independent', power: `Outlined in the colour of ${this.powerName(outlined)}` };
+    const word = { independent: 'Independent', disputed: 'Disputed', unknown: 'Status unclear in the source', indeterminate: 'Status unclear in the source' }[p.status];
+    // Natural Earth names the sovereign state of a unit it leaves unclassified (Greenland: Denmark).
+    const sovereign = /SOVEREIGNT\s+(.+)$/.exec(p.statusLabel || '')?.[1];
+    return { status: word || (p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : 'Status not recorded'),
+      power: sovereign && p.status !== 'independent' ? `Sovereign state in the source · ${sovereign}` : '' };
   }
 
   // Desktop: the card sits bottom right; when that would hide most of the selected territory
@@ -2927,13 +3006,17 @@ export class HistoricalMap {
     const acts = this.app.root.querySelector('.mod-acts')?.getBoundingClientRect();
     if (acts?.height) {
       const top = acts.bottom - this.app.root.getBoundingClientRect().top + 10;
-      card.style.setProperty('--history-high-top', `${Math.ceil(top)}px`);
+      card.style.setProperty('--history-high-top', `${Math.ceil(top / this.uiScale())}px`);
     }
     card.classList.add('is-high');
     if (covered() >= low) card.classList.remove('is-high');
   }
 
   // Phone: the Back button moves above the details sheet so it is never covered.
+  // The desktop chrome's screen scale (theme --ui, applied as CSS zoom): px measured on screen
+  // and written back into a zoomed panel's own CSS are divided by it.
+  uiScale() { return parseFloat(this.app.root.style.getPropertyValue('--ui')) || 1; }
+
   placeDetails() {
     const h = this.details.hidden ? 0 : this.details.offsetHeight;
     this.app.root.style.setProperty('--history-details-h', `${h}px`);
@@ -2960,7 +3043,10 @@ export class HistoricalMap {
     const lab = document.createElement('section');
     lab.className = 'history-lab';
     lab.setAttribute('aria-label', 'Lab');
-    lab.hidden = new URLSearchParams(location.search).get('lab') !== '1';
+    // The public site (tools/build-public.sh sets window.MOD_PUBLIC) has no Lab: its drafts are
+    // the author's unreviewed work.
+    const isPublic = !!window.MOD_PUBLIC;
+    lab.hidden = isPublic || new URLSearchParams(location.search).get('lab') !== '1';
     lab.innerHTML = `<div class="history-lab-head"><strong>Lab</strong><span>Act I frame switches</span>
       <button type="button" class="history-lab-close" aria-label="Close lab">×</button></div>
       <div class="history-lab-buttons">
@@ -2982,6 +3068,7 @@ export class HistoricalMap {
     }));
     this.lab = lab;
     this.app.root.append(lab);
+    if (isPublic) return;
     window.addEventListener('keydown', e => {
       if (e.key !== 'l' && e.key !== 'L') return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea, [contenteditable]')) return;

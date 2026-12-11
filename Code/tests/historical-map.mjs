@@ -45,8 +45,10 @@ try {
       await review.locator('.mod-app[data-history="ready"]').waitFor();
       assert.equal(await review.locator('.history-territory').count(), 164);
       assert.equal(await review.locator('.history-picker option').count(), 165);
-      assert.equal(await review.getByText('Source preview', { exact: true }).isVisible(), true);
-      assert.match(await review.locator('.history-credit').innerText(), /1960-12-31.*CShapes 2.1.*CC BY-NC-SA 4.0/s);
+      // No "Source preview" stamp (author, 2026-12-10); the corner note credits source and licence.
+      assert.equal(await review.getByText('Source preview', { exact: true }).isVisible(), false);
+      assert.match(await review.locator('.mod-scene-note').textContent(), /^Map: CShapes 2.1.*CC BY-NC-SA 4.0/s);
+      assert.match(await review.locator('.history-date').textContent(), /31 December 1960/);
       await review.waitForFunction(() => document.querySelector('.history-frame').style.opacity === '1');
       await review.screenshot({ path: path.join(output, `plate-${tag}-1960-review.png`) });
       if (tag === 'desktop') {
@@ -81,7 +83,9 @@ try {
       await openLegend(review);
       await review.getByLabel('Find a territory').selectOption({ label: 'Algeria' });
       const previewDetails = review.getByRole('region', { name: 'Territory details' });
-      assert.match(await previewDetails.innerText(), /Algeria.*Colony.*France.*CShapes 2.1/s);
+      // Simplified card (2026-12-10): date, name, standing, colonial power, settler note.
+      assert.match(await previewDetails.innerText(), /Algeria.*Colony.*Colonial power · France.*Settler colony/s);
+      assert.doesNotMatch(await previewDetails.innerText(), /CShapes|for review|not yet checked/);
       await review.waitForFunction(() => !!window.__mod.state.regionId && !window.__mod.state.flying);
       await review.screenshot({ path: path.join(output, `plate-${tag}-1960-territory.png`) });
       await review.close();
@@ -110,18 +114,21 @@ try {
       });
       assert.equal(landBase.fill, 'rgb(220, 215, 201)', 'Base land must be the neutral no-record colour, not demo data');
       assert.equal(landBase.events, 'none');
-      assert.match(await page.locator('.mod-legend').innerText(), /1960-12-31.*Synthetic geometry/s);
-      // Core powers are keyed as Homeland (deep) | Territory (light); no footnote needed.
-      const key = await page.evaluate(() => ({
-        head: document.querySelector('.history-key-head')?.textContent || '',
-        row: document.querySelector('.history-row-power[data-power="example"]')?.textContent || '',
-        fills: [...document.querySelectorAll('.history-row-power[data-power="example"] svg.is-pair rect')].map(r => r.getAttribute('fill')),
-        credit: document.querySelector('.history-credit')?.textContent || '',
-      }));
-      assert.match(key.head, /Homeland.*Territory/s);
+      assert.match(await page.locator('.mod-scene-note').textContent(), /Map: Synthetic geometry/);
+      // One plain square per core power that holds territories (author, 2026-12-10): its pale colour.
+      const key = await page.evaluate(() => {
+        const svg = document.querySelector('.history-row-power[data-power="example"] svg');
+        return {
+          note: document.querySelector('.history-key-note')?.textContent || '',
+          row: document.querySelector('.history-row-power[data-power="example"]')?.textContent || '',
+          fills: [...svg.querySelectorAll('rect')].map(r => r.getAttribute('fill')),
+          square: svg.classList.contains('is-square') && svg.getAttribute('preserveAspectRatio') === 'none',
+        };
+      });
+      assert.match(key.note, /homeland dark.*territories pale/);
       assert.match(key.row, /Test Administration/);
-      assert.deepEqual(key.fills, ['#8a4f3c', '#b97b65']);
-      assert.doesNotMatch(key.credit, /Deeper band/);
+      assert.deepEqual(key.fills, ['#b97b65']);
+      assert.equal(key.square, true);
       // Contract C1: 'history-frame' once per settled year, for the current year only.
       await page.evaluate(() => {
         window.__hf = [];
@@ -133,7 +140,7 @@ try {
       const details = page.getByRole('region', { name: 'Territory details' });
       await openLegend(page);
       await select.selectOption('demo-c');
-      assert.match(await details.innerText(), /Test Islands.*Unknown/s);
+      assert.match(await details.innerText(), /Test Islands.*Status unclear in the source/s);
       await page.getByRole('button', { name: 'Close territory details' }).click();
       const location = await page.evaluate(() => {
         const app = window.__mod;
@@ -145,7 +152,7 @@ try {
       else await page.mouse.click(...location);
       await details.waitFor();
       await page.waitForFunction(() => window.__mod.state.regionId === 'west-africa' && !window.__mod.state.flying);
-      assert.match(await details.innerText(), /1960-12-31.*Test Coast.*Colony.*Test Administration.*Synthetic territory note/s);
+      assert.match(await details.innerText(), /Map date · 31 December 1960.*Test Coast.*Colony.*Colonial power · Test Administration/si);
       await page.screenshot({ path: path.join(output, `plate-${tag}-history-details.png`) });
       await page.getByRole('button', { name: 'Close territory details' }).click();
       assert.equal(await details.isVisible(), false);
@@ -154,7 +161,7 @@ try {
       await page.waitForFunction(() => window.__mod.state.view === 'world' && !window.__mod.state.flying);
 
       await page.evaluate(() => window.__mod.setYear(1975));
-      await page.waitForFunction(() => document.querySelector('.history-credit')?.textContent.includes('1975-12-31'));
+      await page.waitForFunction(() => document.querySelector('.history-date')?.textContent.includes('1975-12-31'));
       await page.waitForFunction(() => document.querySelectorAll('.history-shapes .history-frame').length === 1);
       assert.equal(await page.locator('.history-territory').count(), 1);
       await page.waitForFunction(() => window.__mod.history.isSettled());

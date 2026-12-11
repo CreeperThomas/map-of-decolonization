@@ -418,6 +418,17 @@
     }
   ],
   "_settlerNote": "Settler-colonial hatch (the same url(#pat-settler) as Act II). Drawn only where a frame has one of these ids with source status \"independent\", so colonies before statehood are never marked: 1763 has none, 1826 only the USA; CShapes 2.1 already lists Canada, Australia (record from 1901-01-01) and New Zealand (record from 1907-09-01) as independent in the 1914 snapshot. Optional from/to (YYYY-MM-DD) limit an entry. review: true = for the author to confirm; no other state is marked.",
+  "settlerCopy": {
+    "_note": "Territory card's short explanation of the settler hatch. `text`: the author's own wording (2026-12-10), verbatim; do not correct it, only point issues out. Author-approved fix (2026-12-10): colony 'patterns remains' → 'patterns remain'. `label` (the line above it) is an AI-chosen heading. `state` is shown for an independent settler-colonial state, `colony` for an entry with colonial: true (French Algeria).",
+    "state": {
+      "label": "Settler-colonial state",
+      "text": "European settlers took land from Indigenous peoples and established new states. Although these countries gained independence from their former colonizers, settler colonialism did not necessarily end. Therefore, the hatching patterns remain on the map."
+    },
+    "colony": {
+      "label": "Settler colony",
+      "text": "European settlers came to stay and took Indigenous land. The hatching patterns remain until Algeria gained independence in 1962."
+    }
+  },
   "frames": {
     "1763": "act1/1763-cliopatria-review.geojson",
     "1826": "act1/1826-cliopatria-review.geojson",
